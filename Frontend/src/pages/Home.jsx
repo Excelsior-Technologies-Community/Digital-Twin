@@ -39,6 +39,11 @@ export default function Home() {
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
+    const stage = resumeStageRef.current;
+    const trackEl = trackRef.current;
+    const stageEl = stageRef.current;
+    if (!stage || !trackEl) return;
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lenis = null;
     let tickerCallback = null;
@@ -62,9 +67,6 @@ export default function Home() {
     }
 
     const mm = gsap.matchMedia();
-
-    const stage = resumeStageRef.current;
-    if (!stage || !trackRef.current) return;
 
     const assembly = stage.assembly;
     const scanner = stage.scanner;
@@ -274,9 +276,20 @@ export default function Home() {
 
     return () => {
       mm.revert();
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-      if (lenis) lenis.destroy();
-      if (tickerCallback) gsap.ticker.remove(tickerCallback);
+      ScrollTrigger.getAll().forEach((t) => {
+        if (t.trigger === trackEl || t.trigger === stageEl) {
+          t.kill(true);
+        } else {
+          t.kill();
+        }
+      });
+      if (tickerCallback) {
+        gsap.ticker.remove(tickerCallback);
+      }
+      if (lenis) {
+        lenis.off('scroll', ScrollTrigger.update);
+        lenis.destroy();
+      }
     };
   }, []);
 
@@ -334,117 +347,117 @@ export default function Home() {
 
             <div
               ref={beat1Ref}
-              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-8 flex flex-col justify-center text-center lg:text-left pointer-events-auto rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/85 dark:bg-[#0F172A]/85 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8]/70 dark:border-[#334155]/70 lg:border-0"
+              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-8 flex flex-col justify-center text-center lg:text-left pointer-events-auto rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/90 dark:bg-[#0F172A]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8] dark:border-[#334155] lg:border-0"
             >
-              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-sans font-medium bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs mb-2.5 sm:mb-4 lg:mb-5 w-fit mx-auto lg:mx-0">
-                <Sparkles className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs mb-2.5 sm:mb-4 lg:mb-5 w-fit mx-auto lg:mx-0">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>Next-Gen Candidate Representation</span>
               </div>
 
-              <h1 className="text-2xl min-[390px]:text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight leading-[1.14]">
+              <h1 className="text-2xl min-[390px]:text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight leading-[1.14]">
                 Your Resume, Engineered to Speak.
               </h1>
 
-              <p className="text-xs min-[390px]:text-sm sm:text-base text-[#5C5751] dark:text-slate-300 leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
+              <p className="text-xs min-[390px]:text-sm sm:text-base text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
                 Transform your static PDF into an interactive 3D skill architecture and an executive digital twin that interviews recruiters 24/7.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4 mt-4 sm:mt-6 lg:mt-7 w-full sm:w-auto justify-center lg:justify-start">
                 <Link
                   to="/studio"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] text-white font-sans font-semibold text-xs sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-md hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] font-sans font-semibold text-xs sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-[0_10px_24px_-8px_rgba(178,91,62,0.45)] hover:shadow-[0_14px_28px_-8px_rgba(178,91,62,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                 >
                   <span>Launch Ingestion Studio</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </Link>
                 <Link
                   to="/how-it-works"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md hover:bg-[#E5E1D8] dark:hover:bg-[#334155] text-[#1D2B3A] dark:text-white font-sans font-semibold text-xs sm:text-sm rounded-xl border border-[#E5E1D8] dark:border-[#334155] shadow-xs transition-all active:scale-[0.98]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md hover:bg-[#EDE8DF] dark:hover:bg-[#334155]/75 hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] font-sans font-semibold text-xs sm:text-sm rounded-xl border border-[#E5E1D8] dark:border-[#334155] shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                 >
                   <span>Explore Architecture</span>
                 </Link>
               </div>
 
-              <div className="mt-3 sm:mt-6 lg:mt-8 flex items-center justify-center lg:justify-start gap-2 text-[11px] sm:text-xs text-[#8A847C] dark:text-slate-400 font-sans tracking-wide uppercase select-none">
-                <ChevronDown className="w-3.5 h-3.5 text-[#B25B3E] animate-bounce motion-reduce:animate-none" />
+              <div className="mt-3 sm:mt-6 lg:mt-8 flex items-center justify-center lg:justify-start gap-2 text-[11px] sm:text-xs text-[#6E6860] dark:text-[#94A3B8] font-mono tracking-wider uppercase select-none">
+                <ChevronDown className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] animate-bounce motion-reduce:animate-none shrink-0" />
                 <span>Scroll to inspect semantic extraction</span>
               </div>
             </div>
 
             <div
               ref={beat2Ref}
-              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/85 dark:bg-[#0F172A]/85 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8]/70 dark:border-[#334155]/70 lg:border-0"
+              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/90 dark:bg-[#0F172A]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8] dark:border-[#334155] lg:border-0"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-sans font-medium bg-[#F3EFE9] dark:bg-[#0F172A] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <Sparkles className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#F3EFE9] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>02 &middot; Semantic Extraction</span>
               </div>
 
-              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight leading-tight">
+              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight leading-tight">
                 Every Metric Read. Zero Hallucination.
               </h2>
 
-              <p className="text-xs min-[390px]:text-sm sm:text-base text-[#5C5751] dark:text-slate-300 leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
+              <p className="text-xs min-[390px]:text-sm sm:text-base text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
                 As the Terracotta laser sweeps across your document, achievements, metrics, and technical competencies are parsed directly into high-dimensional vector embeddings.
               </p>
 
-              <div className="mt-3.5 sm:mt-6 flex items-start gap-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-white/10 rounded-xl p-3 max-w-md mx-auto lg:mx-0 text-left">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                <p className="text-xs text-[#5C5751] dark:text-slate-300 leading-relaxed">
-                  <strong className="text-[#1D2B3A] dark:text-white font-semibold">100% PDF Grounded:</strong> Answers cite specific lines and metrics from your original resume.
+              <div className="mt-3.5 sm:mt-6 flex items-start gap-3 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-3 max-w-md mx-auto lg:mx-0 text-left">
+                <ShieldCheck className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0 mt-0.5" />
+                <p className="text-xs text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
+                  <strong className="text-[#1D2B3A] dark:text-[#F8FAFC] font-semibold">100% PDF Grounded:</strong> Answers cite specific lines and metrics from your original resume.
                 </p>
               </div>
             </div>
 
             <div
               ref={beat3Ref}
-              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/85 dark:bg-[#0F172A]/85 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8]/70 dark:border-[#334155]/70 lg:border-0"
+              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/90 dark:bg-[#0F172A]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8] dark:border-[#334155] lg:border-0"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-sans font-medium bg-[#F3EFE9] dark:bg-[#0F172A] text-[#047857] dark:text-[#10B981] border border-[#E5E1D8] dark:border-[#334155] mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <Box className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
+                <Box className="w-3.5 h-3.5 shrink-0" />
                 <span>03 &middot; Layered Intelligence</span>
               </div>
 
-              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight leading-tight">
+              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight leading-tight">
                 Highlights That Lift Off the Page.
               </h2>
 
-              <p className="text-xs min-[390px]:text-sm sm:text-base text-[#5C5751] dark:text-slate-300 leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
+              <p className="text-xs min-[390px]:text-sm sm:text-base text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
                 Volumetric 3D decomposition pulls key proof points forward along the Z-axis, connecting verified achievements directly to recruiter interview answers.
               </p>
 
-              <div className="mt-3.5 sm:mt-6 flex items-start gap-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-white/10 rounded-xl p-3 max-w-md mx-auto lg:mx-0 text-left">
+              <div className="mt-3.5 sm:mt-6 flex items-start gap-3 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-3 max-w-md mx-auto lg:mx-0 text-left">
                 <Sparkles className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0 mt-0.5" />
-                <p className="text-xs text-[#5C5751] dark:text-slate-300 leading-relaxed">
-                  <strong className="text-[#1D2B3A] dark:text-white font-semibold">Multi-Layer Depth:</strong> Proxy identities, STAR metrics, and skill matrices float in true perspective.
+                <p className="text-xs text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
+                  <strong className="text-[#1D2B3A] dark:text-[#F8FAFC] font-semibold">Multi-Layer Depth:</strong> Proxy identities, STAR metrics, and skill matrices float in true perspective.
                 </p>
               </div>
             </div>
 
             <div
               ref={beat4Ref}
-              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/85 dark:bg-[#0F172A]/85 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8]/70 dark:border-[#334155]/70 lg:border-0"
+              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/90 dark:bg-[#0F172A]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8] dark:border-[#334155] lg:border-0"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-sans font-medium bg-[#F3EFE9] dark:bg-[#0F172A] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <MessageSquare className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#F3EFE9] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                 <span>04 &middot; Ready for Recruiters</span>
               </div>
 
-              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight leading-tight">
+              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight leading-tight">
                 3D Skill Graph, Live Chat &amp; A4 Studio.
               </h2>
 
-              <p className="text-xs min-[390px]:text-sm sm:text-base text-[#5C5751] dark:text-slate-300 leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
+              <p className="text-xs min-[390px]:text-sm sm:text-base text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
                 Your twin is synthesized and ready to represent your technical philosophy and leadership impact 24/7.
               </p>
 
               <div className="mt-4 sm:mt-7 w-full sm:w-auto">
                 <Link
                   to="/studio"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 sm:py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] text-white font-sans font-semibold text-xs sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-md hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 sm:py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] font-sans font-semibold text-xs sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-[0_10px_24px_-8px_rgba(178,91,62,0.45)] hover:shadow-[0_14px_28px_-8px_rgba(178,91,62,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                 >
                   <span>Ingest Resume &amp; Synthesize Twin</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </Link>
               </div>
             </div>
@@ -452,7 +465,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="relative z-20 bg-[#F3EFE9] dark:bg-[#0F172A] border-t border-[#E5E1D8] dark:border-[#334155] transition-colors duration-200">
+      <div className="relative z-20 bg-[#F7F4EF] dark:bg-[#0F172A] border-t border-[#E5E1D8] dark:border-[#334155] transition-colors duration-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
           <motion.div
             initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
@@ -462,13 +475,13 @@ export default function Home() {
             className="text-center max-w-2xl mx-auto"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#FCFAF6] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] mb-4">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>UNIFIED WORKSPACE</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
               One Upload. Three Executive Surfaces.
             </h2>
-            <p className="text-sm sm:text-base text-[#5C5751] dark:text-slate-300 leading-relaxed mt-3.5">
+            <p className="text-sm sm:text-base text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-3.5">
               A single verified PDF document powers interactive 3D exploration, 24/7 AI recruiter interviews, and customizable print-ready executive resumes.
             </p>
           </motion.div>
@@ -483,21 +496,21 @@ export default function Home() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className={`bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-6 sm:p-7 shadow-xs flex flex-col justify-between transition-colors ${
+                  className={`bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] rounded-2xl p-6 sm:p-7 shadow-[0_8px_24px_-12px_rgba(29,43,58,0.08)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between transition-colors ${
                     idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
                   }`}
                 >
                   <div>
-                    <div className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center border border-[#E5E1D8]/60 dark:border-[#334155]/60 mb-5">
+                    <div className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155] mb-5">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="text-[10px] font-mono font-bold tracking-widest text-[#8A847C] dark:text-slate-400 uppercase block mb-1.5">
+                    <span className="text-[10px] font-mono font-bold tracking-widest text-[#6E6860] dark:text-[#94A3B8] uppercase block mb-1.5">
                       {pillar.eyebrow}
                     </span>
-                    <h3 className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-white">
+                    <h3 className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-[#F8FAFC]">
                       {pillar.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#5C5751] dark:text-slate-300 leading-relaxed mt-2.5">
+                    <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-2.5">
                       {pillar.description}
                     </p>
                   </div>
@@ -514,14 +527,14 @@ export default function Home() {
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="text-center max-w-2xl mx-auto"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#FCFAF6] dark:bg-[#1E293B] text-[#047857] dark:text-[#10B981] border border-[#E5E1D8] dark:border-[#334155] mb-4">
-                <ShieldCheck className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 mb-4">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>THE PARADIGM SHIFT</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
                 Why Static Resumes Fall Short
               </h2>
-              <p className="text-sm sm:text-base text-[#5C5751] dark:text-slate-300 leading-relaxed mt-3.5">
+              <p className="text-sm sm:text-base text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-3.5">
                 Modern engineering impact is too complex for two flat pages. See how a conversational 3D proxy replaces static document friction.
               </p>
             </motion.div>
@@ -532,19 +545,19 @@ export default function Home() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="bg-[#FCFAF6]/70 dark:bg-[#1E293B]/50 border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-6 sm:p-8 flex flex-col justify-between"
+                className="bg-[#FCFAF6]/85 dark:bg-[#1E293B]/65 border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[0_8px_24px_-12px_rgba(29,43,58,0.06)]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E5E1D8] dark:border-[#334155]">
                     <div className="min-w-0">
-                      <h3 className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-white">
+                      <h3 className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-[#F8FAFC]">
                         Static PDF Resume
                       </h3>
-                      <p className="text-xs text-[#5C5751] dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-[#5C5751] dark:text-[#94A3B8] mt-0.5">
                         Traditional flat paper artifact
                       </p>
                     </div>
-                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-[#F3EFE9] dark:bg-[#0F172A] text-[#8A847C] dark:text-slate-400 border border-[#E5E1D8] dark:border-[#334155] shrink-0">
+                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#6E6860] dark:text-[#94A3B8] border border-[#E5E1D8] dark:border-[#334155] shrink-0">
                       PASSIVE
                     </span>
                   </div>
@@ -552,10 +565,10 @@ export default function Home() {
                   <ul className="mt-6 space-y-4">
                     {comparisonLeftFriction.map((text, idx) => (
                       <li key={idx} className="flex items-start gap-3">
-                        <div className="w-5 h-5 rounded-full bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-5 h-5 rounded-full bg-[#B91C1C]/10 dark:bg-rose-500/15 text-[#B91C1C] dark:text-rose-300 border border-[#B91C1C]/20 dark:border-rose-500/25 flex items-center justify-center shrink-0 mt-0.5">
                           <X className="w-3 h-3 stroke-[2.5]" />
                         </div>
-                        <span className="text-xs sm:text-sm text-[#5C5751] dark:text-slate-300 leading-snug">
+                        <span className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-snug">
                           {text}
                         </span>
                       </li>
@@ -569,19 +582,19 @@ export default function Home() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="bg-[#FCFAF6] dark:bg-[#1E293B] border-2 border-[#B25B3E]/40 dark:border-[#E07A5F]/40 rounded-2xl p-6 sm:p-8 shadow-md flex flex-col justify-between relative overflow-hidden"
+                className="bg-[#FCFAF6] dark:bg-[#1E293B] border-2 border-[#B25B3E]/40 dark:border-[#E07A5F]/45 rounded-2xl p-6 sm:p-8 shadow-[0_14px_34px_-14px_rgba(29,43,58,0.12)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between relative overflow-hidden"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E5E1D8] dark:border-[#334155]">
                     <div className="min-w-0">
-                      <h3 className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-white">
+                      <h3 className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-[#F8FAFC]">
                         Digital Twin Proxy
                       </h3>
-                      <p className="text-xs text-[#5C5751] dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-[#5C5751] dark:text-[#94A3B8] mt-0.5">
                         Autonomous interactive representation
                       </p>
                     </div>
-                    <span className="text-[10px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0">
+                    <span className="text-[10px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-full bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 shrink-0">
                       RECOMMENDED
                     </span>
                   </div>
@@ -589,10 +602,10 @@ export default function Home() {
                   <ul className="mt-6 space-y-4">
                     {comparisonRightAdvantage.map((text, idx) => (
                       <li key={idx} className="flex items-start gap-3">
-                        <div className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-5 h-5 rounded-full bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-[#10B981] border border-[#047857]/20 dark:border-emerald-500/25 flex items-center justify-center shrink-0 mt-0.5">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                         </div>
-                        <span className="text-xs sm:text-sm text-[#1D2B3A] dark:text-slate-200 leading-snug font-medium">
+                        <span className="text-xs sm:text-sm text-[#1D2B3A] dark:text-[#CBD5E1] leading-snug font-medium">
                           {text}
                         </span>
                       </li>
@@ -608,16 +621,16 @@ export default function Home() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-20 sm:mt-28 mb-4 rounded-3xl bg-[#1D2B3A] dark:bg-[#1E293B] text-white border border-[#1D2B3A] dark:border-[#334155] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xl"
+            className="mt-20 sm:mt-28 mb-4 rounded-2xl bg-[#1D2B3A] dark:bg-[#1E293B] text-[#F8FAFC] border border-[#1D2B3A] dark:border-[#334155] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_24px_48px_-16px_rgba(29,43,58,0.22)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_24px_48px_-16px_rgba(0,0,0,0.45)]"
           >
             <div className="max-w-xl">
               <span className="text-xs font-mono font-bold tracking-widest text-[#E07A5F] uppercase mb-2.5 block">
                 READY TO DEPLOY
               </span>
-              <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-white font-bold tracking-tight leading-tight">
+              <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#F8FAFC] font-bold tracking-tight leading-tight">
                 Turn Your Next Application Into a Conversation.
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mt-3">
+              <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed mt-3">
                 Upload your resume to synthesize your interactive 3D skill architecture and public interview twin in under 60 seconds.
               </p>
             </div>
@@ -625,14 +638,14 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto shrink-0">
               <Link
                 to="/studio"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] text-white font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-md hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-md hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
               >
                 <span>Open Ingestion Studio</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
               <Link
                 to="/how-it-works"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-3.5 text-sm font-semibold text-slate-300 hover:text-white transition-colors underline-offset-4 hover:underline"
+                className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-3.5 text-sm font-semibold text-[#CBD5E1] hover:text-[#F8FAFC] transition-colors underline-offset-4 hover:underline rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
               >
                 <span>Explore How It Works</span>
               </Link>

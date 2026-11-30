@@ -25,12 +25,87 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
+const MAX_PDF_SIZE_BYTES = 5 * 1024 * 1024;
+
 const INGESTION_STAGES = [
-  'Reading Document Vector stream...',
-  'Extracting Career Achievements & STAR Metrics...',
-  'Generating 3D Spatial Competency Nodes...',
-  'Synchronizing Public Recruiter Persona...'
+  'Reading PDF document structure',
+  'Extracting career history & core skills',
+  'Calibrating AI recruiter voice & grounding',
+  'Building 3D Skill Graph & Digital Twin'
 ];
+
+function IngestionProgressCard({ activeStage, shouldReduceMotion, className = '' }) {
+  return (
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+      animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+      transition={{ duration: shouldReduceMotion ? 0.1 : 0.25 }}
+      className={`overflow-hidden ${className}`}
+    >
+      <div
+        role="status"
+        aria-live="polite"
+        className="bg-[#F3EFE9]/90 dark:bg-[#0F172A]/85 border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-4 space-y-3"
+      >
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
+            Ingestion Progress
+          </span>
+          <span className="font-mono text-[10px] text-[#6E6860] dark:text-[#94A3B8] tabular-nums">
+            Step {activeStage + 1} of {INGESTION_STAGES.length}
+          </span>
+        </div>
+
+        <div className="h-1.5 w-full bg-[#E5E1D8] dark:bg-[#334155] rounded-full overflow-hidden">
+          <motion.div
+            className="h-full bg-[#B25B3E] dark:bg-[#E07A5F] rounded-full"
+            initial={{ width: '0%' }}
+            animate={{ width: `${((activeStage + 1) / INGESTION_STAGES.length) * 100}%` }}
+            transition={shouldReduceMotion ? { duration: 0.1 } : { duration: 0.4, ease: 'easeOut' }}
+          />
+        </div>
+
+        <div className="space-y-2 pt-0.5">
+          {INGESTION_STAGES.map((stageText, idx) => {
+            const isCompleted = idx < activeStage;
+            const isActive = idx === activeStage;
+
+            return (
+              <div key={stageText} className="flex items-center gap-2.5 text-xs transition-colors">
+                {isCompleted ? (
+                  <CheckCircle2 className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" />
+                ) : isActive ? (
+                  <span className="relative flex items-center justify-center w-4 h-4 shrink-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-2.5 h-2.5 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F] animate-pulse motion-reduce:animate-none"
+                    />
+                  </span>
+                ) : (
+                  <span className="w-4 h-4 rounded-full border border-[#D5CFC4] dark:border-[#475569] flex items-center justify-center shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#6E6860]/50 dark:bg-[#94A3B8]/50" />
+                  </span>
+                )}
+                <span
+                  className={
+                    isActive
+                      ? 'font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]'
+                      : isCompleted
+                        ? 'font-medium text-[#047857] dark:text-emerald-300'
+                        : 'text-[#6E6860] dark:text-[#94A3B8]'
+                  }
+                >
+                  {stageText}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 const TONE_CALIBRATION_PREVIEWS = {
   Professional:
@@ -48,8 +123,8 @@ const INGESTION_SPECS = [
     icon: FileText,
     title: 'Format & Payload Limits',
     description:
-      'Accepts application/pdf documents up to 10MB. Standard text-selectable vector PDFs exported from Docs, Word, LaTeX, or Figma deliver maximum extraction accuracy over flat scanned image PDFs.',
-    pill: 'PDF · MAX 10MB'
+      'Accepts application/pdf documents up to 5MB. Standard text-selectable vector PDFs exported from Docs, Word, LaTeX, or Figma deliver maximum extraction accuracy over flat scanned image PDFs.',
+    pill: 'PDF · MAX 5MB'
   },
   {
     icon: Cpu,
@@ -67,10 +142,68 @@ const INGESTION_SPECS = [
   }
 ];
 
+const formatCreateTwinError = (error) => {
+  const status = error?.response?.status;
+  const backendMessage = error?.response?.data?.message || error?.response?.data?.error;
+  const rawMessage = typeof backendMessage === 'string' ? backendMessage.trim() : '';
+
+  if (
+    status === 504 ||
+    error?.code === 'ECONNABORTED' ||
+    String(error?.message || '').toLowerCase().includes('timeout')
+  ) {
+    return 'Resume synthesis timed out. Please try again.';
+  }
+
+  if (error?.isAppError && error?.message) {
+    return error.message;
+  }
+
+  if (!error?.response) {
+    return 'Cannot reach the server. Check your internet connection or ensure the backend is running.';
+  }
+
+  if (status === 413) {
+    return 'This PDF exceeds the maximum allowed file size. Please upload a smaller resume PDF.';
+  }
+
+  if (status === 429) {
+    return rawMessage || 'Too many resume uploads right now. Please wait a few minutes and try again.';
+  }
+
+  if (status === 502) {
+    return 'We could not extract structured career details from this PDF right now. Please try again shortly.';
+  }
+
+  if (status === 503) {
+    return 'The AI synthesis engine is temporarily busy. Please wait a moment and retry.';
+  }
+
+  if (status === 400) {
+    if (rawMessage) {
+      const lower = rawMessage.toLowerCase();
+      if (lower.includes('no selectable text') || lower.includes('scanned')) {
+        return rawMessage;
+      }
+      if (lower.includes('text') || lower.includes('parse') || lower.includes('empty')) {
+        return "We couldn't extract text from this PDF. Please ensure it's a digital text PDF, not a scanned image.";
+      }
+      return rawMessage;
+    }
+    return 'Invalid PDF or candidate details. Please verify your inputs and try again.';
+  }
+
+  return rawMessage || 'An error occurred during upload. Please try again.';
+};
+
 export default function Result() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const staticScrollRef = useRef(0);
+  const isSubmittingRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const stageTimersRef = useRef([]);
+  const uploadAbortRef = useRef(null);
   const { toast } = useToast();
   const shouldReduceMotion = useReducedMotion();
 
@@ -82,26 +215,51 @@ export default function Result() {
   const [previewTone, setPreviewTone] = useState('Professional');
 
   const [file, setFile] = useState(null);
+  const [fileError, setFileError] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [activeStage, setActiveStage] = useState(0);
 
+  const clearStageTimers = () => {
+    stageTimersRef.current.forEach((id) => clearTimeout(id));
+    stageTimersRef.current = [];
+  };
+
   useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      clearStageTimers();
+      if (uploadAbortRef.current) {
+        uploadAbortRef.current.abort();
+        uploadAbortRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    clearStageTimers();
+
     if (!isSubmitting) {
       setActiveStage(0);
       return;
     }
 
     setActiveStage(0);
-    const t1 = setTimeout(() => setActiveStage(1), 2000);
-    const t2 = setTimeout(() => setActiveStage(2), 4800);
-    const t3 = setTimeout(() => setActiveStage(3), 7500);
+    const t1 = setTimeout(() => {
+      if (isMountedRef.current) setActiveStage(1);
+    }, 2500);
+    const t2 = setTimeout(() => {
+      if (isMountedRef.current) setActiveStage(2);
+    }, 7000);
+    const t3 = setTimeout(() => {
+      if (isMountedRef.current) setActiveStage(3);
+    }, 13000);
+    stageTimersRef.current = [t1, t2, t3];
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
+      clearStageTimers();
     };
   }, [isSubmitting]);
 
@@ -122,14 +280,45 @@ export default function Result() {
   const validateAndSetFile = (selectedFile) => {
     if (!selectedFile) return;
 
-    if (selectedFile.type !== 'application/pdf' && !selectedFile.name.toLowerCase().endsWith('.pdf')) {
-      const err = 'Please select a valid PDF file (.pdf)';
-      setErrorMsg(err);
+    const isPdf =
+      selectedFile.type === 'application/pdf' ||
+      selectedFile.name.toLowerCase().endsWith('.pdf');
+
+    if (!isPdf) {
+      const err = 'Unsupported file type. Please choose a valid PDF document (.pdf).';
+      setFileError(err);
+      setErrorMsg(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      toast.error(err);
+      return;
+    }
+
+    if (selectedFile.size <= 0) {
+      const err = 'This PDF file is empty (0 bytes). Please choose a populated resume PDF.';
+      setFileError(err);
+      setErrorMsg(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      toast.error(err);
+      return;
+    }
+
+    if (selectedFile.size > MAX_PDF_SIZE_BYTES) {
+      const err = `PDF exceeds the 5 MB limit (${formatFileSize(selectedFile.size)} selected). Please upload a smaller file.`;
+      setFileError(err);
+      setErrorMsg(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
       toast.error(err);
       return;
     }
 
     setFile(selectedFile);
+    setFileError(null);
     setErrorMsg(null);
   };
 
@@ -160,6 +349,7 @@ export default function Result() {
   const handleRemoveFile = (e) => {
     e.stopPropagation();
     setFile(null);
+    setFileError(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -175,6 +365,7 @@ export default function Result() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
     setErrorMsg(null);
 
     const candidateName = formData.name.trim();
@@ -187,11 +378,30 @@ export default function Result() {
 
     if (!file) {
       const err = 'Please upload your PDF resume to initialize your Digital Twin.';
+      setFileError(err);
       setErrorMsg(err);
       toast.error(err);
       return;
     }
 
+    if (file.size <= 0 || file.size > MAX_PDF_SIZE_BYTES) {
+      const err =
+        file.size <= 0
+          ? 'This PDF file is empty (0 bytes). Please choose a populated resume PDF.'
+          : `PDF exceeds the 5 MB limit (${formatFileSize(file.size)} selected). Please upload a smaller file.`;
+      setFileError(err);
+      setErrorMsg(err);
+      toast.error(err);
+      return;
+    }
+
+    if (uploadAbortRef.current) {
+      uploadAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    uploadAbortRef.current = controller;
+
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
 
     try {
@@ -203,12 +413,17 @@ export default function Result() {
       const response = await api.post('/twins/create', submitData, {
         headers: {
           'Content-Type': 'multipart/form-data'
-        }
+        },
+        signal: controller.signal
       });
+
+      if (!isMountedRef.current || controller.signal.aborted) return;
 
       if (response.data?.success && response.data?.twin) {
         const twinData = response.data.twin;
-        localStorage.setItem('activeTwinSlug', twinData.publicSlug || twinData.id);
+        try {
+          localStorage.setItem('activeTwinSlug', String(twinData.publicSlug || twinData.id || ''));
+        } catch {}
         if (response.data?.editToken && twinData.publicSlug) {
           try {
             localStorage.setItem(`twinEditToken:${twinData.publicSlug}`, response.data.editToken);
@@ -217,31 +432,33 @@ export default function Result() {
         toast.success('Digital Twin activated successfully');
         navigate('/digital-twin', { state: { resumeData: twinData } });
       } else {
-        throw new Error(response.data?.message || 'Failed to activate twin');
+        const appErr = new Error(response.data?.message || 'Failed to activate twin');
+        appErr.isAppError = true;
+        throw appErr;
       }
     } catch (error) {
-      console.error('Upload Error:', error);
-      let errorMessage = 'An error occurred during upload. Please try again.';
-
-      if (error.response && error.response.data) {
-        const backendError = error.response.data.error || error.response.data.message;
-
-        if (backendError && typeof backendError === 'string') {
-          const lowerErr = backendError.toLowerCase();
-          if (lowerErr.includes('text') || lowerErr.includes('parse') || lowerErr.includes('empty')) {
-            errorMessage = "We couldn't extract text from this PDF. Please ensure it's a digital text PDF, not a scanned image.";
-          } else {
-            errorMessage = backendError;
-          }
-        }
-      } else if (error.message) {
-        errorMessage = error.message;
+      if (
+        error?.code === 'ERR_CANCELED' ||
+        error?.name === 'CanceledError' ||
+        controller.signal.aborted
+      ) {
+        return;
       }
-
-      setErrorMsg(errorMessage);
-      toast.error(errorMessage);
+      console.error('Upload Error:', error);
+      if (isMountedRef.current) {
+        const errorMessage = formatCreateTwinError(error);
+        setErrorMsg(errorMessage);
+        toast.error(errorMessage);
+      }
     } finally {
-      setIsSubmitting(false);
+      clearStageTimers();
+      if (uploadAbortRef.current === controller) {
+        uploadAbortRef.current = null;
+      }
+      isSubmittingRef.current = false;
+      if (isMountedRef.current && !controller.signal.aborted) {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -265,23 +482,26 @@ export default function Result() {
                 <span>Resume-to-AI Parser</span>
               </div>
 
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-serif text-[#1D2B3A] dark:text-white font-bold tracking-tight mb-2">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-serif text-[#1D2B3A] dark:text-[#F8FAFC] font-bold tracking-tight mb-2">
                 Initialize Your Digital Proxy
               </h1>
-              <p className="text-xs sm:text-sm text-[#5C5751] dark:text-slate-300 leading-relaxed mb-6">
+              <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mb-6">
                 Upload your PDF resume. Our ingestion engine will automatically extract your achievements, project metrics, and technical expertise to ground your 24/7 AI persona.
               </p>
 
               {errorMsg && (
-                <div className="mb-6 p-4 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#B25B3E]/40 flex items-start gap-3 text-xs text-[#B25B3E] dark:text-rose-400">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div
+                  role="alert"
+                  className="mb-6 p-4 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-3 text-xs text-rose-800 dark:text-rose-200"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" />
                   <p className="font-medium leading-relaxed">{errorMsg}</p>
                 </div>
               )}
             </div>
 
             <div className="flex-1 flex flex-col justify-center">
-              <label className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#5C5751] dark:text-slate-400 block mb-2.5 flex items-center gap-1.5 shrink-0">
+              <label className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2.5 flex items-center gap-1.5 shrink-0">
                 <FileText className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
                 <span>
                   Upload PDF Resume <span className="text-[#B25B3E] dark:text-[#E07A5F]">*</span>
@@ -302,7 +522,7 @@ export default function Result() {
                 <div className="relative flex-1 flex flex-col justify-center" style={{ transformStyle: 'preserve-3d' }}>
                   <div
                     aria-hidden="true"
-                    className="absolute inset-1 rounded-2xl bg-[#EAE4DA] dark:bg-[#0B1120] border border-[#E5E1D8] dark:border-[#334155]/70 shadow-sm pointer-events-none transition-transform duration-300 ease-out"
+                    className="absolute inset-1 rounded-2xl bg-[#EDE8DF] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155]/80 shadow-sm pointer-events-none transition-transform duration-300 ease-out"
                     style={{
                       transform: shouldReduceMotion
                         ? 'translateZ(-24px) translateY(6px)'
@@ -316,7 +536,7 @@ export default function Result() {
 
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0.5 rounded-2xl bg-[#F6F2EB] dark:bg-[#131D2E] border border-[#E5E1D8] dark:border-[#334155]/85 shadow-sm pointer-events-none transition-transform duration-300 ease-out"
+                    className="absolute inset-0.5 rounded-2xl bg-[#F3EFE9] dark:bg-[#1E293B]/75 border border-[#E5E1D8] dark:border-[#334155] shadow-sm pointer-events-none transition-transform duration-300 ease-out"
                     style={{
                       transform: shouldReduceMotion
                         ? 'translateZ(-12px) translateY(3px)'
@@ -351,36 +571,36 @@ export default function Result() {
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
                         className={`relative flex-1 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] min-h-[220px] ${
-                          errorMsg && !file
-                            ? 'border-red-500 bg-red-50/70 dark:bg-red-950/25'
+                          fileError || (errorMsg && !file)
+                            ? 'border-rose-300 dark:border-rose-800/60 bg-rose-50/90 dark:bg-rose-950/40'
                             : isDragging
-                              ? 'border-[#B25B3E] dark:border-[#E07A5F] bg-[#FFFFFF] dark:bg-[#0F172A] shadow-lg -translate-y-1 ring-2 ring-[#B25B3E]/20 dark:ring-[#E07A5F]/25'
-                              : 'border-[#D8D2C5] dark:border-[#334155] bg-[#FFFFFF]/95 dark:bg-[#0F172A]/90 hover:border-[#B25B3E]/60 dark:hover:border-[#E07A5F]/60 hover:bg-[#FCFAF6] dark:hover:bg-[#0F172A] shadow-xs'
+                              ? 'border-[#B25B3E] dark:border-[#E07A5F] bg-[#FCFAF6] dark:bg-[#0F172A] shadow-md shadow-[#1D2B3A]/10 dark:shadow-black/40 -translate-y-1 ring-2 ring-[#B25B3E]/20 dark:ring-[#E07A5F]/25'
+                              : 'border-[#D5CFC4] dark:border-[#334155] bg-[#FCFAF6] dark:bg-[#0F172A]/90 hover:border-[#B25B3E]/70 dark:hover:border-[#E07A5F]/70 hover:bg-[#F7F4EF] dark:hover:bg-[#0F172A] shadow-xs'
                         }`}
                         style={{ transform: 'translateZ(0px)' }}
                       >
                         <span
                           aria-hidden="true"
                           className={`pointer-events-none absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 rounded-tl-sm transition-colors ${
-                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#8A847C]/40 dark:border-slate-600'
+                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#D5CFC4] dark:border-[#475569]'
                           }`}
                         />
                         <span
                           aria-hidden="true"
                           className={`pointer-events-none absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 rounded-tr-sm transition-colors ${
-                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#8A847C]/40 dark:border-slate-600'
+                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#D5CFC4] dark:border-[#475569]'
                           }`}
                         />
                         <span
                           aria-hidden="true"
                           className={`pointer-events-none absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 rounded-bl-sm transition-colors ${
-                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#8A847C]/40 dark:border-slate-600'
+                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#D5CFC4] dark:border-[#475569]'
                           }`}
                         />
                         <span
                           aria-hidden="true"
                           className={`pointer-events-none absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 rounded-br-sm transition-colors ${
-                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#8A847C]/40 dark:border-slate-600'
+                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#D5CFC4] dark:border-[#475569]'
                           }`}
                         />
 
@@ -392,21 +612,21 @@ export default function Result() {
                           }`}
                         >
                           <UploadCloud className="w-6 h-6 text-[#B25B3E] dark:text-[#E07A5F]" />
-                          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-md bg-[#1D2B3A] dark:bg-[#B25B3E] text-white flex items-center justify-center shadow-xs">
+                          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] flex items-center justify-center shadow-xs">
                             <FileText className="w-3 h-3" />
                           </div>
                         </div>
 
-                        <h3 className="text-sm sm:text-base font-serif font-bold text-[#1D2B3A] dark:text-white mb-1">
+                        <h3 className="text-sm sm:text-base font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] mb-1">
                           {isDragging ? 'Release to Lock PDF Buffer' : 'Click to upload your PDF Resume'}
                         </h3>
-                        <p className="text-xs text-[#5C5751] dark:text-slate-400 max-w-sm mx-auto mb-4">
+                        <p className="text-xs text-[#5C5751] dark:text-[#94A3B8] max-w-sm mx-auto mb-4">
                           {isDragging
                             ? 'Drop document into the archival ingestion vault'
                             : 'Drag and drop your document here, or browse from your device'}
                         </p>
-                        <span className="inline-block text-[10px] font-mono font-semibold uppercase tracking-widest text-[#5C5751] dark:text-slate-300 bg-[#F3EFE9] dark:bg-[#1E293B] px-3 py-1 rounded-md border border-[#E5E1D8] dark:border-[#334155]">
-                          PDF ONLY &middot; MAX 10MB
+                        <span className="inline-block text-[10px] font-mono font-semibold uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] bg-[#F3EFE9] dark:bg-[#1E293B] px-3 py-1 rounded-full border border-[#E5E1D8] dark:border-[#334155]">
+                          PDF ONLY &middot; MAX 5MB
                         </span>
                       </motion.div>
                     ) : (
@@ -416,7 +636,7 @@ export default function Result() {
                         animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.985 }}
                         transition={{ duration: 0.22, ease: 'easeOut' }}
-                        className="relative flex-1 flex flex-col justify-center bg-[#FFFFFF] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-5 sm:p-6 shadow-md overflow-hidden min-h-[220px]"
+                        className="relative flex-1 flex flex-col justify-center bg-[#FCFAF6] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-5 sm:p-6 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 overflow-hidden min-h-[220px]"
                         style={{ transform: 'translateZ(0px)' }}
                       >
                         <AnimatePresence>
@@ -442,14 +662,17 @@ export default function Result() {
                               <FileCheck className="w-5 h-5 text-[#FCFAF6]" />
                             </div>
                             <div className="min-w-0 flex-1 space-y-1.5">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 dark:bg-emerald-950/60 text-[#047857] dark:text-[#10B981] border border-emerald-200 dark:border-emerald-800/60">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25">
                                 <CheckCircle2 className="w-3 h-3 shrink-0" />
                                 <span>PDF BUFFER VERIFIED</span>
                               </span>
-                              <h4 className="text-sm sm:text-base font-serif font-bold text-[#1D2B3A] dark:text-white break-words">
+                              <h4
+                                title={file.name}
+                                className="text-sm sm:text-base font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] truncate"
+                              >
                                 {file.name}
                               </h4>
-                              <p className="text-xs font-mono text-[#5C5751] dark:text-slate-400">
+                              <p className="text-xs font-mono text-[#6E6860] dark:text-[#94A3B8]">
                                 {formatFileSize(file.size)} &middot; Ready for semantic synthesis
                               </p>
                             </div>
@@ -461,7 +684,7 @@ export default function Result() {
                               onClick={() => fileInputRef.current?.click()}
                               disabled={isSubmitting}
                               aria-label="Change uploaded resume"
-                              className="text-xs font-sans font-semibold text-[#1D2B3A] dark:text-slate-100 hover:text-[#B25B3E] dark:hover:text-[#E07A5F] px-3.5 py-2 min-h-[44px] bg-[#F3EFE9] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-xl transition-colors shadow-2xs flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                              className="text-xs font-sans font-semibold text-[#1D2B3A] dark:text-[#F8FAFC] hover:text-[#B25B3E] dark:hover:text-[#E07A5F] hover:border-[#D5CFC4] dark:hover:border-[#475569] px-3.5 py-2 min-h-[44px] bg-[#F3EFE9] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-xl transition-colors shadow-2xs flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                             >
                               Change
                             </button>
@@ -470,7 +693,7 @@ export default function Result() {
                               onClick={handleRemoveFile}
                               disabled={isSubmitting}
                               aria-label="Remove uploaded file"
-                              className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-[#5C5751] dark:text-slate-400 hover:text-[#B25B3E] dark:hover:text-[#E07A5F] bg-[#F3EFE9]/60 dark:bg-[#1E293B] hover:bg-[#E5E1D8] dark:hover:bg-[#334155] border border-[#E5E1D8] dark:border-[#334155] transition-colors flex items-center justify-center shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                              className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-[#5C5751] dark:text-[#94A3B8] hover:text-[#B25B3E] dark:hover:text-[#E07A5F] bg-[#F3EFE9] dark:bg-[#1E293B] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] border border-[#E5E1D8] dark:border-[#334155] transition-colors flex items-center justify-center shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                               title="Remove file"
                             >
                               <X className="w-4 h-4" />
@@ -483,72 +706,30 @@ export default function Result() {
                 </div>
               </div>
 
-              <AnimatePresence>
-                {isSubmitting && (
-                  <motion.div
-                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                    animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
-                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden mt-4"
-                  >
-                    <div className="bg-[#F3EFE9]/80 dark:bg-[#0F172A]/80 border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-4 space-y-3">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
-                          Ingestion Progress
-                        </span>
-                        <span className="font-mono text-[10px] text-[#5C5751] dark:text-slate-400">
-                          Stage {activeStage + 1} of {INGESTION_STAGES.length}
-                        </span>
-                      </div>
+              {fileError && (
+                <div
+                  role="alert"
+                  className="mt-3 p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs text-rose-800 dark:text-rose-200"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" />
+                  <p className="font-medium leading-relaxed">{fileError}</p>
+                </div>
+              )}
 
-                      <div className="h-1.5 w-full bg-[#E5E1D8] dark:bg-[#334155] rounded-full overflow-hidden">
-                        <motion.div
-                          className="h-full bg-[#B25B3E] dark:bg-[#E07A5F] rounded-full"
-                          initial={{ width: '0%' }}
-                          animate={{ width: `${((activeStage + 1) / INGESTION_STAGES.length) * 100}%` }}
-                          transition={shouldReduceMotion ? { duration: 0.1 } : { duration: 0.4, ease: 'easeOut' }}
-                        />
-                      </div>
-
-                      <div className="space-y-2 pt-1">
-                        {INGESTION_STAGES.map((stageText, idx) => {
-                          const isCompleted = idx < activeStage;
-                          const isActive = idx === activeStage;
-
-                          return (
-                            <div key={idx} className="flex items-center gap-2.5 text-xs transition-colors">
-                              {isCompleted ? (
-                                <CheckCircle2 className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
-                              ) : isActive ? (
-                                <Loader2 className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0 animate-spin" />
-                              ) : (
-                                <span className="w-4 h-4 rounded-full border border-[#E5E1D8] dark:border-[#334155] flex items-center justify-center shrink-0">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#5C5751]/40 dark:bg-slate-600" />
-                                </span>
-                              )}
-                              <span
-                                className={
-                                  isActive
-                                    ? 'font-semibold text-[#1D2B3A] dark:text-white'
-                                    : isCompleted
-                                    ? 'font-medium text-[#1D2B3A] dark:text-slate-200'
-                                    : 'text-[#5C5751]/60 dark:text-slate-500'
-                                }
-                              >
-                                {stageText}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div className="hidden lg:block">
+                <AnimatePresence>
+                  {isSubmitting && (
+                    <IngestionProgressCard
+                      activeStage={activeStage}
+                      shouldReduceMotion={shouldReduceMotion}
+                      className="mt-4"
+                    />
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
-            <div className="mt-auto pt-4 border-t border-[#E5E1D8] dark:border-[#334155] flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#5C5751] dark:text-slate-400 shrink-0">
+            <div className="mt-auto pt-4 border-t border-[#E5E1D8] dark:border-[#334155] flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#5C5751] dark:text-[#94A3B8] shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <ShieldCheck className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
                 <span>AI-Grounded Executive Synthesis</span>
@@ -572,7 +753,7 @@ export default function Result() {
               <div>
                 <label
                   htmlFor="name"
-                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#5C5751] dark:text-slate-400 block mb-2 flex items-center gap-1.5"
+                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2 flex items-center gap-1.5"
                 >
                   <User className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
                   <span>
@@ -591,14 +772,14 @@ export default function Result() {
                   aria-invalid={!!(errorMsg && !formData.name.trim())}
                   className={`w-full rounded-xl px-4 py-3 text-sm sm:text-base font-sans transition-all outline-none ${
                     errorMsg && !formData.name.trim()
-                      ? 'border border-red-500 bg-red-50/60 dark:bg-red-950/20 text-red-900 dark:text-red-100 focus:ring-2 focus:ring-red-500/20'
-                      : 'bg-[#FCFAF6] dark:bg-[#0F172A]/80 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-white placeholder-[#5C5751]/50 dark:placeholder-slate-400/60 focus:border-[#B25B3E] focus:ring-2 focus:ring-[#B25B3E]/20'
+                      ? 'border border-rose-300 dark:border-rose-700 bg-rose-50/90 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 dark:placeholder:text-rose-300/70 focus:ring-2 focus:ring-rose-500/25'
+                      : 'bg-[#FCFAF6] dark:bg-[#0F172A]/85 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8] focus:border-[#B25B3E] dark:focus:border-[#E07A5F] focus:ring-2 focus:ring-[#B25B3E]/20'
                   }`}
                 />
               </div>
 
               <div>
-                <label className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#5C5751] dark:text-slate-400 block mb-2.5 flex items-center gap-1.5">
+                <label className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2.5 flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
                   <span>Speaking Persona Tone</span>
                 </label>
@@ -617,8 +798,8 @@ export default function Result() {
                         aria-pressed={isSelected}
                         className={`min-w-0 text-left p-3 rounded-xl border transition-all duration-200 text-xs h-full flex flex-col justify-between min-h-[72px] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${
                           isSelected
-                            ? 'bg-[#1D2B3A] dark:bg-[#0F172A] text-[#FCFAF6] dark:text-white border-[#B25B3E] dark:border-[#E07A5F] ring-1 ring-[#B25B3E]/30 dark:ring-[#E07A5F]/30 shadow-sm'
-                            : 'bg-[#F3EFE9]/80 dark:bg-[#0F172A]/50 text-[#1D2B3A] dark:text-slate-100 border-[#E5E1D8] dark:border-[#334155] hover:border-[#B25B3E]/40 dark:hover:border-[#E07A5F]/40 hover:-translate-y-0.5'
+                            ? 'bg-[#1D2B3A] dark:bg-[#0F172A] text-[#FCFAF6] dark:text-[#F8FAFC] border-[#B25B3E] dark:border-[#E07A5F] ring-1 ring-[#B25B3E]/30 dark:ring-[#E07A5F]/30 shadow-sm'
+                            : 'bg-[#F3EFE9]/85 dark:bg-[#0F172A]/60 text-[#1D2B3A] dark:text-[#F8FAFC] border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] hover:-translate-y-0.5'
                         }`}
                       >
                         <div className="font-serif font-bold text-xs sm:text-sm mb-1 flex items-center justify-between gap-2 w-full min-w-0">
@@ -631,15 +812,15 @@ export default function Result() {
                           ) : (
                             <span
                               aria-hidden="true"
-                              className="w-1.5 h-1.5 rounded-full bg-[#E5E1D8] dark:bg-[#334155] shrink-0"
+                              className="w-1.5 h-1.5 rounded-full bg-[#D5CFC4] dark:bg-[#475569] shrink-0"
                             />
                           )}
                         </div>
                         <span
                           className={
                             isSelected
-                              ? 'text-[#FCFAF6]/75 dark:text-slate-300 text-[11px] leading-snug'
-                              : 'text-[#5C5751] dark:text-slate-400 text-[11px] leading-snug'
+                              ? 'text-[#EDE8DF] dark:text-[#CBD5E1] text-[11px] leading-snug'
+                              : 'text-[#5C5751] dark:text-[#94A3B8] text-[11px] leading-snug'
                           }
                         >
                           {tone.desc}
@@ -656,12 +837,12 @@ export default function Result() {
                 id="activate-twin-btn"
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-[#B25B3E] hover:bg-[#9E4D32] text-white font-semibold font-sans py-3.5 sm:py-4 min-h-[48px] rounded-xl transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 shadow-sm hover:shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                className="w-full bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] font-semibold font-sans py-3.5 sm:py-4 min-h-[48px] rounded-xl transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 hover:shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Synthesizing Twin...</span>
+                    <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none shrink-0" />
+                    <span>Stage {activeStage + 1}/{INGESTION_STAGES.length} &middot; Synthesizing...</span>
                   </>
                 ) : (
                   <>
@@ -670,6 +851,18 @@ export default function Result() {
                   </>
                 )}
               </button>
+
+              <div className="lg:hidden">
+                <AnimatePresence>
+                  {isSubmitting && (
+                    <IngestionProgressCard
+                      activeStage={activeStage}
+                      shouldReduceMotion={shouldReduceMotion}
+                      className="mt-3.5"
+                    />
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
           </div>
         </form>
@@ -683,13 +876,13 @@ export default function Result() {
             className="space-y-6"
           >
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#8A847C] dark:text-slate-400 uppercase tracking-widest block">
+              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block">
                 TONE CALIBRATION PREVIEW
               </span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
                 Hear How Your Digital Twin Answers
               </h2>
-              <p className="text-xs sm:text-sm text-[#5C5751] dark:text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
                 Preview how each speaking posture shapes the delivery of the same verified resume metric without altering factual accuracy.
               </p>
             </div>
@@ -703,10 +896,10 @@ export default function Result() {
                     type="button"
                     onClick={() => setPreviewTone(tone.label)}
                     aria-pressed={isPreviewActive}
-                    className={`shrink-0 min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-sans font-semibold border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
+                    className={`shrink-0 min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-sans font-semibold border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
                       isPreviewActive
-                        ? 'bg-[#B25B3E] text-white border-[#B25B3E] shadow-xs'
-                        : 'bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 text-[#5C5751] dark:text-slate-300 border-[#E5E1D8] dark:border-[#334155] hover:text-[#1D2B3A] dark:hover:text-white hover:border-[#B25B3E]/40 dark:hover:border-[#E07A5F]/40'
+                        ? 'bg-[#B25B3E] text-[#FFFFFF] border-[#B25B3E] shadow-xs'
+                        : 'bg-[#FCFAF6] dark:bg-[#1E293B] text-[#5C5751] dark:text-[#CBD5E1] border-[#E5E1D8] dark:border-[#334155] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] hover:border-[#D5CFC4] dark:hover:border-[#475569]'
                     }`}
                   >
                     {tone.label}
@@ -715,24 +908,24 @@ export default function Result() {
               })}
             </div>
 
-            <div className="bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-5 sm:p-6 lg:p-8 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] space-y-5">
+            <div className="bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-5 sm:p-6 lg:p-8 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E5E1D8] dark:border-[#334155]">
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 border border-[#E5E1D8] dark:border-[#334155] flex items-center justify-center shrink-0 mt-0.5">
                     <MessageSquare className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#8A847C] dark:text-slate-400 block">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block">
                       RECRUITER INQUIRY
                     </span>
-                    <p className="text-sm sm:text-base font-serif font-semibold text-[#1D2B3A] dark:text-white mt-0.5">
+                    <p className="text-sm sm:text-base font-serif font-semibold text-[#1D2B3A] dark:text-[#F8FAFC] mt-0.5">
                       &ldquo;Tell me about a time you solved a major backend bottleneck.&rdquo;
                     </p>
                   </div>
                 </div>
 
                 {previewTone === formData.tone ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 dark:bg-emerald-950/60 text-[#047857] dark:text-[#10B981] border border-emerald-200 dark:border-emerald-800/60 shrink-0 self-start sm:self-center">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 shrink-0 self-start sm:self-center">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>Active in Workbench</span>
                   </span>
@@ -743,7 +936,7 @@ export default function Result() {
                       setFormData((prev) => ({ ...prev, tone: previewTone }));
                       toast.success(`Speaking tone set to ${previewTone}`);
                     }}
-                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#B25B3E] hover:bg-[#9E4D32] text-white shadow-xs transition-all active:scale-[0.98] shrink-0 self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] shadow-xs transition-all active:scale-[0.98] shrink-0 self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                   >
                     <span>Apply to Workbench</span>
                     <ArrowRight className="w-3 h-3 shrink-0" />
@@ -759,21 +952,21 @@ export default function Result() {
                     animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                     exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                     transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className="text-sm sm:text-base text-[#1D2B3A] dark:text-slate-200 leading-relaxed"
+                    className="text-sm sm:text-base text-[#1D2B3A] dark:text-[#CBD5E1] leading-relaxed"
                   >
                     {TONE_CALIBRATION_PREVIEWS[previewTone]}
                   </motion.p>
                 </AnimatePresence>
               </div>
 
-              <div className="pt-4 border-t border-[#E5E1D8]/80 dark:border-[#334155]/80 flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#F3EFE9] dark:bg-[#0F172A] text-[#5C5751] dark:text-slate-300 border border-[#E5E1D8] dark:border-[#334155]">
+              <div className="pt-4 border-t border-[#E5E1D8] dark:border-[#334155] flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#5C5751] dark:text-[#CBD5E1] border border-[#E5E1D8] dark:border-[#334155]">
                   STAR-METHOD FRAMING
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#F3EFE9] dark:bg-[#0F172A] text-[#047857] dark:text-[#10B981] border border-[#E5E1D8] dark:border-[#334155]">
+                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25">
                   SAME VERIFIED METRIC
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#F3EFE9] dark:bg-[#0F172A] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155]">
+                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155]">
                   TONE: {previewTone.toUpperCase()}
                 </span>
               </div>
@@ -788,10 +981,10 @@ export default function Result() {
             className="space-y-6"
           >
             <div className="text-center max-w-xl mx-auto space-y-2">
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#8A847C] dark:text-slate-400 uppercase tracking-widest block">
+              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block">
                 INGESTION SPECIFICATIONS
               </span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
                 Built for Clean Semantic Parsing
               </h2>
             </div>
@@ -802,23 +995,23 @@ export default function Result() {
                 return (
                   <div
                     key={spec.title}
-                    className={`bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
+                    className={`bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-5 sm:p-6 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
                       idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
                     }`}
                   >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155] mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155] mb-4">
                         <Icon className="w-5 h-5" />
                       </div>
-                      <h3 className="font-serif font-bold text-base sm:text-lg text-[#1D2B3A] dark:text-white">
+                      <h3 className="font-serif font-bold text-base sm:text-lg text-[#1D2B3A] dark:text-[#F8FAFC]">
                         {spec.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#5C5751] dark:text-slate-300 leading-relaxed mt-2.5">
+                      <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-2.5">
                         {spec.description}
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-3.5 border-t border-[#E5E1D8]/80 dark:border-[#334155]/80">
+                    <div className="mt-5 pt-3.5 border-t border-[#E5E1D8] dark:border-[#334155]">
                       <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
                         {spec.pill}
                       </span>
@@ -834,17 +1027,17 @@ export default function Result() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl bg-[#1D2B3A] dark:bg-[#1E293B] text-white border border-[#1D2B3A] dark:border-[#334155] p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xl"
+            className="rounded-2xl bg-[#1D2B3A] dark:bg-[#1E293B] text-[#F8FAFC] border border-[#1D2B3A] dark:border-[#334155] p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30"
           >
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none shrink-0" />
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#34D399]">
+                <span className="w-2 h-2 rounded-full bg-[#34D399] animate-pulse motion-reduce:animate-none shrink-0" />
                 <span>PRIVACY &amp; GROUNDING GUARANTEE</span>
               </div>
-              <h2 className="font-serif font-bold text-xl sm:text-2xl text-white tracking-tight">
+              <h2 className="font-serif font-bold text-xl sm:text-2xl text-[#F8FAFC] tracking-tight">
                 In-Memory PDF Buffers. Strictly Fact-Bound AI.
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
                 Uploaded resumes are streamed strictly through in-memory buffers (multer.memoryStorage) for text extraction. Raw binary PDF files are never persisted on disk, and all conversational answers stay anchored to your verified resume content.
               </p>
             </div>
@@ -852,7 +1045,7 @@ export default function Result() {
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })}
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs sm:text-sm font-sans font-semibold transition-all active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E07A5F]"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FCFAF6]/10 hover:bg-[#FCFAF6]/15 text-[#F8FAFC] border border-[#FCFAF6]/20 text-xs sm:text-sm font-sans font-semibold transition-all active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E07A5F]"
             >
               <ArrowUp className="w-4 h-4 text-[#E07A5F] shrink-0" />
               <span>Back to Upload Workbench</span>

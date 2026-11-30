@@ -171,6 +171,15 @@ const createTwin = async (req, res) => {
           message: 'Failed to parse PDF resume: ' + pdfErr.message,
         });
       }
+
+      const cleanedPdfLength = pdfText.replace(/\s+/g, ' ').trim().length;
+      if (cleanedPdfLength < 30) {
+        return res.status(400).json({
+          success: false,
+          message: 'No selectable text was found in this PDF. Please upload a text-based PDF resume instead of a scanned image.',
+          error: 'Unreadable or scanned PDF.',
+        });
+      }
     }
 
     if (!pdfText) {

@@ -10,6 +10,7 @@ const computeCameraZ = (width, height) => {
 };
 
 const applyThemeToScene = (isDark, sceneRefs) => {
+  if (!sceneRefs || sceneRefs.isDisposed) return;
   const { dustMaterial, lineMat, nodes } = sceneRefs;
 
   if (dustMaterial) {
@@ -49,11 +50,13 @@ export default function HeroScene3D({ scrollProgressRef }) {
     dustMaterial: null,
     lineMat: null,
     nodes: [],
-    renderStaticFrame: null
+    renderStaticFrame: null,
+    isDisposed: false
   });
 
   useEffect(() => {
     isDarkRef.current = isDarkMode;
+    if (sceneRefs.current.isDisposed) return;
     applyThemeToScene(isDarkMode, sceneRefs.current);
     if (typeof sceneRefs.current.renderStaticFrame === 'function') {
       sceneRefs.current.renderStaticFrame();
@@ -109,6 +112,7 @@ export default function HeroScene3D({ scrollProgressRef }) {
     rootGroup.add(constellationGroup);
 
     const nodeCount = 18;
+    const nodeGeometry = new THREE.SphereGeometry(0.045, 8, 8);
     const nodes = [];
     for (let i = 0; i < nodeCount; i++) {
       const phi = Math.acos(-1 + (2 * i) / nodeCount);
@@ -127,13 +131,12 @@ export default function HeroScene3D({ scrollProgressRef }) {
           ? (isDarkRef.current ? '#10B981' : '#047857')
           : (isDarkRef.current ? '#94A3B8' : '#8A847C');
 
-      const geom = new THREE.SphereGeometry(0.045, 8, 8);
       const mat = new THREE.MeshBasicMaterial({
         color: new THREE.Color(nodeColor),
         transparent: true,
         opacity: isDarkRef.current ? 0.45 : 0.32
       });
-      const mesh = new THREE.Mesh(geom, mat);
+      const mesh = new THREE.Mesh(nodeGeometry, mat);
       mesh.position.set(x, y, z);
       constellationGroup.add(mesh);
 
@@ -182,7 +185,14 @@ export default function HeroScene3D({ scrollProgressRef }) {
       dustMaterial,
       lineMat,
       nodes,
-      renderStaticFrame: prefersReduced ? () => renderer.render(scene, camera) : null
+      renderStaticFrame: prefersReduced
+        ? () => {
+            if (!sceneRefs.current.isDisposed) {
+              renderer.render(scene, camera);
+            }
+          }
+        : null,
+      isDisposed: false
     };
     applyThemeToScene(isDarkRef.current, sceneRefs.current);
 
@@ -199,6 +209,7 @@ export default function HeroScene3D({ scrollProgressRef }) {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const onResize = () => {
+      if (sceneRefs.current.isDisposed) return;
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
       camera.aspect = width / height;
@@ -218,10 +229,11 @@ export default function HeroScene3D({ scrollProgressRef }) {
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    let animationFrameId = null;
+    let rafId = null;
 
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
+      if (sceneRefs.current.isDisposed) return;
+      rafId = requestAnimationFrame(animate);
       if (!isDocumentVisible) return;
 
       mouseX = THREE.MathUtils.lerp(mouseX, targetMouseX, 0.04);
@@ -249,15 +261,22 @@ export default function HeroScene3D({ scrollProgressRef }) {
     }
 
     return () => {
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      sceneRefs.current.isDisposed = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+
       sceneRefs.current = {
         dustMaterial: null,
         lineMat: null,
         nodes: [],
-        renderStaticFrame: null
+        renderStaticFrame: null,
+        isDisposed: true
       };
 
       scene.traverse((obj) => {
@@ -268,6 +287,16 @@ export default function HeroScene3D({ scrollProgressRef }) {
         }
       });
 
+      dustGeometry.dispose();
+      dustMaterial.dispose();
+      lineGeom.dispose();
+      lineMat.dispose();
+      nodeGeometry.dispose();
+      nodes.forEach((node) => {
+        if (node.material) node.material.dispose();
+      });
+
+      scene.clear();
       renderer.dispose();
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);

@@ -80,17 +80,17 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
           }}
         >
           <div
-            className="absolute inset-0 rounded-2xl bg-[#F9F6F0] dark:bg-[#0B1120] border border-[#E5E1D8] dark:border-white/10 shadow-[0_20px_50px_-15px_rgba(29,43,58,0.18)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.55)] pointer-events-none"
+            className="absolute inset-0 rounded-2xl bg-[#EDE8DF] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] shadow-[0_18px_40px_-14px_rgba(29,43,58,0.14)] dark:shadow-[0_24px_50px_-15px_rgba(0,0,0,0.55)] pointer-events-none"
             style={{ transform: 'translateZ(-32px)' }}
           />
 
           <div
-            className="absolute inset-0 rounded-2xl bg-[#FCFAF6] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-white/15 shadow-[0_25px_60px_-18px_rgba(29,43,58,0.20)] dark:shadow-[0_30px_70px_-15px_rgba(0,0,0,0.60)] pointer-events-none"
+            className="absolute inset-0 rounded-2xl bg-[#F3EFE9] dark:bg-[#0F172A]/90 border border-[#E5E1D8] dark:border-[#334155] shadow-[0_22px_48px_-16px_rgba(29,43,58,0.16)] dark:shadow-[0_28px_60px_-15px_rgba(0,0,0,0.60)] pointer-events-none"
             style={{ transform: 'translateZ(-16px)' }}
           />
 
           <div
-            className="relative w-full h-full rounded-2xl bg-white dark:bg-[#111827]/95 border border-[#E5E1D8] dark:border-white/15 p-3.5 sm:p-5 lg:p-6 shadow-[0_30px_70px_-20px_rgba(29,43,58,0.22)] dark:shadow-[0_35px_80px_-15px_rgba(0,0,0,0.65)] flex flex-col justify-between overflow-hidden"
+            className="relative w-full h-full rounded-2xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] p-3.5 sm:p-5 lg:p-6 shadow-[0_24px_56px_-18px_rgba(29,43,58,0.18)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_32px_70px_-16px_rgba(0,0,0,0.65)] flex flex-col justify-between overflow-hidden"
             style={{ transform: 'translateZ(0px)', transformStyle: 'preserve-3d' }}
           >
             <div
@@ -108,13 +108,13 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
             </div>
 
             <div className="space-y-2.5 sm:space-y-4">
-              <div className="flex items-start justify-between gap-2 border-b border-[#E5E1D8] dark:border-white/10 pb-2.5 sm:pb-3">
+              <div className="flex items-start justify-between gap-2 border-b border-[#E5E1D8] dark:border-[#334155] pb-2.5 sm:pb-3">
                 <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#1D2B3A] dark:bg-[#B25B3E] text-white flex items-center justify-center font-serif font-bold text-[10px] sm:text-xs shadow-xs shrink-0">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] flex items-center justify-center font-serif font-bold text-[10px] sm:text-xs shadow-xs shrink-0">
                     MP
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-serif font-bold text-sm sm:text-base lg:text-lg text-[#1D2B3A] dark:text-white leading-tight truncate">
+                    <h3 className="font-serif font-bold text-sm sm:text-base lg:text-lg text-[#1D2B3A] dark:text-[#F8FAFC] leading-tight truncate">
                       Manav Patel
                     </h3>
                     <p className="text-[9px] sm:text-[10px] lg:text-xs font-semibold uppercase tracking-wider text-[#B25B3E] dark:text-[#E07A5F] truncate">
@@ -122,21 +122,21 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
                     </p>
                   </div>
                 </div>
-                <div className="text-[8px] sm:text-[9px] font-mono px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1 shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" />
+                <div className="text-[8px] sm:text-[9px] font-mono px-1.5 sm:px-2 py-0.5 rounded-full bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 flex items-center gap-1 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-[#10B981] animate-pulse motion-reduce:animate-none" />
                   <span>VERIFIED PDF</span>
                 </div>
               </div>
 
               <div>
-                <p className="text-[9px] font-mono tracking-widest text-[#8A847C] dark:text-slate-400 uppercase mb-1">
+                <p className="text-[9px] font-mono tracking-widest text-[#6E6860] dark:text-[#94A3B8] uppercase mb-1">
                   Executive Profile
                 </p>
-                <p className="text-[11px] sm:text-xs text-[#5C5751] dark:text-slate-300 leading-relaxed">
+                <p className="text-[11px] sm:text-xs text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
                   High-scale systems architect with 8+ years designing low-latency graphics suites and AI infrastructure.{' '}
                   <span
                     data-scan-target="summary"
-                    className="transition-colors duration-300 rounded px-1 py-0.5 text-[#1D2B3A] dark:text-white font-medium"
+                    className="transition-colors duration-300 rounded px-1 py-0.5 text-[#1D2B3A] dark:text-[#F8FAFC] font-medium"
                   >
                     Scaled multi-tenant platforms to 2M+ requests/day
                   </span>{' '}
@@ -145,22 +145,22 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
               </div>
 
               <div className="space-y-2">
-                <p className="text-[9px] font-mono tracking-widest text-[#8A847C] dark:text-slate-400 uppercase">
+                <p className="text-[9px] font-mono tracking-widest text-[#6E6860] dark:text-[#94A3B8] uppercase">
                   Select Experience
                 </p>
 
-                <div className="border-l-2 border-[#E5E1D8] dark:border-white/15 pl-2.5">
+                <div className="border-l-2 border-[#E5E1D8] dark:border-[#334155] pl-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] sm:text-xs font-bold text-[#1D2B3A] dark:text-white">
+                    <span className="text-[11px] sm:text-xs font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
                       Staff Systems Architect
                     </span>
-                    <span className="text-[9px] text-[#8A847C] dark:text-slate-400">2023–Present</span>
+                    <span className="text-[9px] text-[#6E6860] dark:text-[#94A3B8]">2023–Present</span>
                   </div>
-                  <p className="text-[10px] sm:text-[11px] text-[#5C5751] dark:text-slate-300 mt-0.5 leading-snug">
+                  <p className="text-[10px] sm:text-[11px] text-[#5C5751] dark:text-[#CBD5E1] mt-0.5 leading-snug">
                     FinScale Cloud &middot;{' '}
                     <span
                       data-scan-target="metric-1"
-                      className="transition-colors duration-300 rounded px-1 py-0.5 font-semibold text-[#1D2B3A] dark:text-white"
+                      className="transition-colors duration-300 rounded px-1 py-0.5 font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]"
                     >
                       Cut p99 API latency by 64%
                     </span>{' '}
@@ -168,18 +168,18 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
                   </p>
                 </div>
 
-                <div className="border-l-2 border-[#E5E1D8] dark:border-white/15 pl-2.5">
+                <div className="border-l-2 border-[#E5E1D8] dark:border-[#334155] pl-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] sm:text-xs font-bold text-[#1D2B3A] dark:text-white">
+                    <span className="text-[11px] sm:text-xs font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
                       Senior Full-Stack Engineer
                     </span>
-                    <span className="text-[9px] text-[#8A847C] dark:text-slate-400">2020–2023</span>
+                    <span className="text-[9px] text-[#6E6860] dark:text-[#94A3B8]">2020–2023</span>
                   </div>
-                  <p className="text-[10px] sm:text-[11px] text-[#5C5751] dark:text-slate-300 mt-0.5 leading-snug">
+                  <p className="text-[10px] sm:text-[11px] text-[#5C5751] dark:text-[#CBD5E1] mt-0.5 leading-snug">
                     VectorOps &middot; Maintained{' '}
                     <span
                       data-scan-target="metric-2"
-                      className="transition-colors duration-300 rounded px-1 py-0.5 font-semibold text-[#1D2B3A] dark:text-white"
+                      className="transition-colors duration-300 rounded px-1 py-0.5 font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]"
                     >
                       99.98% SLA across 14 microservices
                     </span>{' '}
@@ -189,18 +189,18 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#E5E1D8] dark:border-white/10">
-              <p className="text-[9px] font-mono tracking-widest text-[#8A847C] dark:text-slate-400 uppercase mb-1.5">
+            <div className="pt-2 border-t border-[#E5E1D8] dark:border-[#334155]">
+              <p className="text-[9px] font-mono tracking-widest text-[#6E6860] dark:text-[#94A3B8] uppercase mb-1.5">
                 Core Competencies
               </p>
               <div
                 data-scan-target="skills"
-                className="flex flex-wrap gap-1 sm:gap-1.5 transition-colors duration-300 rounded-lg p-0.5"
+                className="flex flex-wrap gap-1 sm:gap-1.5 transition-colors duration-300 rounded-xl p-0.5"
               >
-                {skills.map((s, idx) => (
+                {skills.map((s) => (
                   <span
-                    key={idx}
-                    className="text-[9px] sm:text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#F3EFE9] dark:bg-[#1E293B] text-[#1D2B3A] dark:text-slate-200 border border-[#E5E1D8] dark:border-white/10"
+                    key={s}
+                    className="text-[9px] sm:text-[10px] font-medium px-2 py-0.5 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#1D2B3A] dark:text-[#CBD5E1] border border-[#E5E1D8] dark:border-[#334155]"
                   >
                     {s}
                   </span>
@@ -211,28 +211,28 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
 
           <div
             ref={card1Ref}
-            className="absolute -top-2 sm:-top-3 -right-2 sm:-right-6 lg:-right-8 w-36 sm:w-48 lg:w-52 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-emerald-300 dark:border-emerald-600/50 rounded-xl shadow-xl p-2 sm:p-2.5 lg:p-3 pointer-events-none will-change-transform z-40 opacity-0"
+            className="absolute -top-2 sm:-top-3 -right-2 sm:-right-6 lg:-right-8 w-36 sm:w-48 lg:w-52 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#047857]/25 dark:border-emerald-500/30 rounded-xl shadow-[0_14px_32px_-10px_rgba(29,43,58,0.16)] dark:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)] p-2 sm:p-2.5 lg:p-3 pointer-events-none will-change-transform z-40 opacity-0"
             style={{ transform: 'translateZ(0px) scale(0.92)' }}
           >
             <div className="flex items-center gap-1.5 mb-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" />
-              <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-[#10B981] animate-pulse motion-reduce:animate-none" />
+              <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-[#047857] dark:text-emerald-300">
                 Verified Proxy
               </span>
             </div>
-            <p className="font-mono text-[10px] sm:text-[11px] font-bold text-[#1D2B3A] dark:text-white truncate">
+            <p className="font-mono text-[10px] sm:text-[11px] font-bold text-[#1D2B3A] dark:text-[#F8FAFC] truncate">
               /twin/manav-patel
             </p>
-            <div className="flex items-center justify-between text-[9px] text-[#5C5751] dark:text-slate-300 mt-1">
+            <div className="flex items-center justify-between text-[9px] text-[#5C5751] dark:text-[#CBD5E1] mt-1">
               <span>24/7 Active Agent</span>
-              <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-3 h-3 text-[#047857] dark:text-[#10B981]" />
             </div>
-            <div className="absolute -bottom-3 left-6 w-[1.5px] h-3 bg-gradient-to-b from-emerald-500 to-transparent" />
+            <div className="absolute -bottom-3 left-6 w-[1.5px] h-3 bg-gradient-to-b from-[#047857] dark:from-[#10B981] to-transparent" />
           </div>
 
           <div
             ref={card2Ref}
-            className="absolute top-[28%] -left-2 sm:-left-6 lg:-left-10 w-40 sm:w-52 lg:w-56 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#B25B3E]/50 dark:border-[#E07A5F]/50 rounded-xl shadow-xl p-2 sm:p-2.5 lg:p-3 pointer-events-none will-change-transform z-40 opacity-0"
+            className="absolute top-[28%] -left-2 sm:-left-6 lg:-left-10 w-40 sm:w-52 lg:w-56 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#B25B3E]/45 dark:border-[#E07A5F]/50 rounded-xl shadow-[0_14px_32px_-10px_rgba(29,43,58,0.16)] dark:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)] p-2 sm:p-2.5 lg:p-3 pointer-events-none will-change-transform z-40 opacity-0"
             style={{ transform: 'translateZ(0px) scale(0.92)' }}
           >
             <div className="flex items-center gap-1.5 mb-1">
@@ -241,10 +241,10 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
                 STAR Metric Impact
               </span>
             </div>
-            <p className="font-serif font-bold text-xs sm:text-sm lg:text-base text-[#1D2B3A] dark:text-white">
+            <p className="font-serif font-bold text-xs sm:text-sm lg:text-base text-[#1D2B3A] dark:text-[#F8FAFC]">
               64% Latency Cut
             </p>
-            <p className="text-[9px] sm:text-[10px] text-[#5C5751] dark:text-slate-300 mt-0.5">
+            <p className="text-[9px] sm:text-[10px] text-[#5C5751] dark:text-[#CBD5E1] mt-0.5">
               Deterministic PDF Vector Grounding
             </p>
             <div className="absolute -bottom-3 right-6 w-[1.5px] h-3 bg-gradient-to-b from-[#B25B3E] dark:from-[#E07A5F] to-transparent" />
@@ -252,7 +252,7 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
 
           <div
             ref={card3Ref}
-            className="absolute top-[52%] -right-2 sm:-right-6 lg:-right-10 w-40 sm:w-52 lg:w-56 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-white/15 rounded-xl shadow-xl p-2 sm:p-2.5 lg:p-3 pointer-events-none will-change-transform z-40 opacity-0"
+            className="absolute top-[52%] -right-2 sm:-right-6 lg:-right-10 w-40 sm:w-52 lg:w-56 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-xl shadow-[0_14px_32px_-10px_rgba(29,43,58,0.16)] dark:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)] p-2 sm:p-2.5 lg:p-3 pointer-events-none will-change-transform z-40 opacity-0"
             style={{ transform: 'translateZ(0px) scale(0.92)' }}
           >
             <div className="flex items-center gap-1.5 mb-1">
@@ -261,38 +261,38 @@ const ResumeStage3D = forwardRef(function ResumeStage3D(props, ref) {
                 3D Skill Topology
               </span>
             </div>
-            <p className="text-[10px] sm:text-[11px] font-semibold text-[#1D2B3A] dark:text-white">
+            <p className="text-[10px] sm:text-[11px] font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]">
               18 Skills &middot; 4 Clusters
             </p>
             <div className="flex items-center gap-1 mt-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#B25B3E]" />
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span className="w-2 h-2 rounded-full bg-[#1D2B3A] dark:bg-white" />
-              <span className="w-2 h-2 rounded-full bg-slate-400" />
-              <span className="text-[9px] text-[#5C5751] dark:text-slate-400 ml-1">Relational WebGL</span>
+              <span className="w-2 h-2 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F]" />
+              <span className="w-2 h-2 rounded-full bg-[#047857] dark:bg-[#10B981]" />
+              <span className="w-2 h-2 rounded-full bg-[#1D2B3A] dark:bg-[#F8FAFC]" />
+              <span className="w-2 h-2 rounded-full bg-[#6E6860] dark:bg-[#94A3B8]" />
+              <span className="text-[9px] text-[#5C5751] dark:text-[#94A3B8] ml-1">Relational WebGL</span>
             </div>
-            <div className="absolute -bottom-3 left-6 w-[1.5px] h-3 bg-gradient-to-b from-[#B25B3E] to-transparent" />
+            <div className="absolute -bottom-3 left-6 w-[1.5px] h-3 bg-gradient-to-b from-[#B25B3E] dark:from-[#E07A5F] to-transparent" />
           </div>
 
           <div
             ref={card4Ref}
-            className="absolute -bottom-2 sm:-bottom-4 -left-2 sm:-left-6 lg:-left-8 w-44 sm:w-56 lg:w-60 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-emerald-300 dark:border-emerald-600/50 rounded-xl shadow-xl p-2 sm:p-2.5 lg:p-3 pointer-events-none will-change-transform z-40 opacity-0"
+            className="absolute -bottom-2 sm:-bottom-4 -left-2 sm:-left-6 lg:-left-8 w-44 sm:w-56 lg:w-60 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#047857]/25 dark:border-emerald-500/30 rounded-xl shadow-[0_14px_32px_-10px_rgba(29,43,58,0.16)] dark:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)] p-2 sm:p-2.5 lg:p-3 pointer-events-none will-change-transform z-40 opacity-0"
             style={{ transform: 'translateZ(0px) scale(0.92)' }}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-[#047857] dark:text-emerald-300">
                 Recruiter Query Proxy
               </span>
-              <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+              <ArrowUpRight className="w-3 h-3 text-[#047857] dark:text-[#10B981]" />
             </div>
-            <p className="text-[10px] italic text-[#1D2B3A] dark:text-slate-200 line-clamp-2 leading-snug">
+            <p className="text-[10px] italic text-[#1D2B3A] dark:text-[#CBD5E1] line-clamp-2 leading-snug">
               &ldquo;Led zero-downtime distributed failover serving 220k enterprise seats...&rdquo;
             </p>
-            <div className="mt-1 flex items-center justify-between text-[9px] text-[#5C5751] dark:text-slate-400">
+            <div className="mt-1 flex items-center justify-between text-[9px] text-[#5C5751] dark:text-[#94A3B8]">
               <span>STAR Response Engine</span>
-              <span className="font-mono text-emerald-600">ZERO HALLUCINATION</span>
+              <span className="font-mono font-semibold text-[#047857] dark:text-emerald-300">ZERO HALLUCINATION</span>
             </div>
-            <div className="absolute -top-3 right-6 w-[1.5px] h-3 bg-gradient-to-t from-emerald-500 to-transparent" />
+            <div className="absolute -top-3 right-6 w-[1.5px] h-3 bg-gradient-to-t from-[#047857] dark:from-[#10B981] to-transparent" />
           </div>
         </div>
       </div>

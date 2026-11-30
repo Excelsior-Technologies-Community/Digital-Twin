@@ -92,13 +92,13 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
         style={{ transformStyle: 'preserve-3d' }}
       >
         <div
-          className="absolute inset-0 rounded-2xl bg-[#EAE4DA] dark:bg-[#0B1120] border border-[#E5E1D8] dark:border-[#334155]/80 shadow-md pointer-events-none"
+          className="absolute inset-0 rounded-2xl bg-[#EDE8DF] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] shadow-[0_8px_20px_-8px_rgba(29,43,58,0.12)] pointer-events-none"
           style={{ transform: 'translateZ(-14px) translateY(6px)' }}
           aria-hidden="true"
         />
 
         <div
-          className="relative rounded-2xl bg-[#FFFFFF] dark:bg-[#162032] border border-[#E5E1D8] dark:border-[#334155] shadow-[0_18px_38px_-14px_rgba(29,43,58,0.16)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_22px_45px_-14px_rgba(0,0,0,0.55)] p-4 sm:p-5 overflow-hidden"
+          className="relative rounded-2xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] shadow-[0_18px_38px_-14px_rgba(29,43,58,0.14)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_22px_45px_-14px_rgba(0,0,0,0.55)] p-4 sm:p-5 overflow-hidden"
           style={{ transformStyle: 'preserve-3d', transform: 'translateZ(0px)' }}
         >
           <div
@@ -127,7 +127,7 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
             <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 sm:gap-3 min-w-0">
               <div className="flex items-center gap-3 min-w-0 flex-1" style={{ transformStyle: 'preserve-3d' }}>
                 <div
-                  className="w-10 h-10 rounded-xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-white flex items-center justify-center font-serif font-bold text-sm shadow-sm shrink-0"
+                  className="w-10 h-10 rounded-xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] flex items-center justify-center font-serif font-bold text-sm shadow-sm shrink-0"
                   style={{ transform: 'translateZ(20px)' }}
                 >
                   {initials}
@@ -137,8 +137,8 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
                   <p
                     className={`font-serif font-bold text-base leading-tight break-words ${
                       isIdentityReady
-                        ? 'text-[#1D2B3A] dark:text-white'
-                        : 'text-[#8A847C] dark:text-slate-400'
+                        ? 'text-[#1D2B3A] dark:text-[#F8FAFC]'
+                        : 'text-[#6E6860] dark:text-[#94A3B8]'
                     }`}
                   >
                     {isIdentityReady ? trimmedName : 'Candidate Name'}
@@ -149,27 +149,27 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase tracking-widest bg-[#F3EFE9] dark:bg-[#0F172A] text-[#5C5751] dark:text-slate-300 border border-[#E5E1D8] dark:border-[#334155] shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase tracking-widest bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#5C5751] dark:text-[#CBD5E1] border border-[#E5E1D8] dark:border-[#334155] shrink-0">
                 <span
                   className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                     isSubmitting
                       ? 'bg-[#B25B3E] dark:bg-[#E07A5F] animate-pulse motion-reduce:animate-none'
                       : isPdfReady && isIdentityReady
                         ? 'bg-[#047857] dark:bg-[#10B981]'
-                        : 'bg-[#8A847C] dark:bg-slate-500'
+                        : 'bg-[#6E6860] dark:bg-[#94A3B8]'
                   }`}
                 />
                 <span>{isSubmitting ? 'SYNCING' : '3D PROXY'}</span>
               </span>
             </div>
 
-            <div className="rounded-xl bg-[#F3EFE9]/75 dark:bg-[#0F172A]/75 border border-[#E5E1D8] dark:border-[#334155]/80 p-2.5 sm:p-3 min-w-0">
+            <div className="rounded-xl bg-[#F3EFE9]/80 dark:bg-[#0F172A]/70 border border-[#E5E1D8] dark:border-[#334155] p-2.5 sm:p-3 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5 min-w-0">
-                <span className="inline-flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-widest text-[#8A847C] dark:text-slate-400 shrink-0">
+                <span className="inline-flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] shrink-0">
                   <Sparkles className="w-2.5 h-2.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
                   <span>Voice Calibration</span>
                 </span>
-                <span className="font-mono text-[10px] font-semibold text-[#1D2B3A] dark:text-slate-200 px-2 py-0.5 rounded-md bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] break-words max-w-full">
+                <span className="font-mono text-[10px] font-semibold text-[#1D2B3A] dark:text-[#F8FAFC] px-2 py-0.5 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] break-words max-w-full">
                   {tone}
                 </span>
               </div>
@@ -181,7 +181,7 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
                   animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                   exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
                   transition={{ duration: 0.16, ease: 'easeOut' }}
-                  className="text-[11px] text-[#5C5751] dark:text-slate-300 leading-snug break-words"
+                  className="text-[11px] text-[#5C5751] dark:text-[#CBD5E1] leading-snug break-words"
                 >
                   {toneTagline}
                 </motion.p>
@@ -192,17 +192,17 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
               {chipConfig.map((chip) => (
                 <div
                   key={chip.key}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10px] uppercase tracking-widest border transition-colors max-w-full min-w-0 ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl font-mono text-[10px] uppercase tracking-widest border transition-colors max-w-full min-w-0 ${
                     chip.ready
-                      ? 'bg-emerald-50/90 dark:bg-emerald-950/50 text-[#047857] dark:text-[#10B981] border-emerald-200 dark:border-emerald-800/60'
-                      : 'bg-[#F3EFE9]/80 dark:bg-[#0F172A]/70 text-[#8A847C] dark:text-slate-400 border-[#E5E1D8] dark:border-[#334155]'
+                      ? 'bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border-[#047857]/20 dark:border-emerald-500/25'
+                      : 'bg-[#F3EFE9]/85 dark:bg-[#0F172A]/70 text-[#6E6860] dark:text-[#94A3B8] border-[#E5E1D8] dark:border-[#334155]'
                   }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                       chip.ready
                         ? 'bg-[#047857] dark:bg-[#10B981]'
-                        : 'bg-[#8A847C]/60 dark:bg-slate-500'
+                        : 'bg-[#6E6860] dark:bg-[#94A3B8]'
                     }`}
                   />
                   <span className="font-bold shrink-0">{chip.label}</span>

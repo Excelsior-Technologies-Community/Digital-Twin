@@ -11,9 +11,7 @@ import {
   Search,
   ShieldCheck,
   PanelRightOpen,
-  ChevronDown,
-  Layers,
-  Database
+  ChevronDown
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import MarketingLayout from '../components/MarketingLayout';
@@ -133,16 +131,16 @@ export default function HowItWorks() {
     <MarketingLayout>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-16 sm:space-y-24">
         <section className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-sans font-medium bg-[#FCFAF6] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs select-none">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-[#FCFAF6] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs select-none">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>SYSTEM WORKFLOW</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#1D2B3A] dark:text-white tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight leading-tight">
             From Static PDF to Interactive Digital Proxy
           </h1>
 
-          <p className="text-base sm:text-lg text-[#5C5751] dark:text-slate-300 leading-relaxed">
+          <p className="text-base sm:text-lg text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
             One single resume upload powers three synchronized representations: an interactive 3D competency graph, a 24/7 grounded recruiter interview agent, and an executive A4 document studio.
           </p>
         </section>
@@ -155,8 +153,8 @@ export default function HowItWorks() {
                 onClick={() => setActivePerspective('candidates')}
                 className={`min-h-[44px] px-4 py-2.5 sm:px-5 rounded-xl text-xs sm:text-sm font-sans font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
                   activePerspective === 'candidates'
-                    ? 'bg-[#1D2B3A] text-white dark:bg-white dark:text-[#0F172A] shadow-xs'
-                    : 'text-[#5C5751] dark:text-slate-400 hover:text-[#1D2B3A] dark:hover:text-white'
+                    ? 'bg-[#1D2B3A] text-[#FFFFFF] dark:bg-[#B25B3E] dark:text-[#FFFFFF] shadow-xs'
+                    : 'text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] hover:bg-[#F3EFE9] dark:hover:bg-[#334155]/40'
                 }`}
               >
                 For Candidates
@@ -166,8 +164,8 @@ export default function HowItWorks() {
                 onClick={() => setActivePerspective('recruiters')}
                 className={`min-h-[44px] px-4 py-2.5 sm:px-5 rounded-xl text-xs sm:text-sm font-sans font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
                   activePerspective === 'recruiters'
-                    ? 'bg-[#1D2B3A] text-white dark:bg-white dark:text-[#0F172A] shadow-xs'
-                    : 'text-[#5C5751] dark:text-slate-400 hover:text-[#1D2B3A] dark:hover:text-white'
+                    ? 'bg-[#1D2B3A] text-[#FFFFFF] dark:bg-[#B25B3E] dark:text-[#FFFFFF] shadow-xs'
+                    : 'text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] hover:bg-[#F3EFE9] dark:hover:bg-[#334155]/40'
                 }`}
               >
                 For Recruiters
@@ -184,28 +182,28 @@ export default function HowItWorks() {
               transition={{ duration: 0.22, ease: 'easeOut' }}
               className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"
             >
-              {stepsToDisplay.map((step, idx) => {
+              {stepsToDisplay.map((step) => {
                 const Icon = step.icon;
                 return (
                   <div
-                    key={idx}
-                    className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-6 sm:p-7 shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between transition-colors"
+                    key={step.title}
+                    className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] rounded-2xl p-6 sm:p-7 shadow-[0_8px_24px_-12px_rgba(29,43,58,0.08)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between transition-colors"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-4">
                         <span className="font-mono text-xs font-bold text-[#B25B3E] dark:text-[#E07A5F] tracking-wider uppercase">
                           Phase {step.num}
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-slate-200 flex items-center justify-center border border-[#E5E1D8]/60 dark:border-[#334155]/60">
+                        <div className="w-9 h-9 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155]">
                           <Icon className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
                         </div>
                       </div>
 
-                      <h2 className="text-base sm:text-lg font-serif font-bold text-[#1D2B3A] dark:text-white">
+                      <h2 className="text-base sm:text-lg font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
                         {step.title}
                       </h2>
 
-                      <p className="text-xs sm:text-sm text-[#5C5751] dark:text-slate-300 leading-relaxed mt-2.5">
+                      <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-2.5">
                         {step.description}
                       </p>
                     </div>
@@ -218,31 +216,31 @@ export default function HowItWorks() {
 
         <section className="space-y-6">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-[11px] font-sans font-semibold text-[#8A847C] dark:text-slate-400 uppercase tracking-widest block">
+            <span className="text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block">
               ARCHITECTURE PIPELINE
             </span>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-white">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
               End-to-End Data Synthesis Path
             </h2>
           </div>
 
-          <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-6 sm:p-8 shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+          <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-6 sm:p-8 shadow-[0_8px_24px_-12px_rgba(29,43,58,0.08)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
               {pipelineNodes.map((node, i) => (
-                <div key={i} className="flex flex-col justify-between space-y-3 relative">
+                <div key={node.title} className="flex flex-col justify-between space-y-3 relative">
                   <div>
                     <span className="text-[10px] font-mono font-bold text-[#B25B3E] dark:text-[#E07A5F] uppercase tracking-wider block mb-1">
                       {node.label}
                     </span>
-                    <h3 className="text-sm sm:text-base font-serif font-bold text-[#1D2B3A] dark:text-white">
+                    <h3 className="text-sm sm:text-base font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
                       {node.title}
                     </h3>
-                    <p className="text-xs text-[#5C5751] dark:text-slate-400 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-[#5C5751] dark:text-[#94A3B8] mt-1.5 leading-relaxed">
                       {node.tech}
                     </p>
                   </div>
                   {i < pipelineNodes.length - 1 && (
-                    <div className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 text-[#8A847C]/40 dark:text-slate-600">
+                    <div className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 text-[#6E6860]/60 dark:text-[#94A3B8]/60">
                       <ArrowRight className="w-4 h-4" />
                     </div>
                   )}
@@ -254,10 +252,10 @@ export default function HowItWorks() {
 
         <section className="space-y-6 max-w-3xl mx-auto">
           <div className="text-center space-y-2">
-            <span className="text-[11px] font-sans font-semibold text-[#8A847C] dark:text-slate-400 uppercase tracking-widest block">
+            <span className="text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block">
               FREQUENTLY ASKED QUESTIONS
             </span>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-white">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
               Questions &amp; Answers
             </h2>
           </div>
@@ -267,8 +265,8 @@ export default function HowItWorks() {
               const isOpen = openFaqIndex === index;
               return (
                 <div
-                  key={index}
-                  className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl overflow-hidden shadow-2xs transition-colors"
+                  key={faq.question}
+                  className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] rounded-2xl overflow-hidden shadow-2xs transition-colors"
                 >
                   <button
                     type="button"
@@ -276,13 +274,13 @@ export default function HowItWorks() {
                     aria-expanded={isOpen}
                     className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                   >
-                    <span className="font-serif font-bold text-sm sm:text-base text-[#1D2B3A] dark:text-white leading-snug">
+                    <span className="font-serif font-bold text-sm sm:text-base text-[#1D2B3A] dark:text-[#F8FAFC] leading-snug">
                       {faq.question}
                     </span>
-                    <div className="w-7 h-7 rounded-lg bg-[#F3EFE9] dark:bg-[#0F172A] flex items-center justify-center shrink-0 border border-[#E5E1D8]/60 dark:border-[#334155]/60 text-[#1D2B3A] dark:text-slate-300">
+                    <div className="w-8 h-8 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 flex items-center justify-center shrink-0 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#CBD5E1]">
                       <ChevronDown
                         className={`w-4 h-4 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-[#B25B3E]' : ''
+                          isOpen ? 'rotate-180 text-[#B25B3E] dark:text-[#E07A5F]' : ''
                         }`}
                       />
                     </div>
@@ -296,7 +294,7 @@ export default function HowItWorks() {
                         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
                         transition={{ duration: 0.2, ease: 'easeInOut' }}
                       >
-                        <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-0 text-xs sm:text-sm text-[#5C5751] dark:text-slate-300 leading-relaxed border-t border-[#E5E1D8]/60 dark:border-[#334155]/60 mt-1">
+                        <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-3 text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed border-t border-[#E5E1D8] dark:border-[#334155]">
                           {faq.answer}
                         </div>
                       </motion.div>
@@ -307,18 +305,18 @@ export default function HowItWorks() {
             })}
           </div>
 
-          <div className="mt-10 pt-8 border-t border-[#E5E1D8]/80 dark:border-[#334155]/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-6 shadow-2xs">
+          <div className="mt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 shadow-[0_8px_24px_-12px_rgba(29,43,58,0.08)] transition-colors">
             <div className="min-w-0">
-              <h3 className="font-serif font-bold text-base text-[#1D2B3A] dark:text-white">
+              <h3 className="font-serif font-bold text-base text-[#1D2B3A] dark:text-[#F8FAFC]">
                 Ready to see your resume as a living digital proxy?
               </h3>
-              <p className="text-xs text-[#5C5751] dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-[#5C5751] dark:text-[#94A3B8] mt-0.5">
                 Upload your PDF document to synthesize your 3D graph and public chat link.
               </p>
             </div>
             <Link
               to="/studio"
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#B25B3E] hover:bg-[#9E4D32] text-white text-xs font-semibold rounded-xl shadow-xs transition-all active:scale-[0.98] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold rounded-xl shadow-xs transition-all active:scale-[0.98] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
             >
               <span>Launch Studio</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />

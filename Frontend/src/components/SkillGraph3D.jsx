@@ -1,51 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo, memo } from 'react';
 import ForceGraph3D from 'react-force-graph-3d';
 import SpriteText from 'three-spritetext';
-import { RotateCcw, X, Move3d, Lock } from 'lucide-react';
+import { RotateCcw, X, Move3d, Lock, Network } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 
-const MAX_GRAPH_SKILLS = 28;
-
-const RECOGNIZED_SKILLS = [
-  'React',
-  'Node.js',
-  'MySQL',
-  'Express',
-  'Gemini AI',
-  'Sequelize',
-  'JavaScript',
-  'TypeScript',
-  'TailwindCSS',
-  'Python',
-  'REST APIs',
-  'GraphQL',
-  'Docker',
-  'PostgreSQL',
-  'MongoDB',
-  'Redis',
-  'Next.js',
-  'Redux',
-  'System Design',
-  'Microservices',
-  'AWS',
-  'Git',
-  'CI/CD',
-  'HTML5/CSS3',
-  'Three.js',
-  'FastAPI'
-];
-
-const DEFAULT_SKILLS = [
-  'React',
-  'Node.js',
-  'MySQL',
-  'Express',
-  'Gemini AI',
-  'Sequelize',
-  'REST APIs',
-  'TailwindCSS'
-];
+const MAX_GRAPH_SKILLS = 36;
 
 const DOMAIN_RULES = [
   {
@@ -282,7 +242,7 @@ const categorizeSkill = (skillName) => {
   return 'Core Domain';
 };
 
-const parseRawSkillsList = (rawSkills) => {
+const parseNormalizedSkills = (rawSkills) => {
   let candidateList = [];
   if (Array.isArray(rawSkills)) {
     candidateList = rawSkills;
@@ -302,37 +262,24 @@ const parseRawSkillsList = (rawSkills) => {
     }
   }
 
+  const validStrings = Array.isArray(candidateList)
+    ? candidateList.filter((s) => typeof s === 'string' && s.trim().length > 0)
+    : [];
+
   const seenLower = new Set();
-  const cleaned = [];
-  for (const entry of candidateList) {
-    if (typeof entry !== 'string') continue;
+  const uniqueSkills = [];
+  for (const entry of validStrings) {
     const trimmed = entry.trim();
-    if (!trimmed) continue;
     const lower = trimmed.toLowerCase();
     if (seenLower.has(lower)) continue;
     seenLower.add(lower);
-    cleaned.push(trimmed);
-    if (cleaned.length >= MAX_GRAPH_SKILLS) break;
-  }
-  return cleaned;
-};
-
-const extractVerifiedSkills = (data) => {
-  const parsedFromField = parseRawSkillsList(data?.skills);
-  if (parsedFromField.length > 0) {
-    return parsedFromField;
+    uniqueSkills.push(trimmed);
   }
 
-  const textToScan = `${data?.bio || ''} ${data?.summary || ''}`.toLowerCase();
-  const extractedSkills = RECOGNIZED_SKILLS.filter((skill) =>
-    textToScan.includes(skill.toLowerCase())
-  );
-
-  if (extractedSkills.length >= 4) {
-    return Array.from(new Set([...extractedSkills, 'Gemini AI'])).slice(0, MAX_GRAPH_SKILLS);
-  }
-
-  return DEFAULT_SKILLS;
+  return {
+    totalSkillCount: uniqueSkills.length,
+    graphSkills: uniqueSkills.slice(0, MAX_GRAPH_SKILLS)
+  };
 };
 
 const parseExperienceList = (rawExperience) => {
@@ -379,6 +326,8 @@ function SkillGraph3D({ resumeData }) {
   const fgRef = useRef();
   const spriteCacheRef = useRef(new Map());
   const hasAppliedInitialCameraRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const debounceTimerRef = useRef(null);
 
   const [dimensions, setDimensions] = useState(() => ({
     width: 0,
@@ -390,30 +339,24 @@ function SkillGraph3D({ resumeData }) {
   const [isTouchInteractive, setIsTouchInteractive] = useState(false);
 
   useEffect(() => {
+    isMountedRef.current = true;
     const cache = spriteCacheRef.current;
     return () => {
+      isMountedRef.current = false;
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
       disposeSpriteCache(cache);
     };
   }, []);
 
   useEffect(() => {
-    const cache = spriteCacheRef.current;
-    for (const [key, entry] of cache.entries()) {
-      if (entry && entry.isDark !== isDarkMode) {
-        disposeSprite(entry.sprite);
-        cache.delete(key);
-      }
-    }
-  }, [isDarkMode]);
-
-  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    let debounceTimer = null;
-
     const updateDimensions = () => {
-      if (!containerRef.current) return;
+      if (!containerRef.current || !isMountedRef.current) return;
       const clientWidth = containerRef.current.clientWidth;
       const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
       const clientHeight = containerRef.current.clientHeight || (isMobile ? 350 : 450);
@@ -424,10 +367,13 @@ function SkillGraph3D({ resumeData }) {
     };
 
     const handleResize = () => {
-      if (debounceTimer) {
-        clearTimeout(debounceTimer);
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
       }
-      debounceTimer = setTimeout(updateDimensions, 150);
+      debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null;
+        updateDimensions();
+      }, 150);
     };
 
     updateDimensions();
@@ -441,11 +387,13 @@ function SkillGraph3D({ resumeData }) {
     window.addEventListener('resize', handleResize);
 
     return () => {
-      if (debounceTimer) {
-        clearTimeout(debounceTimer);
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
       }
       if (resizeObserver) {
         resizeObserver.disconnect();
+        resizeObserver = null;
       }
       window.removeEventListener('resize', handleResize);
     };
@@ -476,10 +424,20 @@ function SkillGraph3D({ resumeData }) {
     }
   }, [dimensions.width]);
 
-  const candidateDisplayName = resumeData?.name?.trim() || 'Candidate';
+  const candidateDisplayName =
+    typeof resumeData?.name === 'string' && resumeData.name.trim()
+      ? resumeData.name.trim()
+      : 'Candidate';
+
+  const { graphSkills, totalSkillCount } = useMemo(
+    () => parseNormalizedSkills(resumeData?.skills),
+    [resumeData?.skills]
+  );
+
+  const hasSkills = graphSkills.length > 0;
 
   const graphData = useMemo(() => {
-    const finalSkillsList = extractVerifiedSkills(resumeData);
+    const finalSkillsList = graphSkills;
 
     const nodes = [
       {
@@ -556,7 +514,7 @@ function SkillGraph3D({ resumeData }) {
     });
 
     return { nodes, links };
-  }, [candidateDisplayName, resumeData, isDarkMode]);
+  }, [candidateDisplayName, graphSkills, isDarkMode]);
 
   const categories = useMemo(() => {
     const cats = new Set();
@@ -568,19 +526,40 @@ function SkillGraph3D({ resumeData }) {
     return ['All', ...Array.from(cats)];
   }, [graphData]);
 
+  useEffect(() => {
+    const activeNodeSignatures = new Set(
+      graphData.nodes.map((n) => `${n.id}_${n.name || ''}`)
+    );
+    const cache = spriteCacheRef.current;
+    for (const [key, entry] of cache.entries()) {
+      if (!entry || entry.isDark !== isDarkMode || !activeNodeSignatures.has(entry.nodeKey)) {
+        disposeSprite(entry?.sprite || entry);
+        cache.delete(key);
+      }
+    }
+  }, [isDarkMode, graphData]);
+
   const activeCategory = categories.includes(selectedCategory) ? selectedCategory : 'All';
 
   const focusNode = (node) => {
     if (!node || !fgRef.current || typeof fgRef.current.cameraPosition !== 'function') return;
     const distance = 95;
-    const distRatio = 1 + distance / Math.hypot(node.x || 1, node.y || 1, node.z || 1);
+    const nx = Number.isFinite(node.x) ? node.x : 0;
+    const ny = Number.isFinite(node.y) ? node.y : 0;
+    const nz = Number.isFinite(node.z) ? node.z : 0;
+    const hypot = Math.hypot(nx, ny, nz);
+    if (hypot < 0.001) {
+      fgRef.current.cameraPosition({ x: 0, y: 0, z: 120 }, { x: 0, y: 0, z: 0 }, 800);
+      return;
+    }
+    const distRatio = 1 + distance / hypot;
     fgRef.current.cameraPosition(
       {
-        x: (node.x || 0) * distRatio,
-        y: (node.y || 0) * distRatio,
-        z: (node.z || 0) * distRatio
+        x: nx * distRatio,
+        y: ny * distRatio,
+        z: nz * distRatio
       },
-      { x: node.x || 0, y: node.y || 0, z: node.z || 0 },
+      { x: nx, y: ny, z: nz },
       800
     );
   };
@@ -663,6 +642,27 @@ function SkillGraph3D({ resumeData }) {
     focusNode(sibling);
   };
 
+  if (!hasSkills) {
+    return (
+      <div
+        ref={containerRef}
+        className="relative w-full h-full flex items-center justify-center p-6 bg-[#F3EFE9] dark:bg-[#0F172A] transition-colors duration-300"
+      >
+        <div className="max-w-sm w-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 text-center space-y-3 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30">
+          <div className="w-11 h-11 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center mx-auto">
+            <Network className="w-5 h-5" />
+          </div>
+          <h3 className="font-serif font-bold text-base text-[#1D2B3A] dark:text-[#F8FAFC]">
+            Skill Constellation Pending
+          </h3>
+          <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
+            No technical skills extracted yet — add skills in Resume Builder to populate your 3D Skill Graph.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
@@ -704,7 +704,7 @@ function SkillGraph3D({ resumeData }) {
                 <div className="w-3.5 h-3.5 rounded-full bg-[#B25B3E] shadow-[0_0_12px_rgba(178,91,62,0.6)]" />
               </motion.div>
             </div>
-            <span className="text-xs font-serif tracking-wide text-[#5C5751] dark:text-gray-300">
+            <span className="text-xs font-serif tracking-wide text-[#5C5751] dark:text-[#CBD5E1]">
               Initializing 3D spatial canvas...
             </span>
           </motion.div>
@@ -815,7 +815,11 @@ function SkillGraph3D({ resumeData }) {
               sprite.fontWeight = 'bold';
               sprite.position.y = node.isCenter ? -16 : -11;
 
-              cache.set(cacheKey, { sprite, isDark: isDarkMode });
+              cache.set(cacheKey, {
+                sprite,
+                isDark: isDarkMode,
+                nodeKey: `${node.id}_${node.name || ''}`
+              });
               return sprite;
             }}
             showNavInfo={false}
@@ -844,7 +848,7 @@ function SkillGraph3D({ resumeData }) {
                   className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-sans font-medium transition-all duration-150 border select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
                     isActive
                       ? 'bg-[#B25B3E] text-white border-[#B25B3E] shadow-sm'
-                      : 'bg-[#FCFAF6]/90 dark:bg-[#0F172A]/85 text-[#5C5751] dark:text-slate-300 hover:text-[#1D2B3A] dark:hover:text-white border-[#E5E1D8] dark:border-[#334155] backdrop-blur-sm'
+                      : 'bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] hover:border-[#D5CFC4] dark:hover:border-[#475569] border-[#E5E1D8] dark:border-[#334155] backdrop-blur-md shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30'
                   }`}
                 >
                   {cat}
@@ -860,7 +864,7 @@ function SkillGraph3D({ resumeData }) {
               type="button"
               onClick={() => setIsTouchInteractive(false)}
               aria-label="Lock 3D canvas and restore page scrolling"
-              className="lg:hidden min-h-[34px] sm:min-h-[32px] px-2.5 py-1.5 rounded-lg bg-[#FCFAF6] dark:bg-[#1E293B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-[#E5E1D8] dark:hover:bg-[#334155] text-[#1D2B3A] dark:text-white border border-[#E5E1D8] dark:border-[#334155] shadow-xs transition-colors flex items-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+              className="lg:hidden min-h-[34px] sm:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 transition-colors flex items-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
             >
               <Lock className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
               <span>Lock Scroll</span>
@@ -869,7 +873,7 @@ function SkillGraph3D({ resumeData }) {
           <button
             type="button"
             onClick={handleResetCamera}
-            className="min-w-[34px] min-h-[34px] sm:min-h-[32px] p-1.5 sm:px-3 sm:py-1.5 rounded-lg bg-[#FCFAF6] dark:bg-[#1E293B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-[#E5E1D8] dark:hover:bg-[#334155] text-[#1D2B3A] dark:text-white border border-[#E5E1D8] dark:border-[#334155] shadow-xs transition-colors flex items-center justify-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+            className="min-w-[34px] min-h-[34px] sm:min-h-[32px] p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 transition-colors flex items-center justify-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
             title="Reset Camera View"
             aria-label="Reset camera view"
           >
@@ -886,14 +890,14 @@ function SkillGraph3D({ resumeData }) {
             animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-3 bottom-3 top-auto w-auto max-h-[54%] overflow-y-auto sm:top-14 sm:bottom-auto sm:left-auto sm:right-4 sm:w-72 sm:max-h-[calc(100%-5rem)] bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-3.5 sm:p-4 shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] z-20 pointer-events-auto"
+            className="absolute inset-x-3 bottom-3 top-auto w-auto max-h-[54%] overflow-y-auto sm:top-14 sm:bottom-auto sm:left-auto sm:right-4 sm:w-72 sm:max-h-[calc(100%-5rem)] bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-3.5 sm:p-4 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/40 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] z-20 pointer-events-auto"
           >
             <div className="flex items-start justify-between gap-2 mb-2.5">
               <div className="min-w-0">
-                <span className="font-sans font-semibold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] block truncate">
+                <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] block truncate">
                   {selectedNode.category || (selectedNode.isCenter ? 'Core Profile' : 'Technical Skill')}
                 </span>
-                <h4 className="font-serif font-bold text-base text-[#1D2B3A] dark:text-white truncate">
+                <h4 className="font-serif font-bold text-base text-[#1D2B3A] dark:text-[#F8FAFC] truncate">
                   {selectedNode.name || selectedNode.id}
                 </h4>
               </div>
@@ -901,24 +905,24 @@ function SkillGraph3D({ resumeData }) {
                 type="button"
                 onClick={() => setSelectedNode(null)}
                 aria-label="Close skill inspector"
-                className="min-w-[32px] min-h-[32px] flex items-center justify-center shrink-0 rounded-md text-[#5C5751] hover:text-[#1D2B3A] dark:text-gray-400 dark:hover:text-white hover:bg-[#E5E1D8]/60 dark:hover:bg-[#334155] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                className="min-w-[32px] min-h-[32px] flex items-center justify-center shrink-0 rounded-xl text-[#5C5751] hover:text-[#1D2B3A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="mb-3">
-              <span className="font-sans font-semibold text-[10px] uppercase tracking-widest text-[#5C5751] dark:text-slate-400 block mb-1">
+              <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-1">
                 {selectedNode.isCenter ? 'Candidate Profile' : 'Resume Context'}
               </span>
-              <div className="bg-[#F3EFE9]/80 dark:bg-[#0F172A]/75 rounded-lg p-2.5 text-xs text-[#1D2B3A] dark:text-slate-200 leading-relaxed max-h-28 overflow-y-auto">
+              <div className="bg-[#F3EFE9]/80 dark:bg-[#0F172A]/75 border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-2.5 text-xs text-[#1D2B3A] dark:text-[#CBD5E1] leading-relaxed max-h-28 overflow-y-auto">
                 {getResumeSnippet(selectedNode)}
               </div>
             </div>
 
             {siblingSkills.length > 0 && (
               <div>
-                <span className="font-sans font-semibold text-[10px] uppercase tracking-widest text-[#5C5751] dark:text-slate-400 block mb-1.5">
+                <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-1.5">
                   Related Skills in Domain
                 </span>
                 <div className="flex flex-wrap gap-1">
@@ -927,7 +931,7 @@ function SkillGraph3D({ resumeData }) {
                       key={sibling.id}
                       type="button"
                       onClick={() => handleSiblingClick(sibling)}
-                      className="px-2 py-0.5 rounded-full text-[10px] font-sans font-medium bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#B25B3E] hover:text-white text-[#1D2B3A] dark:text-slate-200 border border-[#E5E1D8] dark:border-[#334155] transition-colors active:scale-95"
+                      className="px-2 py-0.5 rounded-full text-[10px] font-sans font-medium bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#B25B3E] hover:text-[#FFFFFF] dark:hover:bg-[#E07A5F] dark:hover:text-[#0F172A] hover:border-[#B25B3E] dark:hover:border-[#E07A5F] text-[#1D2B3A] dark:text-[#CBD5E1] border border-[#E5E1D8] dark:border-[#334155] transition-colors active:scale-95"
                     >
                       {sibling.name}
                     </button>
@@ -940,21 +944,25 @@ function SkillGraph3D({ resumeData }) {
       </AnimatePresence>
 
       <div className="absolute bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pointer-events-none text-[10px] sm:text-[11px] font-sans">
-        <div className="flex items-center gap-2.5 sm:gap-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/95 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-[#E5E1D8] dark:border-transparent shadow-2xs pointer-events-auto min-w-0 max-w-full">
+        <div className="flex items-center gap-2.5 sm:gap-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 pointer-events-auto min-w-0 max-w-full">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full bg-[#B25B3E] shrink-0"></span>
-            <span className="text-[#1D2B3A] dark:text-white font-semibold truncate max-w-[120px] sm:max-w-[200px] lg:max-w-none">
+            <span className="text-[#1D2B3A] dark:text-[#F8FAFC] font-semibold truncate max-w-[120px] sm:max-w-[200px] lg:max-w-none">
               {candidateDisplayName}
             </span>
           </div>
           <span className="text-[#E5E1D8] dark:text-[#334155] shrink-0">&bull;</span>
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="w-2.5 h-2.5 rounded-full bg-[#1D2B3A] dark:bg-[#38BDF8] shrink-0"></span>
-            <span className="text-[#5C5751] dark:text-gray-300">Skills &amp; Systems ({graphData.nodes.length - 1})</span>
+            <span className="text-[#5C5751] dark:text-[#CBD5E1]">
+              {totalSkillCount > MAX_GRAPH_SKILLS
+                ? `Showing ${MAX_GRAPH_SKILLS} of ${totalSkillCount} skills`
+                : `Skills & Systems (${graphData.nodes.length - 1})`}
+            </span>
           </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-2 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/95 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur px-3 py-1.5 rounded-lg border border-[#E5E1D8] dark:border-transparent text-[#5C5751] dark:text-gray-400 shadow-2xs">
+        <div className="hidden md:flex items-center gap-2 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 text-[#6E6860] dark:text-[#94A3B8]">
           <span>Rotate: Left Click + Drag</span>
           <span className="text-[#E5E1D8] dark:text-[#334155]">&bull;</span>
           <span>Zoom: Scroll</span>
@@ -965,7 +973,7 @@ function SkillGraph3D({ resumeData }) {
 
       {!isTouchInteractive && (
         <div
-          className="absolute inset-0 z-10 lg:hidden flex items-end justify-center pb-12 pointer-events-auto bg-slate-900/10 dark:bg-black/20 backdrop-blur-[1px]"
+          className="absolute inset-0 z-10 lg:hidden flex items-end justify-center pb-12 pointer-events-auto bg-[#1D2B3A]/15 dark:bg-black/25 backdrop-blur-[1px]"
           style={{ touchAction: 'pan-y' }}
           onClick={() => setIsTouchInteractive(true)}
         >
@@ -975,7 +983,7 @@ function SkillGraph3D({ resumeData }) {
               e.stopPropagation();
               setIsTouchInteractive(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] shadow-lg text-xs font-sans font-medium text-[#1D2B3A] dark:text-white active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 text-xs font-sans font-medium text-[#1D2B3A] dark:text-[#F8FAFC] active:scale-95 transition-all"
           >
             <Move3d className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
             <span>Tap to Interact with 3D Graph</span>

@@ -1,43 +1,77 @@
 import React, { forwardRef } from 'react';
 
+const parseSkillsList = (rawSkills) => {
+  let candidateList = [];
+  if (Array.isArray(rawSkills)) {
+    candidateList = rawSkills;
+  } else if (typeof rawSkills === 'string') {
+    const trimmed = rawSkills.trim();
+    if (trimmed) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          candidateList = parsed;
+        } else {
+          candidateList = trimmed.split(',');
+        }
+      } catch {
+        candidateList = trimmed.split(',');
+      }
+    }
+  }
+
+  const seenLower = new Set();
+  const normalized = [];
+  for (const entry of candidateList) {
+    if (typeof entry !== 'string') continue;
+    const trimmed = entry.trim();
+    if (!trimmed) continue;
+    const lower = trimmed.toLowerCase();
+    if (seenLower.has(lower)) continue;
+    seenLower.add(lower);
+    normalized.push(trimmed);
+  }
+  return normalized;
+};
+
+const parseSectionList = (rawSection) => {
+  if (Array.isArray(rawSection)) {
+    return rawSection.filter((item) => item && typeof item === 'object');
+  }
+  if (typeof rawSection === 'string') {
+    const trimmed = rawSection.trim();
+    if (!trimmed) return null;
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item) => item && typeof item === 'object');
+      }
+    } catch {}
+    return trimmed;
+  }
+  return null;
+};
+
 const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
-  if (!data) return null;
+  if (!data || typeof data !== 'object') return null;
 
-  const skillsList = Array.isArray(data.skills)
-    ? data.skills
-    : typeof data.skills === 'string'
-      ? (() => {
-          try {
-            const parsed = JSON.parse(data.skills);
-            if (Array.isArray(parsed)) return parsed;
-          } catch (_) {}
-          return data.skills.split(',').map((s) => s.trim()).filter(Boolean);
-        })()
-      : [];
+  const skillsList = parseSkillsList(data.skills);
+  const experienceList = parseSectionList(data.experience);
+  const educationList = parseSectionList(data.education);
 
-  const experienceList = Array.isArray(data.experience)
-    ? data.experience
-    : typeof data.experience === 'string'
-      ? (() => {
-          try {
-            const parsed = JSON.parse(data.experience);
-            if (Array.isArray(parsed)) return parsed;
-          } catch (_) {}
-          return data.experience;
-        })()
-      : null;
+  const hasExperience = Array.isArray(experienceList)
+    ? experienceList.length > 0
+    : Boolean(typeof experienceList === 'string' && experienceList.trim());
+  const hasEducation = Array.isArray(educationList)
+    ? educationList.length > 0
+    : Boolean(typeof educationList === 'string' && educationList.trim());
 
-  const educationList = Array.isArray(data.education)
-    ? data.education
-    : typeof data.education === 'string'
-      ? (() => {
-          try {
-            const parsed = JSON.parse(data.education);
-            if (Array.isArray(parsed)) return parsed;
-          } catch (_) {}
-          return data.education;
-        })()
-      : null;
+  const candidateName = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : 'Candidate Name';
+  const candidateTitle = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : 'Professional Title';
+  const candidateEmail = typeof data.email === 'string' ? data.email.trim() : '';
+  const candidatePhone = typeof data.phone === 'string' ? data.phone.trim() : '';
+  const candidateLocation = typeof data.location === 'string' ? data.location.trim() : '';
+  const candidateBio = typeof data.bio === 'string' ? data.bio.trim() : '';
 
   return (
     <div ref={ref} className="w-[210mm] min-h-[297mm] bg-white p-10 print:p-0 print:m-0 print:w-full print:shadow-none mx-auto shadow-sm font-sans text-[#1D2B3A] box-border">
@@ -49,16 +83,19 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
           WebkitPrintColorAdjust: 'exact',
         }}
       >
-        <h1 className="text-4xl font-bold uppercase tracking-wide break-words [overflow-wrap:anywhere]">{data.name || 'Candidate Name'}</h1>
-        <p className="text-lg mt-2 opacity-90 break-words [overflow-wrap:anywhere]">{data.title || 'Professional Title'}</p>
-        <div className="flex flex-wrap gap-4 mt-4 text-sm opacity-80">
-          {data.email && <span className="break-words [overflow-wrap:anywhere]">Email: {data.email}</span>}
-          {data.phone && <span className="break-words [overflow-wrap:anywhere]">Phone: {data.phone}</span>}
-        </div>
+        <h1 className="text-4xl font-bold uppercase tracking-wide break-words [overflow-wrap:anywhere]">{candidateName}</h1>
+        <p className="text-lg mt-2 opacity-90 break-words [overflow-wrap:anywhere]">{candidateTitle}</p>
+        {(candidateEmail || candidatePhone || candidateLocation) && (
+          <div className="flex flex-wrap gap-4 mt-4 text-sm opacity-80">
+            {candidateEmail && <span className="break-words [overflow-wrap:anywhere]">Email: {candidateEmail}</span>}
+            {candidatePhone && <span className="break-words [overflow-wrap:anywhere]">Phone: {candidatePhone}</span>}
+            {candidateLocation && <span className="break-words [overflow-wrap:anywhere]">{candidateLocation}</span>}
+          </div>
+        )}
       </div>
 
       <div className="space-y-6">
-        {data.bio && (
+        {candidateBio && (
           <section className="break-inside-avoid mb-6">
             <h2
               className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider"
@@ -71,11 +108,11 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
             >
               Professional Summary
             </h2>
-            <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{data.bio}</p>
+            <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{candidateBio}</p>
           </section>
         )}
 
-        {experienceList && (
+        {hasExperience && (
           <section className="break-inside-avoid mb-6">
             <h2
               className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider"
@@ -89,20 +126,37 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
               Work Experience
             </h2>
             {Array.isArray(experienceList) ? (
-              experienceList.map((exp, i) => (
-                <div key={i} className="mb-4 break-inside-avoid">
-                  <h3 className="font-bold text-base break-words [overflow-wrap:anywhere]">{exp.role || exp.title}</h3>
-                  <p className="text-xs text-gray-500 font-semibold mb-2 break-words [overflow-wrap:anywhere]">{exp.company} {exp.duration ? `| ${exp.duration}` : ''}</p>
-                  <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{exp.description}</p>
-                </div>
-              ))
+              experienceList.map((exp, i) => {
+                const roleTitle = typeof exp.role === 'string' && exp.role.trim()
+                  ? exp.role.trim()
+                  : typeof exp.title === 'string' && exp.title.trim()
+                    ? exp.title.trim()
+                    : 'Experience Role';
+                const company = typeof exp.company === 'string' ? exp.company.trim() : '';
+                const duration = typeof exp.duration === 'string' ? exp.duration.trim() : '';
+                const description = typeof exp.description === 'string' ? exp.description.trim() : '';
+
+                return (
+                  <div key={`${roleTitle}-${company}-${duration}-${i}`} className="mb-4 break-inside-avoid">
+                    <h3 className="font-bold text-base break-words [overflow-wrap:anywhere]">{roleTitle}</h3>
+                    {(company || duration) && (
+                      <p className="text-xs text-gray-500 font-semibold mb-2 break-words [overflow-wrap:anywhere]">
+                        {company}{company && duration ? ` | ${duration}` : duration}
+                      </p>
+                    )}
+                    {description && (
+                      <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{description}</p>
+                    )}
+                  </div>
+                );
+              })
             ) : (
               <p className="text-sm text-gray-700 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{experienceList}</p>
             )}
           </section>
         )}
 
-        {educationList && (
+        {hasEducation && (
           <section className="break-inside-avoid mb-6">
             <h2
               className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider"
@@ -116,12 +170,22 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
               Education
             </h2>
             {Array.isArray(educationList) ? (
-              educationList.map((edu, i) => (
-                <div key={i} className="mb-3 break-inside-avoid">
-                  <h3 className="font-bold text-base break-words [overflow-wrap:anywhere]">{edu.degree}</h3>
-                  <p className="text-sm text-gray-700 break-words [overflow-wrap:anywhere]">{edu.institution} {edu.year ? `| ${edu.year}` : ''}</p>
-                </div>
-              ))
+              educationList.map((edu, i) => {
+                const degree = typeof edu.degree === 'string' && edu.degree.trim() ? edu.degree.trim() : 'Academic Credential';
+                const institution = typeof edu.institution === 'string' ? edu.institution.trim() : '';
+                const year = typeof edu.year === 'string' ? edu.year.trim() : '';
+
+                return (
+                  <div key={`${degree}-${institution}-${year}-${i}`} className="mb-3 break-inside-avoid">
+                    <h3 className="font-bold text-base break-words [overflow-wrap:anywhere]">{degree}</h3>
+                    {(institution || year) && (
+                      <p className="text-sm text-gray-700 break-words [overflow-wrap:anywhere]">
+                        {institution}{institution && year ? ` | ${year}` : year}
+                      </p>
+                    )}
+                  </div>
+                );
+              })
             ) : (
               <p className="text-sm text-gray-700 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{educationList}</p>
             )}
@@ -142,8 +206,8 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
               Core Skills
             </h2>
             <div className="flex flex-wrap gap-2">
-              {skillsList.map((skill, i) => (
-                <span key={i} className="bg-[#FCFAF6] border border-[#E5E1D8] text-[#1D2B3A] px-3 py-1.5 rounded-md text-sm font-medium break-words [overflow-wrap:anywhere] max-w-full">
+              {skillsList.map((skill) => (
+                <span key={skill} className="bg-[#FCFAF6] border border-[#E5E1D8] text-[#1D2B3A] px-3 py-1.5 rounded-md text-sm font-medium break-words [overflow-wrap:anywhere] max-w-full">
                   {skill}
                 </span>
               ))}

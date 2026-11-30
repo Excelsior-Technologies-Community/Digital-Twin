@@ -8,7 +8,7 @@
   body {
     margin: 0;
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background-color: #F3EFE9;
+    background-color: #F7F4EF;
     color: #1D2B3A;
     min-height: 100vh;
     min-height: 100dvh;
@@ -16,6 +16,16 @@
 
   .dark body {
     background-color: #0F172A;
+    color: #F8FAFC;
+  }
+
+  ::selection {
+    background-color: rgba(178, 91, 62, 0.2);
+    color: #1D2B3A;
+  }
+
+  .dark ::selection {
+    background-color: rgba(224, 122, 95, 0.3);
     color: #F8FAFC;
   }
 
@@ -31,21 +41,28 @@
     height: 10px;
   }
 
-  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-track {
+    background: #F7F4EF;
+  }
+
+  .dark ::-webkit-scrollbar-track {
+    background: #0F172A;
+  }
+
   ::-webkit-scrollbar-corner {
     background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: rgba(100, 116, 139, 0.3);
+    background-color: #CFC8BC;
     border-radius: 9999px;
-    border: 2px solid transparent;
-    background-clip: content-box;
+    border: 2px solid #F7F4EF;
+    background-clip: padding-box;
     transition: background-color 0.2s ease;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(178, 91, 62, 0.78);
+    background-color: rgba(178, 91, 62, 0.8);
   }
 
   ::-webkit-scrollbar-thumb:active {
@@ -54,14 +71,15 @@
 
   html.dark::-webkit-scrollbar-thumb,
   .dark ::-webkit-scrollbar-thumb {
-    background-color: rgba(148, 163, 184, 0.28);
-    border: 2px solid transparent;
-    background-clip: content-box;
+    background-color: #475569;
+    border: 2px solid #0F172A;
+    border-radius: 9999px;
+    background-clip: padding-box;
   }
 
   html.dark::-webkit-scrollbar-thumb:hover,
   .dark ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(178, 91, 62, 0.85);
+    background-color: #E07A5F;
   }
 
   html.dark::-webkit-scrollbar-thumb:active,
@@ -72,13 +90,13 @@
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;
-      scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+      scrollbar-color: #CFC8BC #F7F4EF;
     }
 
     html.dark,
     .dark,
     .dark * {
-      scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+      scrollbar-color: #475569 #0F172A;
     }
   }
 

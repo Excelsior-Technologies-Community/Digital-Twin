@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
@@ -11,6 +12,18 @@ import Result from './pages/Result';
 import DigitalTwin from './pages/DigitalTwin';
 import PublicTwinChat from './pages/PublicTwinChat';
 import ResumeBuilder from './pages/ResumeBuilder';
+import NotFound from './pages/NotFound';
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname, hash]);
+
+  return null;
+}
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -94,7 +107,14 @@ function AnimatedRoutes() {
             </PageTransition>
           }
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={
+            <PageTransition>
+              <NotFound />
+            </PageTransition>
+          }
+        />
       </Routes>
     </AnimatePresence>
   );
@@ -105,6 +125,7 @@ function App() {
     <ThemeProvider>
       <ToastProvider>
         <Router>
+          <ScrollToTop />
           <div className="min-h-screen bg-[#F3EFE9] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-gray-100 flex flex-col font-sans transition-colors">
             <AnimatedRoutes />
           </div>
