@@ -29,7 +29,10 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FCFAF6] flex items-center justify-center font-serif font-bold text-xs shadow-xs select-none shrink-0">
+              <div
+                aria-hidden="true"
+                className="w-8 h-8 rounded-xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FCFAF6] flex items-center justify-center font-serif font-bold text-xs shadow-xs select-none shrink-0"
+              >
                 DT
               </div>
               <span className="font-serif font-bold text-base sm:text-lg text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
@@ -42,7 +45,7 @@ export default function Footer() {
             </p>
 
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155]">
-              <span className="relative flex h-2 w-2 shrink-0">
+              <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#047857] dark:bg-[#10B981]" />
               </span>
@@ -50,7 +53,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="md:col-span-3">
+          <nav aria-label="Footer navigation" className="md:col-span-3">
             <span className="text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block mb-3.5">
               Navigation
             </span>
@@ -88,7 +91,7 @@ export default function Footer() {
                 </Link>
               </li>
             </ul>
-          </div>
+          </nav>
 
           <div className="md:col-span-4">
             <span className="text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block mb-3.5">
@@ -99,8 +102,11 @@ export default function Footer() {
                 const Icon = item.icon;
                 return (
                   <div key={item.title} className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center shrink-0 mt-0.5 border border-[#E5E1D8] dark:border-[#334155]">
-                      <Icon className="w-4 h-4" />
+                    <div
+                      aria-hidden="true"
+                      className="w-8 h-8 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center shrink-0 mt-0.5 border border-[#E5E1D8] dark:border-[#334155]"
+                    >
+                      <Icon className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
                       <span className="text-xs font-semibold text-[#1D2B3A] dark:text-[#F8FAFC] block">

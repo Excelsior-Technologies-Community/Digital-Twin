@@ -6,6 +6,7 @@ import { QRCodeCanvas } from 'qrcode.react';
 import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
 import { useToast } from '../context/ToastContext';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 const SkillGraph3D = React.lazy(() => import('../components/SkillGraph3D'));
 
@@ -206,6 +207,7 @@ export default function DigitalTwin() {
   const [activitySearch, setActivitySearch] = useState('');
   const [retryTick, setRetryTick] = useState(0);
   const qrWrapperRef = useRef(null);
+  const qrModalRef = useRef(null);
   const isRefreshingRef = useRef(false);
   const isMountedRef = useRef(true);
   const copyTimerRef = useRef(null);
@@ -228,21 +230,13 @@ export default function DigitalTwin() {
   }, []);
 
   useEffect(() => {
-    if (!isQrModalOpen) return;
+    if (!isQrModalOpen) return undefined;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const handleEscapeKey = (e) => {
-      if (e.key === 'Escape') {
-        setIsQrModalOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleEscapeKey);
-
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleEscapeKey);
     };
   }, [isQrModalOpen]);
 
@@ -458,6 +452,8 @@ export default function DigitalTwin() {
 
   const resolvedSlug = twinProfile?.publicSlug || twinProfile?.slug;
 
+  useFocusTrap(Boolean(isQrModalOpen && resolvedSlug), qrModalRef, () => setIsQrModalOpen(false));
+
   const handleDownloadQr = () => {
     if (!resolvedSlug || !qrWrapperRef.current) return;
     const canvas = qrWrapperRef.current.querySelector('canvas');
@@ -612,8 +608,8 @@ export default function DigitalTwin() {
         ) : error ? (
           error.isEmptyTwin ? (
             <div className="max-w-xl mx-auto bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-sm my-10">
-              <div className="w-12 h-12 rounded-2xl bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] flex items-center justify-center mx-auto shadow-2xs">
-                <Bot className="w-6 h-6 text-[#B25B3E] dark:text-[#E07A5F]" />
+              <div className="w-12 h-12 rounded-2xl bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] flex items-center justify-center mx-auto shadow-2xs" aria-hidden="true">
+                <Bot className="w-6 h-6 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
               </div>
               <div className="space-y-2">
                 <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] block">
@@ -632,15 +628,15 @@ export default function DigitalTwin() {
                   onClick={() => navigate('/studio')}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs sm:text-sm font-semibold rounded-xl shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all duration-150 ease-out active:scale-[0.98] min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                 >
-                  <UploadCloud className="w-4 h-4 shrink-0" />
+                  <UploadCloud className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Upload Resume in Studio</span>
                 </button>
               </div>
             </div>
           ) : (
             <div className="max-w-lg mx-auto bg-[#FCFAF6] dark:bg-[#1E293B] border border-rose-200 dark:border-rose-800/60 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 my-10">
-              <div className="w-12 h-12 rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-center justify-center mx-auto">
-                <AlertCircle className="w-6 h-6 text-rose-700 dark:text-rose-200" />
+              <div className="w-12 h-12 rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-center justify-center mx-auto" aria-hidden="true">
+                <AlertCircle className="w-6 h-6 text-rose-700 dark:text-rose-200" aria-hidden="true" />
               </div>
               <h1 className="text-xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
                 {error.title || 'Digital Twin Profile'}
@@ -654,7 +650,7 @@ export default function DigitalTwin() {
                   onClick={() => navigate('/studio')}
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold rounded-xl shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all duration-150 ease-out active:scale-[0.98] min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                 >
-                  <UploadCloud className="w-4 h-4" />
+                  <UploadCloud className="w-4 h-4" aria-hidden="true" />
                   <span>Go to Studio</span>
                 </button>
                 {error.canRetry !== false && (
@@ -663,7 +659,7 @@ export default function DigitalTwin() {
                     onClick={() => setRetryTick((prev) => prev + 1)}
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-semibold rounded-xl border border-[#E5E1D8] dark:border-[#334155] shadow-2xs transition-all min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                   >
-                    <RefreshCw className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <RefreshCw className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                     <span>Retry</span>
                   </button>
                 )}
@@ -674,7 +670,7 @@ export default function DigitalTwin() {
           <div className="space-y-6 sm:space-y-8">
             <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 transition-colors">
               <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-                <div className="w-11 h-11 rounded-full bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] font-serif font-semibold flex items-center justify-center shrink-0 shadow-xs select-none">
+                <div aria-hidden="true" className="w-11 h-11 rounded-full bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] font-serif font-semibold flex items-center justify-center shrink-0 shadow-xs select-none">
                   {getInitials(twinProfile?.name)}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
@@ -683,7 +679,7 @@ export default function DigitalTwin() {
                       DIGITAL TWIN COMMAND CENTER
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-emerald-400 animate-pulse motion-reduce:animate-none" />
+                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-emerald-400 animate-pulse motion-reduce:animate-none" />
                       <span>LIVE PROXY</span>
                     </span>
                   </div>
@@ -710,7 +706,7 @@ export default function DigitalTwin() {
                   onClick={() => navigate('/studio')}
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-semibold rounded-xl border border-[#E5E1D8] dark:border-[#334155] shadow-2xs transition-all active:scale-[0.98] min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                 >
-                  <UploadCloud className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                  <UploadCloud className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                   <span>New Upload</span>
                 </button>
 
@@ -719,9 +715,11 @@ export default function DigitalTwin() {
                     type="button"
                     onClick={() => setIsQrModalOpen(true)}
                     aria-label="Open QR share modal"
+                    aria-haspopup="dialog"
+                    aria-expanded={isQrModalOpen}
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-[#FCFAF6] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                   >
-                    <QrCode className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <QrCode className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                     <span>Share QR</span>
                   </button>
                 )}
@@ -733,7 +731,7 @@ export default function DigitalTwin() {
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-[#FCFAF6] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                     title="Open PDF Resume Builder"
                   >
-                    <FileText className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <FileText className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                     <span>Open Resume Builder</span>
                   </button>
                 )}
@@ -745,7 +743,7 @@ export default function DigitalTwin() {
                   disabled={!resolvedSlug}
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-[#FFFFFF]" />
+                  <MessageSquare className="w-3.5 h-3.5 text-[#FFFFFF]" aria-hidden="true" />
                   <span>Open Public Chat</span>
                 </button>
               </div>
@@ -759,7 +757,7 @@ export default function DigitalTwin() {
               >
                 <div className="w-full bg-[#FCFAF6] dark:bg-[#1E293B] border-b border-[#E5E1D8] dark:border-[#334155] px-4 py-3 sm:px-6 flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <Sparkles className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                     <h2 className="text-base sm:text-lg font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
                       Interactive 3D Skill Architecture
                     </h2>
@@ -775,12 +773,12 @@ export default function DigitalTwin() {
                   >
                     {isActivityOpen ? (
                       <>
-                        <PanelRightClose className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                        <PanelRightClose className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                         <span className="hidden sm:inline">Hide Feed</span>
                       </>
                     ) : (
                       <>
-                        <PanelRightOpen className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                        <PanelRightOpen className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                         <span className="hidden sm:inline">Show Feed ({chatHistory.length})</span>
                       </>
                     )}
@@ -790,9 +788,9 @@ export default function DigitalTwin() {
                 <div className="w-full relative flex-1 min-h-0 h-[380px] sm:h-[420px] lg:h-full bg-[#F3EFE9] dark:bg-[#0F172A]">
                   <Suspense
                     fallback={
-                      <div className="w-full h-full flex items-center justify-center bg-[#F3EFE9] dark:bg-[#0F172A] text-[#6E6860] dark:text-[#94A3B8] text-xs font-serif">
+                      <div role="status" aria-live="polite" className="w-full h-full flex items-center justify-center bg-[#F3EFE9] dark:bg-[#0F172A] text-[#6E6860] dark:text-[#94A3B8] text-xs font-serif">
                         <div className="flex flex-col items-center gap-2">
-                          <div className="w-8 h-8 rounded-full border-2 border-[#1D2B3A]/20 dark:border-white/20 border-t-[#B25B3E] animate-spin motion-reduce:animate-none" />
+                          <div aria-hidden="true" className="w-8 h-8 rounded-full border-2 border-[#1D2B3A]/20 dark:border-white/20 border-t-[#B25B3E] animate-spin motion-reduce:animate-none" />
                           <span>Loading 3D Skill Architecture...</span>
                         </div>
                       </div>
@@ -807,7 +805,7 @@ export default function DigitalTwin() {
                 <div className="lg:col-span-4 bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-4 sm:p-5 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 flex flex-col lg:h-[520px]">
                   <div className="flex items-center justify-between pb-3 border-b border-[#E5E1D8] dark:border-[#334155] shrink-0">
                     <div className="flex items-center gap-2 min-w-0">
-                      <MessageSquare className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
+                      <MessageSquare className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
                       <h3 className="text-sm font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] truncate">
                         Recruiter Feed
                       </h3>
@@ -824,7 +822,7 @@ export default function DigitalTwin() {
                       className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] text-[11px] font-medium rounded-xl border border-[#E5E1D8] dark:border-[#334155] transition-colors disabled:opacity-50 shadow-2xs shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                       title="Refresh activity feed"
                     >
-                      <RefreshCw className={`w-3 h-3 text-[#B25B3E] dark:text-[#E07A5F] ${isLoadingHistory ? 'animate-spin motion-reduce:animate-none' : ''}`} />
+                      <RefreshCw aria-hidden="true" className={`w-3 h-3 text-[#B25B3E] dark:text-[#E07A5F] ${isLoadingHistory ? 'animate-spin motion-reduce:animate-none' : ''}`} />
                       <span>Refresh</span>
                     </button>
                   </div>
@@ -865,8 +863,8 @@ export default function DigitalTwin() {
 
                           <div className="relative space-y-3 pl-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E5E1D8] dark:before:bg-[#334155]">
                             <div className="relative">
-                              <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#B25B3E] dark:border-[#E07A5F] flex items-center justify-center text-[#B25B3E] dark:text-[#E07A5F] shadow-2xs">
-                                <Link2 className="w-2.5 h-2.5" />
+                              <div aria-hidden="true" className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#B25B3E] dark:border-[#E07A5F] flex items-center justify-center text-[#B25B3E] dark:text-[#E07A5F] shadow-2xs">
+                                <Link2 className="w-2.5 h-2.5" aria-hidden="true" />
                               </div>
                               <div>
                                 <h5 className="text-xs font-sans font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]">
@@ -879,8 +877,8 @@ export default function DigitalTwin() {
                             </div>
 
                             <div className="relative">
-                              <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#B25B3E] dark:border-[#E07A5F] flex items-center justify-center text-[#B25B3E] dark:text-[#E07A5F] shadow-2xs">
-                                <MessageSquare className="w-2.5 h-2.5" />
+                              <div aria-hidden="true" className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#B25B3E] dark:border-[#E07A5F] flex items-center justify-center text-[#B25B3E] dark:text-[#E07A5F] shadow-2xs">
+                                <MessageSquare className="w-2.5 h-2.5" aria-hidden="true" />
                               </div>
                               <div>
                                 <h5 className="text-xs font-sans font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]">
@@ -893,8 +891,8 @@ export default function DigitalTwin() {
                             </div>
 
                             <div className="relative">
-                              <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#B25B3E] dark:border-[#E07A5F] flex items-center justify-center text-[#B25B3E] dark:text-[#E07A5F] shadow-2xs">
-                                <Activity className="w-2.5 h-2.5" />
+                              <div aria-hidden="true" className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#B25B3E] dark:border-[#E07A5F] flex items-center justify-center text-[#B25B3E] dark:text-[#E07A5F] shadow-2xs">
+                                <Activity className="w-2.5 h-2.5" aria-hidden="true" />
                               </div>
                               <div>
                                 <h5 className="text-xs font-sans font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]">
@@ -916,12 +914,12 @@ export default function DigitalTwin() {
                             >
                               {copied ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 text-[#047857] dark:text-emerald-300 shrink-0" />
+                                  <Check className="w-3.5 h-3.5 text-[#047857] dark:text-emerald-300 shrink-0" aria-hidden="true" />
                                   <span className="truncate text-[#047857] dark:text-emerald-300">Copied</span>
                                 </>
                               ) : (
                                 <>
-                                  <Copy className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
+                                  <Copy className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
                                   <span className="truncate">Copy Share Link</span>
                                 </>
                               )}
@@ -931,9 +929,11 @@ export default function DigitalTwin() {
                               type="button"
                               onClick={() => setIsQrModalOpen(true)}
                               disabled={!resolvedSlug}
+                              aria-haspopup="dialog"
+                              aria-expanded={isQrModalOpen}
                               className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 bg-[#FCFAF6] dark:bg-[#1E293B] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] text-[11px] font-semibold rounded-xl transition-all duration-150 active:scale-[0.98] disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                             >
-                              <QrCode className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
+                              <QrCode className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
                               <span className="truncate">Show QR Pass</span>
                             </button>
                           </div>
@@ -944,7 +944,7 @@ export default function DigitalTwin() {
                             disabled={!resolvedSlug}
                             className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                           >
-                            <ExternalLink className="w-3.5 h-3.5" />
+                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Test Terminal Now</span>
                           </button>
                         </div>
@@ -953,12 +953,12 @@ export default function DigitalTwin() {
                       <>
                         <div className="mb-3 space-y-1.5 shrink-0">
                           <div className="bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] rounded-xl px-3 py-1.5 min-h-[44px] flex items-center gap-2 focus-within:border-[#B25B3E] dark:focus-within:border-[#E07A5F] transition-colors">
-                            <Search className="w-3.5 h-3.5 text-[#6E6860] dark:text-[#94A3B8] shrink-0" />
+                            <Search className="w-3.5 h-3.5 text-[#6E6860] dark:text-[#94A3B8] shrink-0" aria-hidden="true" />
                             <input
                               type="text"
                               value={activitySearch}
                               onChange={(e) => setActivitySearch(e.target.value)}
-                              aria-label="Search recruiter activity feed"
+                              aria-label="Search recruiter inquiries"
                               placeholder="Search questions, replies, visitors..."
                               className="flex-1 min-w-0 bg-transparent border-0 outline-none text-xs text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8]"
                             />
@@ -966,16 +966,16 @@ export default function DigitalTwin() {
                               <button
                                 type="button"
                                 onClick={() => setActivitySearch('')}
-                                aria-label="Clear activity search"
+                                aria-label="Clear search"
                                 className="min-w-[36px] min-h-[36px] -mr-1.5 flex items-center justify-center rounded-xl text-[#5C5751] hover:text-[#1D2B3A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                               >
-                                <X className="w-3.5 h-3.5" />
+                                <X className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
                             )}
                           </div>
 
                           {activitySearch.trim().length > 0 && (
-                            <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] px-1">
+                            <span role="status" aria-live="polite" className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] px-1">
                               {filteredChatHistory.length} OF {chatHistory.length} INQUIRIES
                             </span>
                           )}
@@ -995,7 +995,7 @@ export default function DigitalTwin() {
                                 onClick={() => setActivitySearch('')}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                               >
-                                <X className="w-3 h-3" />
+                                <X className="w-3 h-3" aria-hidden="true" />
                                 <span>Clear Search</span>
                               </button>
                             </div>
@@ -1010,11 +1010,11 @@ export default function DigitalTwin() {
                               >
                                 <div className="flex items-center justify-between text-xs text-[#5C5751] dark:text-[#94A3B8] gap-2">
                                   <span className="font-semibold text-[#B25B3E] dark:text-[#E07A5F] flex items-center gap-1.5 truncate">
-                                    <User className="w-3 h-3 shrink-0" />
+                                    <User className="w-3 h-3 shrink-0" aria-hidden="true" />
                                     <span className="truncate">{item.visitorName || 'Anonymous Recruiter'}</span>
                                   </span>
                                   <span className="flex items-center gap-1 font-mono text-[10px] text-[#6E6860] dark:text-[#94A3B8] shrink-0">
-                                    <Clock className="w-3 h-3 text-[#6E6860] dark:text-[#94A3B8]" />
+                                    <Clock className="w-3 h-3 text-[#6E6860] dark:text-[#94A3B8]" aria-hidden="true" />
                                     {formatHistoryTimestamp(item.createdAt)}
                                   </span>
                                 </div>
@@ -1030,7 +1030,7 @@ export default function DigitalTwin() {
 
                                 <div className="space-y-1 pt-0.5">
                                   <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#1D2B3A] dark:text-[#CBD5E1] flex items-center gap-1">
-                                    <Bot className="w-3 h-3 text-[#B25B3E] dark:text-[#E07A5F]" />
+                                    <Bot className="w-3 h-3 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                                     <span>AI ANSWERED:</span>
                                   </span>
                                   <div className="text-[11px] text-[#FCFAF6] dark:text-[#F8FAFC] leading-relaxed bg-[#1D2B3A] dark:bg-[#0F172A] p-3 rounded-xl shadow-2xs whitespace-pre-wrap break-words [overflow-wrap:anywhere] border border-[#1D2B3A] dark:border-[#334155]">
@@ -1053,7 +1053,7 @@ export default function DigitalTwin() {
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-[#E5E1D8] dark:border-[#334155] pb-4">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] flex items-center justify-center font-serif font-bold text-sm shadow-xs shrink-0 select-none">
+                      <div aria-hidden="true" className="w-10 h-10 rounded-full bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] flex items-center justify-center font-serif font-bold text-sm shadow-xs shrink-0 select-none">
                         {getInitials(twinProfile?.name)}
                       </div>
                       <div className="min-w-0">
@@ -1066,16 +1066,16 @@ export default function DigitalTwin() {
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#F3EFE9] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" aria-hidden="true" />
                       <span>Persona Synced</span>
                     </span>
                   </div>
 
                   <div>
-                    <label className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] flex items-center gap-1.5 mb-2">
-                      <FileText className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] flex items-center gap-1.5 mb-2">
+                      <FileText className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                       <span>Executive Persona Bio</span>
-                    </label>
+                    </span>
                     <p className="text-sm text-[#5C5751] dark:text-[#CBD5E1] bg-[#F3EFE9]/80 dark:bg-[#0F172A]/80 p-4 rounded-xl border border-[#E5E1D8] dark:border-[#334155] leading-relaxed">
                       {twinProfile?.bio || 'No bio provided.'}
                     </p>
@@ -1085,7 +1085,7 @@ export default function DigitalTwin() {
                 <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4 pt-4">
                   <div className="bg-[#F3EFE9]/80 dark:bg-[#0F172A]/80 p-3.5 rounded-xl border border-[#E5E1D8] dark:border-[#334155]">
                     <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-1 flex items-center gap-1.5">
-                      <Sliders className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                      <Sliders className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                       <span>Speaking Tone</span>
                     </span>
                     <span className="text-sm font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]">
@@ -1095,7 +1095,7 @@ export default function DigitalTwin() {
 
                   <div className="bg-[#F3EFE9]/80 dark:bg-[#0F172A]/80 p-3.5 rounded-xl border border-[#E5E1D8] dark:border-[#334155]">
                     <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-1 flex items-center gap-1.5">
-                      <Radio className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+                      <Radio className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                       <span>Public Slug</span>
                     </span>
                     <span className="text-sm font-mono text-[#B25B3E] dark:text-[#E07A5F] font-semibold truncate block">
@@ -1108,7 +1108,7 @@ export default function DigitalTwin() {
               <div className="lg:col-span-5 bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-5 sm:p-6 space-y-5 flex flex-col justify-between shadow-sm h-full">
                 <div>
                   <h3 className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#1D2B3A] dark:text-[#F8FAFC] mb-4 flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <Zap className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                     <span>Twin Telemetry</span>
                   </h3>
 
@@ -1140,7 +1140,7 @@ export default function DigitalTwin() {
                     <div className="flex items-center justify-between gap-3 text-xs">
                       <span className="text-[#6E6860] dark:text-[#94A3B8] shrink-0">Status</span>
                       <span className="text-[#047857] dark:text-[#10B981] font-semibold flex items-center justify-end gap-1.5 text-right min-w-0 break-words">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-[#10B981] animate-pulse motion-reduce:animate-none shrink-0" />
+                        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-[#10B981] animate-pulse motion-reduce:animate-none shrink-0" />
                         <span>Active &amp; Live</span>
                       </span>
                     </div>
@@ -1148,7 +1148,7 @@ export default function DigitalTwin() {
                 </div>
 
                 <div className="p-4 rounded-xl bg-[#F3EFE9]/80 dark:bg-[#0F172A]/80 border border-[#E5E1D8] dark:border-[#334155] flex items-start gap-3">
-                  <ShieldCheck className="w-5 h-5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-5 h-5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0 mt-0.5" aria-hidden="true" />
                   <p className="text-xs text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
                     All candidate interview responses are strictly grounded in your validated resume facts.
                   </p>
@@ -1181,14 +1181,14 @@ export default function DigitalTwin() {
               <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E1D8] dark:border-[#334155] mb-4">
                   <div className="flex items-center gap-2.5">
-                    <Layers className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <Layers className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                     <h3 className="font-serif font-bold text-lg sm:text-xl text-[#1D2B3A] dark:text-[#F8FAFC]">
                       Verified Competency Matrix
                     </h3>
                   </div>
 
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-emerald-400" />
+                    <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-emerald-400" />
                     <span>SYNCED WITH 3D GRAPH</span>
                   </span>
                 </div>
@@ -1216,7 +1216,7 @@ export default function DigitalTwin() {
                   <div className="lg:absolute lg:inset-0 flex flex-col bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 shadow-sm">
                     <div className="shrink-0 flex items-center justify-between gap-3 pb-4 border-b border-[#E5E1D8] dark:border-[#334155] mb-4">
                       <div className="flex items-center gap-2.5">
-                        <GraduationCap className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
+                        <GraduationCap className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                         <h3 className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-[#F8FAFC]">
                           Education
                         </h3>
@@ -1262,7 +1262,7 @@ export default function DigitalTwin() {
 
                 <div className="lg:col-span-5 bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 shadow-sm space-y-4">
                   <div className="flex items-center gap-2.5 pb-4 border-b border-[#E5E1D8] dark:border-[#334155]">
-                    <UserCheck className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <UserCheck className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                     <h3 className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-[#F8FAFC]">
                       Parsed Contact Details
                     </h3>
@@ -1284,7 +1284,7 @@ export default function DigitalTwin() {
                       <>
                         {twinProfile?.email && (
                           <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#F3EFE9]/70 dark:bg-[#0F172A]/60 border border-[#E5E1D8] dark:border-[#334155]">
-                            <Mail className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
+                            <Mail className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
                             <span className="text-[#1D2B3A] dark:text-[#CBD5E1] break-all">
                               {twinProfile.email}
                             </span>
@@ -1292,7 +1292,7 @@ export default function DigitalTwin() {
                         )}
                         {twinProfile?.phone && (
                           <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#F3EFE9]/70 dark:bg-[#0F172A]/60 border border-[#E5E1D8] dark:border-[#334155]">
-                            <Phone className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
+                            <Phone className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
                             <span className="text-[#1D2B3A] dark:text-[#CBD5E1]">
                               {twinProfile.phone}
                             </span>
@@ -1306,7 +1306,7 @@ export default function DigitalTwin() {
                     )}
 
                     <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#F3EFE9]/70 dark:bg-[#0F172A]/60 border border-[#E5E1D8] dark:border-[#334155]">
-                      <Radio className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" />
+                      <Radio className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" aria-hidden="true" />
                       <span className="font-mono text-xs text-[#B25B3E] dark:text-[#E07A5F] break-all">
                         {resolvedSlug ? `/twin/${resolvedSlug}` : 'Pending public slug'}
                       </span>
@@ -1318,7 +1318,7 @@ export default function DigitalTwin() {
               <div className="w-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E5E1D8] dark:border-[#334155] mb-5">
                   <div className="flex items-center gap-2.5">
-                    <Briefcase className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
+                    <Briefcase className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                     <h3 className="font-serif font-bold text-lg sm:text-xl text-[#1D2B3A] dark:text-[#F8FAFC]">
                       Experience &amp; Career Impact
                     </h3>
@@ -1387,7 +1387,7 @@ export default function DigitalTwin() {
                       onClick={() => navigate(`/digital-twin/${resolvedSlug}/resume-builder`)}
                       className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[#FFFFFF] border border-white/15 text-xs font-sans font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E07A5F]"
                     >
-                      <FileText className="w-3.5 h-3.5 text-[#E07A5F]" />
+                      <FileText className="w-3.5 h-3.5 text-[#E07A5F]" aria-hidden="true" />
                       <span>Customize A4 Resume</span>
                     </button>
                   )}
@@ -1398,7 +1398,7 @@ export default function DigitalTwin() {
                     disabled={!resolvedSlug}
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-sans font-semibold shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
+                    <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Open Live Recruiter Chat</span>
                   </button>
                 </div>
@@ -1421,15 +1421,17 @@ export default function DigitalTwin() {
                 className="fixed inset-0 z-[100] bg-[#1D2B3A]/65 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
               >
                 <motion.div
+                  ref={qrModalRef}
+                  tabIndex={-1}
                   role="dialog"
                   aria-modal="true"
-                  aria-labelledby="qr-share-modal-title"
+                  aria-labelledby="qr-modal-title"
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
                   animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
                   exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
                   transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl w-full max-w-sm sm:max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 shadow-lg shadow-[#1D2B3A]/15 dark:shadow-black/50 space-y-4"
+                  className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl w-full max-w-sm sm:max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 shadow-lg shadow-[#1D2B3A]/15 dark:shadow-black/50 space-y-4 outline-none"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -1437,7 +1439,7 @@ export default function DigitalTwin() {
                         RECRUITER ACCESS PASS
                       </span>
                       <h2
-                        id="qr-share-modal-title"
+                        id="qr-modal-title"
                         className="font-serif text-xl sm:text-2xl font-bold text-[#1D2B3A] dark:text-[#F8FAFC] mt-0.5"
                       >
                         Scan to Interview Twin
@@ -1450,7 +1452,7 @@ export default function DigitalTwin() {
                       aria-label="Close QR share modal"
                       className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5C5751] hover:text-[#1D2B3A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -1483,12 +1485,12 @@ export default function DigitalTwin() {
                       >
                         {copied ? (
                           <>
-                            <Check className="w-4 h-4 text-[#047857] dark:text-emerald-300 shrink-0" />
+                            <Check className="w-4 h-4 text-[#047857] dark:text-emerald-300 shrink-0" aria-hidden="true" />
                             <span className="text-[#047857] dark:text-emerald-300">Copied</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
+                            <Copy className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
                             <span>Copy Link</span>
                           </>
                         )}
@@ -1502,7 +1504,7 @@ export default function DigitalTwin() {
                         }}
                         className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] text-sm font-sans font-medium transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                       >
-                        <ExternalLink className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" />
+                        <ExternalLink className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
                         <span>Open Chat</span>
                       </button>
                     </div>
@@ -1512,7 +1514,7 @@ export default function DigitalTwin() {
                       onClick={handleDownloadQr}
                       className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-sans font-medium bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                     >
-                      <Download className="w-4 h-4 shrink-0" />
+                      <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>Download QR PNG</span>
                     </button>
                   </div>

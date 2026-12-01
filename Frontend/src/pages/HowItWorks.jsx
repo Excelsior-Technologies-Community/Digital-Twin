@@ -132,7 +132,7 @@ export default function HowItWorks() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-16 sm:space-y-24">
         <section className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-[#FCFAF6] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs select-none">
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>SYSTEM WORKFLOW</span>
           </div>
 
@@ -147,10 +147,15 @@ export default function HowItWorks() {
 
         <section className="space-y-8">
           <div className="flex items-center justify-center">
-            <div className="inline-flex flex-wrap sm:flex-nowrap justify-center gap-1 p-1 rounded-2xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] shadow-xs max-w-full">
+            <div
+              role="group"
+              aria-label="Choose perspective"
+              className="inline-flex flex-wrap sm:flex-nowrap justify-center gap-1 p-1 rounded-2xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] shadow-xs max-w-full"
+            >
               <button
                 type="button"
                 onClick={() => setActivePerspective('candidates')}
+                aria-pressed={activePerspective === 'candidates'}
                 className={`min-h-[44px] px-4 py-2.5 sm:px-5 rounded-xl text-xs sm:text-sm font-sans font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
                   activePerspective === 'candidates'
                     ? 'bg-[#1D2B3A] text-[#FFFFFF] dark:bg-[#B25B3E] dark:text-[#FFFFFF] shadow-xs'
@@ -162,6 +167,7 @@ export default function HowItWorks() {
               <button
                 type="button"
                 onClick={() => setActivePerspective('recruiters')}
+                aria-pressed={activePerspective === 'recruiters'}
                 className={`min-h-[44px] px-4 py-2.5 sm:px-5 rounded-xl text-xs sm:text-sm font-sans font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
                   activePerspective === 'recruiters'
                     ? 'bg-[#1D2B3A] text-[#FFFFFF] dark:bg-[#B25B3E] dark:text-[#FFFFFF] shadow-xs'
@@ -194,8 +200,11 @@ export default function HowItWorks() {
                         <span className="font-mono text-xs font-bold text-[#B25B3E] dark:text-[#E07A5F] tracking-wider uppercase">
                           Phase {step.num}
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155]">
-                          <Icon className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
+                        <div
+                          aria-hidden="true"
+                          className="w-9 h-9 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155]"
+                        >
+                          <Icon className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
                         </div>
                       </div>
 
@@ -240,8 +249,11 @@ export default function HowItWorks() {
                     </p>
                   </div>
                   {i < pipelineNodes.length - 1 && (
-                    <div className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 text-[#6E6860]/60 dark:text-[#94A3B8]/60">
-                      <ArrowRight className="w-4 h-4" />
+                    <div
+                      aria-hidden="true"
+                      className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 text-[#6E6860]/60 dark:text-[#94A3B8]/60"
+                    >
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </div>
                   )}
                 </div>
@@ -270,25 +282,34 @@ export default function HowItWorks() {
                 >
                   <button
                     type="button"
+                    id={`faq-trigger-${index}`}
                     onClick={() => toggleFaq(index)}
                     aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${index}`}
                     className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                   >
                     <span className="font-serif font-bold text-sm sm:text-base text-[#1D2B3A] dark:text-[#F8FAFC] leading-snug">
                       {faq.question}
                     </span>
-                    <div className="w-8 h-8 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 flex items-center justify-center shrink-0 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#CBD5E1]">
+                    <span
+                      aria-hidden="true"
+                      className="w-8 h-8 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 flex items-center justify-center shrink-0 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#CBD5E1]"
+                    >
                       <ChevronDown
+                        aria-hidden="true"
                         className={`w-4 h-4 transition-transform duration-200 ${
                           isOpen ? 'rotate-180 text-[#B25B3E] dark:text-[#E07A5F]' : ''
                         }`}
                       />
-                    </div>
+                    </span>
                   </button>
 
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
+                        id={`faq-panel-${index}`}
+                        role="region"
+                        aria-labelledby={`faq-trigger-${index}`}
                         initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
                         animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
                         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
@@ -319,7 +340,7 @@ export default function HowItWorks() {
               className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold rounded-xl shadow-xs transition-all active:scale-[0.98] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
             >
               <span>Launch Studio</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </Link>
           </div>
         </section>

@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import ToastContainer from './components/ToastContainer';
 import PageTransition from './components/PageTransition';
 import Home from './pages/Home';
@@ -120,19 +121,31 @@ function AnimatedRoutes() {
   );
 }
 
+function AppShell() {
+  const navigate = useNavigate();
+
+  return (
+    <ErrorBoundary onReset={() => navigate('/', { replace: true })}>
+      <ScrollToTop />
+      <div className="min-h-screen bg-[#F3EFE9] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-gray-100 flex flex-col font-sans transition-colors">
+        <AnimatedRoutes />
+      </div>
+      <ToastContainer />
+    </ErrorBoundary>
+  );
+}
+
 function App() {
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <Router>
-          <ScrollToTop />
-          <div className="min-h-screen bg-[#F3EFE9] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-gray-100 flex flex-col font-sans transition-colors">
-            <AnimatedRoutes />
-          </div>
-          <ToastContainer />
-        </Router>
-      </ToastProvider>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <ToastProvider>
+          <Router>
+            <AppShell />
+          </Router>
+        </ToastProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

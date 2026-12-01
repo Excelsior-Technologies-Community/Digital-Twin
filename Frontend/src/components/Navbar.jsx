@@ -79,7 +79,7 @@ export default function Navbar() {
         />
       )}
       <span>{isStudioActive ? 'In Studio' : 'Launch Studio'}</span>
-      {!isStudioActive && <ArrowRight className={isMobile ? 'w-4 h-4' : 'w-3.5 h-3.5'} />}
+      {!isStudioActive && <ArrowRight className={isMobile ? 'w-4 h-4' : 'w-3.5 h-3.5'} aria-hidden="true" />}
     </>
   );
 
@@ -102,7 +102,7 @@ export default function Navbar() {
 
       <div className="relative z-50 max-w-6xl mx-auto">
         <nav
-          aria-label="Main Navigation"
+          aria-label="Primary navigation"
           className="relative z-50 rounded-2xl bg-[#FCFAF6]/85 dark:bg-[#1E293B]/85 backdrop-blur-xl border border-[#E5E1D8] dark:border-[#334155] shadow-[0_8px_24px_-12px_rgba(29,43,58,0.12)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] px-4 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-4 transition-colors"
         >
           <Link
@@ -110,7 +110,10 @@ export default function Navbar() {
             aria-label="Digital Twin Home"
             className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded-xl p-1 -m-1"
           >
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FCFAF6] flex items-center justify-center font-serif font-bold text-xs sm:text-sm shadow-xs shrink-0 select-none">
+            <div
+              aria-hidden="true"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FCFAF6] flex items-center justify-center font-serif font-bold text-xs sm:text-sm shadow-xs shrink-0 select-none"
+            >
               DT
             </div>
             <span className="font-serif font-semibold text-base sm:text-lg text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
@@ -153,17 +156,20 @@ export default function Navbar() {
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
               aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
               aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               className="md:hidden flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-[#1D2B3A] dark:text-[#F8FAFC] hover:bg-[#EDE8DF] dark:hover:bg-[#334155]/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
             </button>
           </div>
         </nav>
 
         <AnimatePresence>
           {isMobileMenuOpen && (
-            <motion.div
+            <motion.nav
+              id="mobile-nav-drawer"
+              aria-label="Mobile navigation"
               key="mobile-nav-panel"
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
               animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
@@ -200,7 +206,7 @@ export default function Navbar() {
                   {renderStudioButtonContent(true)}
                 </Link>
               </div>
-            </motion.div>
+            </motion.nav>
           )}
         </AnimatePresence>
       </div>

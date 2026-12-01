@@ -350,7 +350,7 @@ export default function Home() {
               className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-8 flex flex-col justify-center text-center lg:text-left pointer-events-auto rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/90 dark:bg-[#0F172A]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8] dark:border-[#334155] lg:border-0"
             >
               <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs mb-2.5 sm:mb-4 lg:mb-5 w-fit mx-auto lg:mx-0">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Next-Gen Candidate Representation</span>
               </div>
 
@@ -368,7 +368,7 @@ export default function Home() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] font-sans font-semibold text-xs sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-[0_10px_24px_-8px_rgba(178,91,62,0.45)] hover:shadow-[0_14px_28px_-8px_rgba(178,91,62,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                 >
                   <span>Launch Ingestion Studio</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/how-it-works"
@@ -379,7 +379,7 @@ export default function Home() {
               </div>
 
               <div className="mt-3 sm:mt-6 lg:mt-8 flex items-center justify-center lg:justify-start gap-2 text-[11px] sm:text-xs text-[#6E6860] dark:text-[#94A3B8] font-mono tracking-wider uppercase select-none">
-                <ChevronDown className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] animate-bounce motion-reduce:animate-none shrink-0" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] animate-bounce motion-reduce:animate-none shrink-0" aria-hidden="true" />
                 <span>Scroll to inspect semantic extraction</span>
               </div>
             </div>
@@ -389,7 +389,7 @@ export default function Home() {
               className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/90 dark:bg-[#0F172A]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8] dark:border-[#334155] lg:border-0"
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#F3EFE9] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>02 &middot; Semantic Extraction</span>
               </div>
 
@@ -402,7 +402,7 @@ export default function Home() {
               </p>
 
               <div className="mt-3.5 sm:mt-6 flex items-start gap-3 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-3 max-w-md mx-auto lg:mx-0 text-left">
-                <ShieldCheck className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-xs text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
                   <strong className="text-[#1D2B3A] dark:text-[#F8FAFC] font-semibold">100% PDF Grounded:</strong> Answers cite specific lines and metrics from your original resume.
                 </p>
@@ -414,7 +414,7 @@ export default function Home() {
               className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/90 dark:bg-[#0F172A]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8] dark:border-[#334155] lg:border-0"
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <Box className="w-3.5 h-3.5 shrink-0" />
+                <Box className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>03 &middot; Layered Intelligence</span>
               </div>
 
@@ -427,7 +427,7 @@ export default function Home() {
               </p>
 
               <div className="mt-3.5 sm:mt-6 flex items-start gap-3 bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-3 max-w-md mx-auto lg:mx-0 text-left">
-                <Sparkles className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0 mt-0.5" />
+                <Sparkles className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-xs text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
                   <strong className="text-[#1D2B3A] dark:text-[#F8FAFC] font-semibold">Multi-Layer Depth:</strong> Proxy identities, STAR metrics, and skill matrices float in true perspective.
                 </p>
@@ -439,7 +439,7 @@ export default function Home() {
               className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-[#F7F4EF]/90 dark:bg-[#0F172A]/90 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none border border-[#E5E1D8] dark:border-[#334155] lg:border-0"
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#F3EFE9] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>04 &middot; Ready for Recruiters</span>
               </div>
 
@@ -457,7 +457,7 @@ export default function Home() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 sm:py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] font-sans font-semibold text-xs sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-[0_10px_24px_-8px_rgba(178,91,62,0.45)] hover:shadow-[0_14px_28px_-8px_rgba(178,91,62,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
                 >
                   <span>Ingest Resume &amp; Synthesize Twin</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -475,7 +475,7 @@ export default function Home() {
             className="text-center max-w-2xl mx-auto"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#FCFAF6] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] mb-4">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>UNIFIED WORKSPACE</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
@@ -501,8 +501,11 @@ export default function Home() {
                   }`}
                 >
                   <div>
-                    <div className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155] mb-5">
-                      <Icon className="w-5 h-5" />
+                    <div
+                      aria-hidden="true"
+                      className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155] mb-5"
+                    >
+                      <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <span className="text-[10px] font-mono font-bold tracking-widest text-[#6E6860] dark:text-[#94A3B8] uppercase block mb-1.5">
                       {pillar.eyebrow}
@@ -528,7 +531,7 @@ export default function Home() {
               className="text-center max-w-2xl mx-auto"
             >
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 mb-4">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>THE PARADIGM SHIFT</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
@@ -565,8 +568,11 @@ export default function Home() {
                   <ul className="mt-6 space-y-4">
                     {comparisonLeftFriction.map((text, idx) => (
                       <li key={idx} className="flex items-start gap-3">
-                        <div className="w-5 h-5 rounded-full bg-[#B91C1C]/10 dark:bg-rose-500/15 text-[#B91C1C] dark:text-rose-300 border border-[#B91C1C]/20 dark:border-rose-500/25 flex items-center justify-center shrink-0 mt-0.5">
-                          <X className="w-3 h-3 stroke-[2.5]" />
+                        <div
+                          aria-hidden="true"
+                          className="w-5 h-5 rounded-full bg-[#B91C1C]/10 dark:bg-rose-500/15 text-[#B91C1C] dark:text-rose-300 border border-[#B91C1C]/20 dark:border-rose-500/25 flex items-center justify-center shrink-0 mt-0.5"
+                        >
+                          <X className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
                         </div>
                         <span className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-snug">
                           {text}
@@ -602,8 +608,11 @@ export default function Home() {
                   <ul className="mt-6 space-y-4">
                     {comparisonRightAdvantage.map((text, idx) => (
                       <li key={idx} className="flex items-start gap-3">
-                        <div className="w-5 h-5 rounded-full bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-[#10B981] border border-[#047857]/20 dark:border-emerald-500/25 flex items-center justify-center shrink-0 mt-0.5">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        <div
+                          aria-hidden="true"
+                          className="w-5 h-5 rounded-full bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-[#10B981] border border-[#047857]/20 dark:border-emerald-500/25 flex items-center justify-center shrink-0 mt-0.5"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </div>
                         <span className="text-xs sm:text-sm text-[#1D2B3A] dark:text-[#CBD5E1] leading-snug font-medium">
                           {text}
@@ -641,7 +650,7 @@ export default function Home() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-md hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
               >
                 <span>Open Ingestion Studio</span>
-                <ArrowRight className="w-4 h-4 shrink-0" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link
                 to="/how-it-works"

@@ -64,12 +64,14 @@ export default function ThemeToggle({ className = '' }) {
     <button
       type="button"
       onClick={handleToggle}
+      aria-pressed={isDarkMode}
       aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       className={`p-2 rounded-full hover:bg-gray-200 dark:hover:bg-[#1E293B] text-gray-700 dark:text-yellow-400 transition-transform duration-150 active:scale-90 flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${className}`}
     >
-      <span className="relative flex items-center justify-center w-5 h-5 pointer-events-none">
+      <span className="relative flex items-center justify-center w-5 h-5 pointer-events-none" aria-hidden="true">
         <Sun
+          aria-hidden="true"
           className={`w-5 h-5 absolute transition-all duration-300 ease-in-out transform ${
             isDarkMode
               ? 'rotate-0 scale-100 opacity-100 text-yellow-400'
@@ -77,6 +79,7 @@ export default function ThemeToggle({ className = '' }) {
           }`}
         />
         <Moon
+          aria-hidden="true"
           className={`w-5 h-5 absolute transition-all duration-300 ease-in-out transform ${
             isDarkMode
               ? 'rotate-90 scale-0 opacity-0 text-yellow-400'

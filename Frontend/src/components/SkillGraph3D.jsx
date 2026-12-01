@@ -4,8 +4,24 @@ import SpriteText from 'three-spritetext';
 import { RotateCcw, X, Move3d, Lock, Network } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
+import ErrorBoundary from './ErrorBoundary';
 
 const MAX_GRAPH_SKILLS = 36;
+
+const checkWebGLSupport = () => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return false;
+  }
+  try {
+    const canvas = document.createElement('canvas');
+    if (!canvas || typeof canvas.getContext !== 'function') {
+      return false;
+    }
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+};
 
 const DOMAIN_RULES = [
   {
@@ -278,7 +294,8 @@ const parseNormalizedSkills = (rawSkills) => {
 
   return {
     totalSkillCount: uniqueSkills.length,
-    graphSkills: uniqueSkills.slice(0, MAX_GRAPH_SKILLS)
+    graphSkills: uniqueSkills.slice(0, MAX_GRAPH_SKILLS),
+    allSkills: uniqueSkills
   };
 };
 
@@ -319,6 +336,71 @@ const getDefaultCameraZ = (width) => {
   return Math.min(310, Math.max(290, Math.round(240 * (460 / width))));
 };
 
+function SkillGraphFallbackCard({ candidateDisplayName, skills }) {
+  const groupedSkills = useMemo(() => {
+    const groups = new Map();
+    for (const rule of DOMAIN_RULES) {
+      groups.set(rule.category, []);
+    }
+    groups.set('Core Domain', []);
+
+    for (const skill of skills) {
+      const category = categorizeSkill(skill);
+      if (!groups.has(category)) {
+        groups.set(category, []);
+      }
+      groups.get(category).push(skill);
+    }
+
+    return Array.from(groups.entries()).filter(([, list]) => list.length > 0);
+  }, [skills]);
+
+  return (
+    <div className="w-full h-full overflow-y-auto p-4 sm:p-6 bg-[#F3EFE9] dark:bg-[#0F172A] flex transition-colors duration-300 select-text">
+      <div className="m-auto max-w-2xl w-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-4 sm:p-6 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 space-y-4">
+        <div className="bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] rounded-xl px-3 py-2 flex items-center gap-2.5">
+          <Network className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
+          <span className="text-xs font-medium text-[#5C5751] dark:text-[#CBD5E1]">
+            Interactive 3D view unavailable on this device
+          </span>
+        </div>
+
+        <div className="min-w-0">
+          <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] block mb-0.5">
+            Verified Competency Map
+          </span>
+          <h3 className="font-serif font-bold text-base sm:text-lg text-[#1D2B3A] dark:text-[#F8FAFC] break-words">
+            {candidateDisplayName}
+          </h3>
+          <p className="text-xs text-[#6E6860] dark:text-[#94A3B8] mt-0.5">
+            Showing {skills.length} verified skills organized by domain
+          </p>
+        </div>
+
+        <div className="space-y-3 pt-1">
+          {groupedSkills.map(([category, domainSkills]) => (
+            <div key={category} className="space-y-1.5">
+              <h4 className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8]">
+                {category}
+              </h4>
+              <ul className="flex flex-wrap gap-1.5" aria-label={`${category} skills`}>
+                {domainSkills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="max-w-full px-2.5 py-1 rounded-full text-xs font-sans font-medium bg-[#F3EFE9] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] break-words"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SkillGraph3D({ resumeData }) {
   const { isDarkMode } = useTheme();
   const shouldReduceMotion = useReducedMotion();
@@ -337,6 +419,7 @@ function SkillGraph3D({ resumeData }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedNode, setSelectedNode] = useState(null);
   const [isTouchInteractive, setIsTouchInteractive] = useState(false);
+  const [isWebGLUnavailable, setIsWebGLUnavailable] = useState(() => !checkWebGLSupport());
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -429,12 +512,55 @@ function SkillGraph3D({ resumeData }) {
       ? resumeData.name.trim()
       : 'Candidate';
 
-  const { graphSkills, totalSkillCount } = useMemo(
+  const { graphSkills, totalSkillCount, allSkills } = useMemo(
     () => parseNormalizedSkills(resumeData?.skills),
     [resumeData?.skills]
   );
 
   const hasSkills = graphSkills.length > 0;
+
+  useEffect(() => {
+    if (!hasSkills || isWebGLUnavailable || dimensions.width <= 0) return;
+
+    const getCanvasElement = () => {
+      const rendererDom =
+        fgRef.current && typeof fgRef.current.renderer === 'function'
+          ? fgRef.current.renderer()?.domElement
+          : null;
+      return rendererDom || containerRef.current?.querySelector('canvas') || null;
+    };
+
+    const handleContextLost = (event) => {
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      setIsWebGLUnavailable(true);
+    };
+
+    let boundCanvas = getCanvasElement();
+    let frameId = null;
+
+    if (boundCanvas) {
+      boundCanvas.addEventListener('webglcontextlost', handleContextLost, false);
+    } else {
+      frameId = requestAnimationFrame(() => {
+        if (!isMountedRef.current) return;
+        boundCanvas = getCanvasElement();
+        if (boundCanvas) {
+          boundCanvas.addEventListener('webglcontextlost', handleContextLost, false);
+        }
+      });
+    }
+
+    return () => {
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+      }
+      if (boundCanvas) {
+        boundCanvas.removeEventListener('webglcontextlost', handleContextLost);
+      }
+    };
+  }, [hasSkills, isWebGLUnavailable, dimensions.width]);
 
   const graphData = useMemo(() => {
     const finalSkillsList = graphSkills;
@@ -646,11 +772,13 @@ function SkillGraph3D({ resumeData }) {
     return (
       <div
         ref={containerRef}
+        role="region"
+        aria-label="Interactive 3D Skill Graph"
         className="relative w-full h-full flex items-center justify-center p-6 bg-[#F3EFE9] dark:bg-[#0F172A] transition-colors duration-300"
       >
         <div className="max-w-sm w-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 text-center space-y-3 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30">
-          <div className="w-11 h-11 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center mx-auto">
-            <Network className="w-5 h-5" />
+          <div aria-hidden="true" className="w-11 h-11 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center mx-auto">
+            <Network className="w-5 h-5" aria-hidden="true" />
           </div>
           <h3 className="font-serif font-bold text-base text-[#1D2B3A] dark:text-[#F8FAFC]">
             Skill Constellation Pending
@@ -666,9 +794,25 @@ function SkillGraph3D({ resumeData }) {
   return (
     <div
       ref={containerRef}
+      role="region"
+      aria-label="Interactive 3D Skill Graph"
       className="relative w-full h-full overflow-hidden select-none bg-[#F3EFE9] dark:bg-[#0F172A] transition-colors duration-300"
     >
-      <AnimatePresence>
+      {isWebGLUnavailable ? (
+        <SkillGraphFallbackCard
+          candidateDisplayName={candidateDisplayName}
+          skills={allSkills}
+        />
+      ) : (
+        <ErrorBoundary
+          fallback={
+            <SkillGraphFallbackCard
+              candidateDisplayName={candidateDisplayName}
+              skills={allSkills}
+            />
+          }
+        >
+          <AnimatePresence>
         {dimensions.width === 0 && (
           <motion.div
             key="orbital-loader"
@@ -863,10 +1007,11 @@ function SkillGraph3D({ resumeData }) {
             <button
               type="button"
               onClick={() => setIsTouchInteractive(false)}
+              aria-pressed={isTouchInteractive}
               aria-label="Lock 3D canvas and restore page scrolling"
               className="lg:hidden min-h-[34px] sm:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 transition-colors flex items-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
             >
-              <Lock className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+              <Lock className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
               <span>Lock Scroll</span>
             </button>
           )}
@@ -874,10 +1019,10 @@ function SkillGraph3D({ resumeData }) {
             type="button"
             onClick={handleResetCamera}
             className="min-w-[34px] min-h-[34px] sm:min-h-[32px] p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 transition-colors flex items-center justify-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
-            title="Reset Camera View"
-            aria-label="Reset camera view"
+            title="Reset 3D graph view"
+            aria-label="Reset 3D graph view"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
             <span className="hidden sm:inline">Reset View</span>
           </button>
         </div>
@@ -904,10 +1049,10 @@ function SkillGraph3D({ resumeData }) {
               <button
                 type="button"
                 onClick={() => setSelectedNode(null)}
-                aria-label="Close skill inspector"
+                aria-label="Close skill details"
                 className="min-w-[32px] min-h-[32px] flex items-center justify-center shrink-0 rounded-xl text-[#5C5751] hover:text-[#1D2B3A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -946,14 +1091,14 @@ function SkillGraph3D({ resumeData }) {
       <div className="absolute bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pointer-events-none text-[10px] sm:text-[11px] font-sans">
         <div className="flex items-center gap-2.5 sm:gap-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 pointer-events-auto min-w-0 max-w-full">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#B25B3E] shrink-0"></span>
+            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#B25B3E] shrink-0"></span>
             <span className="text-[#1D2B3A] dark:text-[#F8FAFC] font-semibold truncate max-w-[120px] sm:max-w-[200px] lg:max-w-none">
               {candidateDisplayName}
             </span>
           </div>
-          <span className="text-[#E5E1D8] dark:text-[#334155] shrink-0">&bull;</span>
+          <span aria-hidden="true" className="text-[#E5E1D8] dark:text-[#334155] shrink-0">&bull;</span>
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#1D2B3A] dark:bg-[#38BDF8] shrink-0"></span>
+            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#1D2B3A] dark:bg-[#38BDF8] shrink-0"></span>
             <span className="text-[#5C5751] dark:text-[#CBD5E1]">
               {totalSkillCount > MAX_GRAPH_SKILLS
                 ? `Showing ${MAX_GRAPH_SKILLS} of ${totalSkillCount} skills`
@@ -964,9 +1109,9 @@ function SkillGraph3D({ resumeData }) {
 
         <div className="hidden md:flex items-center gap-2 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 text-[#6E6860] dark:text-[#94A3B8]">
           <span>Rotate: Left Click + Drag</span>
-          <span className="text-[#E5E1D8] dark:text-[#334155]">&bull;</span>
+          <span aria-hidden="true" className="text-[#E5E1D8] dark:text-[#334155]">&bull;</span>
           <span>Zoom: Scroll</span>
-          <span className="text-[#E5E1D8] dark:text-[#334155]">&bull;</span>
+          <span aria-hidden="true" className="text-[#E5E1D8] dark:text-[#334155]">&bull;</span>
           <span>Pan: Right Click</span>
         </div>
       </div>
@@ -985,10 +1130,12 @@ function SkillGraph3D({ resumeData }) {
             }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 text-xs font-sans font-medium text-[#1D2B3A] dark:text-[#F8FAFC] active:scale-95 transition-all"
           >
-            <Move3d className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" />
+            <Move3d className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
             <span>Tap to Interact with 3D Graph</span>
           </button>
         </div>
+      )}
+        </ErrorBoundary>
       )}
     </div>
   );

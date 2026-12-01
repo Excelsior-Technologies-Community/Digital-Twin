@@ -1,6 +1,21 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useTheme } from '../context/ThemeContext';
+
+const checkWebGLSupport = () => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return false;
+  }
+  try {
+    const canvas = document.createElement('canvas');
+    if (!canvas || typeof canvas.getContext !== 'function') {
+      return false;
+    }
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+};
 
 const computeCameraZ = (width, height) => {
   if (!height || height <= 0) return 10;
@@ -46,6 +61,7 @@ export default function HeroScene3D({ scrollProgressRef }) {
   const containerRef = useRef(null);
   const { isDarkMode } = useTheme();
   const isDarkRef = useRef(isDarkMode);
+  const [isWebGLUnavailable, setIsWebGLUnavailable] = useState(() => !checkWebGLSupport());
   const sceneRefs = useRef({
     dustMaterial: null,
     lineMat: null,
@@ -56,14 +72,15 @@ export default function HeroScene3D({ scrollProgressRef }) {
 
   useEffect(() => {
     isDarkRef.current = isDarkMode;
-    if (sceneRefs.current.isDisposed) return;
+    if (isWebGLUnavailable || sceneRefs.current.isDisposed) return;
     applyThemeToScene(isDarkMode, sceneRefs.current);
     if (typeof sceneRefs.current.renderStaticFrame === 'function') {
       sceneRefs.current.renderStaticFrame();
     }
-  }, [isDarkMode]);
+  }, [isDarkMode, isWebGLUnavailable]);
 
   useEffect(() => {
+    if (isWebGLUnavailable) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -72,19 +89,45 @@ export default function HeroScene3D({ scrollProgressRef }) {
     let height = Math.max(1, window.innerHeight);
     const isMobile = width < 768;
 
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(width, height);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      container.appendChild(renderer.domElement);
+    } catch {
+      if (renderer) {
+        if (renderer.domElement && container.contains(renderer.domElement)) {
+          container.removeChild(renderer.domElement);
+        }
+        if (typeof renderer.dispose === 'function') {
+          renderer.dispose();
+        }
+      }
+      sceneRefs.current.isDisposed = true;
+      const fallbackFrameId = requestAnimationFrame(() => {
+        setIsWebGLUnavailable(true);
+      });
+      return () => cancelAnimationFrame(fallbackFrameId);
+    }
+
+    const onContextLost = (event) => {
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      sceneRefs.current.isDisposed = true;
+      setIsWebGLUnavailable(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
     camera.position.set(0, 0, computeCameraZ(width, height));
-
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance'
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(width, height);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    container.appendChild(renderer.domElement);
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
@@ -297,12 +340,37 @@ export default function HeroScene3D({ scrollProgressRef }) {
       });
 
       scene.clear();
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.dispose();
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [scrollProgressRef]);
+  }, [scrollProgressRef, isWebGLUnavailable]);
+
+  if (isWebGLUnavailable) {
+    return (
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#F7F4EF] dark:bg-[#0F172A] transition-colors duration-300"
+      >
+        <div
+          className="absolute inset-0 dark:hidden"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 22% 24%, rgba(178, 91, 62, 0.14) 0%, rgba(178, 91, 62, 0) 48%), radial-gradient(circle at 78% 72%, rgba(4, 120, 87, 0.10) 0%, rgba(4, 120, 87, 0) 52%), radial-gradient(circle at 55% 45%, rgba(229, 225, 216, 0.45) 0%, rgba(247, 244, 239, 0) 65%)'
+          }}
+        />
+        <div
+          className="hidden dark:block absolute inset-0"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 22% 24%, rgba(224, 122, 95, 0.15) 0%, rgba(224, 122, 95, 0) 48%), radial-gradient(circle at 78% 72%, rgba(51, 65, 85, 0.35) 0%, rgba(15, 23, 42, 0) 54%), radial-gradient(circle at 52% 46%, rgba(30, 41, 59, 0.45) 0%, rgba(15, 23, 42, 0) 66%)'
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div

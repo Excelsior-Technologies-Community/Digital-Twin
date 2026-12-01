@@ -106,12 +106,34 @@
     color-scheme: dark;
   }
 
+  a:focus-visible,
+  button:focus-visible,
   input:not(.composer-input):focus-visible,
   textarea:focus-visible,
   select:focus-visible,
-  button:focus-visible {
+  [tabindex]:not([tabindex="-1"]):focus-visible {
     outline: 2px solid #B25B3E;
     outline-offset: 2px;
+  }
+
+  .dark a:focus-visible,
+  .dark button:focus-visible,
+  .dark input:not(.composer-input):focus-visible,
+  .dark textarea:focus-visible,
+  .dark select:focus-visible,
+  .dark [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline-color: #E07A5F;
+  }
+
+  a:focus:not(:focus-visible),
+  button:focus:not(:focus-visible),
+  input:focus:not(:focus-visible),
+  textarea:focus:not(:focus-visible),
+  select:focus:not(:focus-visible),
+  [tabindex]:focus:not(:focus-visible),
+  main[tabindex="-1"]:focus,
+  main[tabindex="-1"]:focus-visible {
+    outline: none;
   }
 
   .composer-input:focus,

@@ -19,7 +19,17 @@ import MarketingLayout from '../components/MarketingLayout';
 
 function GithubIcon({ className = 'w-4 h-4' }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
       <path d="M9 18c-4.51 2-5-2-7-2" />
     </svg>
@@ -28,7 +38,17 @@ function GithubIcon({ className = 'w-4 h-4' }) {
 
 function LinkedinIcon({ className = 'w-4 h-4' }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
       <rect width="4" height="12" x="2" y="9" />
       <circle cx="4" cy="4" r="2" />
@@ -180,7 +200,7 @@ export default function About() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-16 sm:space-y-24">
         <section className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-[#FCFAF6] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs select-none">
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>ABOUT DIGITAL TWIN</span>
           </div>
 
@@ -212,8 +232,11 @@ export default function About() {
                   className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] rounded-2xl p-6 sm:p-7 shadow-[0_8px_24px_-12px_rgba(29,43,58,0.08)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5"
                 >
                   <div>
-                    <div className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center mb-4 border border-[#E5E1D8] dark:border-[#334155]">
-                      <Icon className="w-5 h-5" />
+                    <div
+                      aria-hidden="true"
+                      className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center mb-4 border border-[#E5E1D8] dark:border-[#334155]"
+                    >
+                      <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <h3 className="text-base sm:text-lg font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
                       {item.title}
@@ -241,7 +264,7 @@ export default function About() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div role="group" aria-label="Verification pipeline stages" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {pipelineStages.map((stage, idx) => {
               const Icon = stage.icon;
               const isActive = activeStage === idx;
@@ -257,7 +280,7 @@ export default function About() {
                       : 'bg-[#FCFAF6]/70 dark:bg-[#1E293B]/65 border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569]'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-2">
+                  <span className="flex items-center justify-between mb-2">
                     <span
                       className={`text-xs font-mono font-bold ${
                         isActive
@@ -268,16 +291,17 @@ export default function About() {
                       {stage.id}
                     </span>
                     <Icon
+                      aria-hidden="true"
                       className={`w-4 h-4 ${
                         isActive
                           ? 'text-[#B25B3E] dark:text-[#E07A5F]'
                           : 'text-[#6E6860] dark:text-[#94A3B8]'
                       }`}
                     />
-                  </div>
-                  <p className="font-serif font-bold text-sm text-[#1D2B3A] dark:text-[#F8FAFC] truncate">
+                  </span>
+                  <span className="block font-serif font-bold text-sm text-[#1D2B3A] dark:text-[#F8FAFC] truncate">
                     {stage.title}
-                  </p>
+                  </span>
                 </button>
               );
             })}
@@ -326,13 +350,13 @@ export default function About() {
                 <div className="lg:col-span-6 min-w-0">
                   <div className="rounded-xl bg-[#1D2B3A] dark:bg-[#0F172A] text-[#F8FAFC] p-4 sm:p-5 font-mono text-xs shadow-inner border border-[#2A3F55] dark:border-[#334155] min-w-0">
                     <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10 min-w-0">
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div aria-hidden="true" className="flex items-center gap-1.5 shrink-0">
                         <span className="w-2.5 h-2.5 rounded-full bg-[#E07A5F]" />
                         <span className="w-2.5 h-2.5 rounded-full bg-[#E5A93B]" />
                         <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
                       </div>
                       <div className="flex items-center gap-1.5 text-[10px] text-[#CBD5E1] min-w-0">
-                        <Terminal className="w-3 h-3 text-[#E07A5F] shrink-0" />
+                        <Terminal className="w-3 h-3 text-[#E07A5F] shrink-0" aria-hidden="true" />
                         <span className="truncate">{currentStage.logHeader}</span>
                       </div>
                     </div>
@@ -378,8 +402,11 @@ export default function About() {
                   key={tech.title}
                   className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] rounded-2xl p-6 sm:p-7 shadow-[0_8px_24px_-12px_rgba(29,43,58,0.08)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-all duration-200 hover:-translate-y-0.5 flex items-start gap-4"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center shrink-0 border border-[#E5E1D8] dark:border-[#334155]">
-                    <Icon className="w-5 h-5" />
+                  <div
+                    aria-hidden="true"
+                    className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center shrink-0 border border-[#E5E1D8] dark:border-[#334155]"
+                  >
+                    <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <span className="text-[10px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-wider block mb-1">
@@ -411,7 +438,10 @@ export default function About() {
           <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-[0_12px_32px_-14px_rgba(29,43,58,0.1)] transition-colors">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-5 flex flex-col items-start border-b lg:border-b-0 lg:border-r border-[#E5E1D8] dark:border-[#334155] pb-8 lg:pb-0 lg:pr-8">
-                <div className="w-14 h-14 rounded-2xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FCFAF6] flex items-center justify-center font-serif font-bold text-xl shadow-xs ring-4 ring-[#E5E1D8]/70 dark:ring-[#334155]/70 mb-4 select-none">
+                <div
+                  aria-hidden="true"
+                  className="w-14 h-14 rounded-2xl bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FCFAF6] flex items-center justify-center font-serif font-bold text-xl shadow-xs ring-4 ring-[#E5E1D8]/70 dark:ring-[#334155]/70 mb-4 select-none"
+                >
                   MP
                 </div>
 
@@ -424,7 +454,7 @@ export default function About() {
                 </p>
 
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-sans font-medium bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 mt-3.5 max-w-full">
-                  <span className="relative flex h-2 w-2 shrink-0">
+                  <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
                     <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#047857] dark:bg-[#10B981]" />
                   </span>
@@ -455,7 +485,7 @@ export default function About() {
                     aria-label="Contact Manav Patel"
                     className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#1D2B3A] dark:text-[#CBD5E1] hover:text-[#B25B3E] dark:hover:text-[#E07A5F] hover:border-[#D5CFC4] dark:hover:border-[#475569] border border-[#E5E1D8] dark:border-[#334155] flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
                   >
-                    <Mail className="w-4 h-4" />
+                    <Mail className="w-4 h-4" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -493,9 +523,9 @@ export default function About() {
               <span className="text-[10px] font-mono font-bold text-[#B25B3E] dark:text-[#E07A5F] uppercase tracking-wider block">
                 CONTINUE READING
               </span>
-              <h3 className="text-lg font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
+              <h2 className="text-lg font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
                 Understand the 3-Step Ingestion &amp; Chat Lifecycle
-              </h3>
+              </h2>
               <p className="text-xs text-[#5C5751] dark:text-[#94A3B8] leading-relaxed">
                 See how candidate PDFs transition into live WebGL competency graphs and recruiter intelligence.
               </p>
@@ -505,7 +535,7 @@ export default function About() {
               className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold rounded-xl shadow-xs transition-all active:scale-[0.98] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
             >
               <span>Explore the Workflow</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </Link>
           </div>
         </section>
