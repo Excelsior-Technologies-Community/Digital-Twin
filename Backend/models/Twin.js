@@ -1,7 +1,12 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
+const User = require('./User');
 
 const Twin = sequelize.define('Twin', {
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
   resumeId: {
     type: DataTypes.STRING,
     allowNull: false,
@@ -51,5 +56,8 @@ const Twin = sequelize.define('Twin', {
     },
   ],
 });
+
+User.hasMany(Twin, { foreignKey: 'userId', constraints: false });
+Twin.belongsTo(User, { foreignKey: 'userId', constraints: false });
 
 module.exports = Twin;

@@ -40,9 +40,31 @@ const updateTwinLimiter = buildLimiter({
   message: 'Too many profile update requests. Please wait a few minutes and try again.',
 });
 
+const authOtpLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  message:
+    'Too many verification code requests from this IP. Please wait a few minutes and try again.',
+});
+
+const authVerifyLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: 'Too many verification attempts. Please wait a few minutes and try again.',
+});
+
+const authLoginLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 15,
+  message: 'Too many sign-in attempts from this IP. Please wait a few minutes and try again.',
+});
+
 module.exports = {
   createTwinLimiter,
   chatTwinLimiter,
   standardReadLimiter,
   updateTwinLimiter,
+  authOtpLimiter,
+  authVerifyLimiter,
+  authLoginLimiter,
 };

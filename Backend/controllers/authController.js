@@ -1,0 +1,567 @@
+const crypto = require('crypto');
+const bcryptjs = require('bcryptjs');
+const User = require('../models/User');
+const OtpVerification = require('../models/OtpVerification');
+const UserLoginLog = require('../models/UserLoginLog');
+const Twin = require('../models/Twin');
+const { signUserAuthToken } = require('../utils/userAuthToken');
+const {
+  sendSignupOtpEmail,
+  sendRegistrationConfirmationEmail,
+  sendPasswordResetOtpEmail,
+} = require('../utils/mailer');
+
+const BCRYPT_ROUNDS = 10;
+const OTP_TTL_MINUTES = Math.max(3, Math.min(30, Number(process.env.OTP_TTL_MINUTES) || 10));
+const OTP_RESEND_COOLDOWN_SECONDS = 60;
+const OTP_MAX_ATTEMPTS = 5;
+
+const generateSixDigitOtp = () => crypto.randomInt(100000, 1000000).toString();
+
+const serializeUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  phone: user.phone,
+  email: user.email,
+  isVerified: Boolean(user.isVerified),
+  verifiedAt: user.verifiedAt || null,
+  lastLoginAt: user.lastLoginAt || null,
+  loginCount: Number(user.loginCount) || 0,
+  createdAt: user.createdAt,
+});
+
+const extractClientMeta = (req) => {
+  const rawIp = typeof req.ip === 'string' ? req.ip.trim() : '';
+  const rawUa = typeof req.get === 'function' ? req.get('user-agent') : '';
+  return {
+    ipAddress: rawIp ? rawIp.slice(0, 64) : null,
+    userAgent: typeof rawUa === 'string' && rawUa.trim() ? rawUa.trim().slice(0, 255) : null,
+  };
+};
+
+const sendJsonError = (res, statusCode, message, error = message, extras = {}) =>
+  res.status(statusCode).json({
+    success: false,
+    message,
+    error,
+    ...extras,
+  });
+
+const handleControllerError = (res, next, err) => {
+  if (err && err.statusCode === 429 && err.retryAfterSeconds) {
+    res.set('Retry-After', String(err.retryAfterSeconds));
+    return sendJsonError(res, 429, err.message, err.message, {
+      retryAfterSeconds: err.retryAfterSeconds,
+    });
+  }
+
+  if (err && typeof err.statusCode === 'number' && err.statusCode >= 400 && err.statusCode < 599) {
+    return sendJsonError(res, err.statusCode, err.message, err.message);
+  }
+
+  return next(err);
+};
+
+const assertOtpCooldown = async ({ email, purpose }) => {
+  const latest = await OtpVerification.findOne({
+    where: { email, purpose },
+    order: [
+      ['createdAt', 'DESC'],
+      ['id', 'DESC'],
+    ],
+  });
+
+  if (latest && !latest.consumedAt) {
+    const elapsedMs = Date.now() - new Date(latest.createdAt).getTime();
+    const cooldownMs = OTP_RESEND_COOLDOWN_SECONDS * 1000;
+    if (elapsedMs < cooldownMs) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((cooldownMs - elapsedMs) / 1000));
+      const err = new Error(
+        `Please wait ${retryAfterSeconds} second${retryAfterSeconds === 1 ? '' : 's'} before requesting another verification code.`
+      );
+      err.statusCode = 429;
+      err.retryAfterSeconds = retryAfterSeconds;
+      throw err;
+    }
+  }
+};
+
+const issueOtp = async ({ email, purpose }) => {
+  await assertOtpCooldown({ email, purpose });
+
+  await OtpVerification.update(
+    { consumedAt: new Date() },
+    { where: { email, purpose, consumedAt: null } }
+  );
+
+  const otp = generateSixDigitOtp();
+  const otpHash = await bcryptjs.hash(otp, BCRYPT_ROUNDS);
+  const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000);
+
+  const otpRecord = await OtpVerification.create({
+    email,
+    purpose,
+    otpHash,
+    expiresAt,
+    attempts: 0,
+    maxAttempts: OTP_MAX_ATTEMPTS,
+  });
+
+  return { otp, expiresAt, otpRecord };
+};
+
+const issueAndSendOtp = async ({ email, purpose, sendEmail }) => {
+  const { otp, expiresAt, otpRecord } = await issueOtp({ email, purpose });
+
+  try {
+    await sendEmail(otp);
+    return { otp, expiresAt, otpRecord };
+  } catch (mailErr) {
+    otpRecord.consumedAt = new Date();
+    await otpRecord.save();
+    throw mailErr;
+  }
+};
+
+const verifyActiveOtp = async ({ email, purpose, otp, missingMessage, expiredMessage }) => {
+  const otpRecord = await OtpVerification.findOne({
+    where: { email, purpose, consumedAt: null },
+    order: [
+      ['createdAt', 'DESC'],
+      ['id', 'DESC'],
+    ],
+  });
+
+  if (!otpRecord) {
+    return { ok: false, statusCode: 400, message: missingMessage };
+  }
+
+  if (new Date() > new Date(otpRecord.expiresAt)) {
+    return { ok: false, statusCode: 400, message: expiredMessage };
+  }
+
+  if (otpRecord.attempts >= otpRecord.maxAttempts) {
+    otpRecord.consumedAt = new Date();
+    await otpRecord.save();
+    return {
+      ok: false,
+      statusCode: 429,
+      message: 'Too many incorrect OTP attempts. Please request a new verification code.',
+    };
+  }
+
+  const isMatch = await bcryptjs.compare(otp, otpRecord.otpHash);
+  if (!isMatch) {
+    otpRecord.attempts += 1;
+    await otpRecord.save();
+    const remaining = Math.max(0, otpRecord.maxAttempts - otpRecord.attempts);
+    return {
+      ok: false,
+      statusCode: 400,
+      message: `Invalid verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
+    };
+  }
+
+  return { ok: true, otpRecord };
+};
+
+const register = async (req, res, next) => {
+  try {
+    const { name, phone, email, password } = req.body;
+
+    const existingUser = await User.findOne({ where: { email } });
+    if (existingUser && existingUser.isVerified === true) {
+      return sendJsonError(
+        res,
+        409,
+        'An account with this email already exists. Please sign in instead.',
+        'Email already registered.'
+      );
+    }
+
+    if (existingUser) {
+      await assertOtpCooldown({ email, purpose: 'SIGNUP' });
+    }
+
+    const passwordHash = await bcryptjs.hash(password, BCRYPT_ROUNDS);
+    let user = existingUser;
+    let createdNewUser = false;
+
+    if (user) {
+      user.name = name;
+      user.phone = phone;
+      user.passwordHash = passwordHash;
+      await user.save();
+    } else {
+      user = await User.create({
+        name,
+        phone,
+        email,
+        passwordHash,
+        isVerified: false,
+      });
+      createdNewUser = true;
+    }
+
+    try {
+      await issueAndSendOtp({
+        email,
+        purpose: 'SIGNUP',
+        sendEmail: (otp) =>
+          sendSignupOtpEmail({
+            to: email,
+            name,
+            otp,
+            ttlMinutes: OTP_TTL_MINUTES,
+          }),
+      });
+    } catch (mailErr) {
+      if (createdNewUser) {
+        await user.destroy();
+      }
+      throw mailErr;
+    }
+
+    return res.status(201).json({
+      success: true,
+      message:
+        'Verification code sent to your email. Please enter the 6-digit OTP to complete registration.',
+      data: {
+        email,
+        otpExpiresInMinutes: OTP_TTL_MINUTES,
+        resendCooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
+      },
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
+const verifySignupOtp = async (req, res, next) => {
+  try {
+    const { email, otp } = req.body;
+
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return sendJsonError(res, 404, 'Account not found for this email address.');
+    }
+
+    if (user.isVerified === true) {
+      return sendJsonError(res, 400, 'This account is already verified. Please sign in.');
+    }
+
+    const result = await verifyActiveOtp({
+      email,
+      purpose: 'SIGNUP',
+      otp,
+      missingMessage: 'No active verification code found. Please request a new OTP.',
+      expiredMessage: 'Verification code has expired. Please request a new OTP.',
+    });
+
+    if (!result.ok) {
+      return sendJsonError(res, result.statusCode, result.message);
+    }
+
+    result.otpRecord.consumedAt = new Date();
+    await result.otpRecord.save();
+
+    user.isVerified = true;
+    user.verifiedAt = new Date();
+    await user.save();
+
+    let confirmationEmailSent = false;
+    try {
+      await sendRegistrationConfirmationEmail({ to: user.email, name: user.name });
+      confirmationEmailSent = true;
+    } catch (mailErr) {
+      console.error('Registration confirmation email failed:', mailErr.message);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Email verified successfully. Your account is confirmed and ready for sign in.',
+      data: {
+        user: serializeUser(user),
+        confirmationEmailSent,
+      },
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
+const resendOtp = async (req, res, next) => {
+  try {
+    const { email, purpose } = req.body;
+    const user = await User.findOne({ where: { email } });
+
+    if (purpose === 'SIGNUP') {
+      if (!user) {
+        return sendJsonError(res, 404, 'Account not found for this email address.');
+      }
+
+      if (user.isVerified === true) {
+        return sendJsonError(res, 400, 'This account is already verified. Please sign in.');
+      }
+
+      await issueAndSendOtp({
+        email: user.email,
+        purpose: 'SIGNUP',
+        sendEmail: (otp) =>
+          sendSignupOtpEmail({
+            to: user.email,
+            name: user.name,
+            otp,
+            ttlMinutes: OTP_TTL_MINUTES,
+          }),
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: 'A new verification code has been sent to your email.',
+        data: {
+          email: user.email,
+          otpExpiresInMinutes: OTP_TTL_MINUTES,
+          resendCooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
+        },
+      });
+    }
+
+    const genericMessage = 'If an account exists for this email, a new verification code has been sent.';
+    const genericData = {
+      email,
+      otpExpiresInMinutes: OTP_TTL_MINUTES,
+      resendCooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
+    };
+
+    if (!user || user.isVerified !== true) {
+      return res.status(200).json({
+        success: true,
+        message: genericMessage,
+        data: genericData,
+      });
+    }
+
+    await issueAndSendOtp({
+      email: user.email,
+      purpose: 'RESET_PASSWORD',
+      sendEmail: (otp) =>
+        sendPasswordResetOtpEmail({
+          to: user.email,
+          name: user.name,
+          otp,
+          ttlMinutes: OTP_TTL_MINUTES,
+        }),
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: genericMessage,
+      data: genericData,
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
+const login = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ where: { email } });
+
+    if (!user) {
+      return sendJsonError(res, 401, 'Invalid email or password.', 'Invalid credentials.');
+    }
+
+    const { ipAddress, userAgent } = extractClientMeta(req);
+    const isPasswordValid = await bcryptjs.compare(password, user.passwordHash);
+
+    if (!isPasswordValid) {
+      await UserLoginLog.create({
+        userId: user.id,
+        loggedInAt: new Date(),
+        ipAddress,
+        userAgent,
+        status: 'FAILED',
+      });
+      return sendJsonError(res, 401, 'Invalid email or password.', 'Invalid credentials.');
+    }
+
+    if (user.isVerified !== true) {
+      return sendJsonError(
+        res,
+        403,
+        'Please verify your email address with the OTP before signing in.',
+        'Email not verified.',
+        {
+          requiresVerification: true,
+          email: user.email,
+        }
+      );
+    }
+
+    const now = new Date();
+    user.lastLoginAt = now;
+    user.lastLoginIp = ipAddress;
+    user.loginCount = (user.loginCount || 0) + 1;
+    await user.save();
+
+    await UserLoginLog.create({
+      userId: user.id,
+      loggedInAt: now,
+      ipAddress,
+      userAgent,
+      status: 'SUCCESS',
+    });
+
+    const token = signUserAuthToken(user);
+    const latestTwin = await Twin.findOne({
+      where: { userId: user.id },
+      order: [
+        ['updatedAt', 'DESC'],
+        ['id', 'DESC'],
+      ],
+      attributes: ['publicSlug'],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Signed in successfully.',
+      data: {
+        token,
+        user: serializeUser(user),
+        activeTwinSlug: latestTwin?.publicSlug || null,
+      },
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
+const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    const genericMessage = 'If a verified account exists for this email, a password reset code has been sent.';
+    const genericData = {
+      email,
+      otpExpiresInMinutes: OTP_TTL_MINUTES,
+      resendCooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
+    };
+
+    const user = await User.findOne({ where: { email } });
+    if (!user || user.isVerified !== true) {
+      return res.status(200).json({
+        success: true,
+        message: genericMessage,
+        data: genericData,
+      });
+    }
+
+    await issueAndSendOtp({
+      email: user.email,
+      purpose: 'RESET_PASSWORD',
+      sendEmail: (otp) =>
+        sendPasswordResetOtpEmail({
+          to: user.email,
+          name: user.name,
+          otp,
+          ttlMinutes: OTP_TTL_MINUTES,
+        }),
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: genericMessage,
+      data: genericData,
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
+const resetPassword = async (req, res, next) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+    const user = await User.findOne({ where: { email } });
+
+    if (!user || user.isVerified !== true) {
+      return sendJsonError(
+        res,
+        400,
+        'Invalid or expired reset code.',
+        'Invalid or expired reset code.'
+      );
+    }
+
+    const result = await verifyActiveOtp({
+      email: user.email,
+      purpose: 'RESET_PASSWORD',
+      otp,
+      missingMessage: 'Invalid or expired reset code.',
+      expiredMessage: 'Reset code has expired. Please request a new code.',
+    });
+
+    if (!result.ok) {
+      return sendJsonError(res, result.statusCode, result.message);
+    }
+
+    const newPasswordHash = await bcryptjs.hash(newPassword, BCRYPT_ROUNDS);
+    user.passwordHash = newPasswordHash;
+    await user.save();
+
+    result.otpRecord.consumedAt = new Date();
+    await result.otpRecord.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password updated successfully. You can now sign in with your new password.',
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
+const getMe = async (req, res, next) => {
+  try {
+    const [recentLogins, latestTwin] = await Promise.all([
+      UserLoginLog.findAll({
+        where: { userId: req.user.id },
+        order: [
+          ['loggedInAt', 'DESC'],
+          ['id', 'DESC'],
+        ],
+        limit: 5,
+        attributes: ['id', 'loggedInAt', 'ipAddress', 'status'],
+      }),
+      Twin.findOne({
+        where: { userId: req.user.id },
+        order: [
+          ['updatedAt', 'DESC'],
+          ['id', 'DESC'],
+        ],
+        attributes: ['publicSlug'],
+      }),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        user: serializeUser(req.user),
+        activeTwinSlug: latestTwin?.publicSlug || null,
+        recentLogins,
+      },
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
+module.exports = {
+  register,
+  verifySignupOtp,
+  resendOtp,
+  login,
+  forgotPassword,
+  resetPassword,
+  getMe,
+};

@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from
 import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
+import { AuthProvider } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import ToastContainer from './components/ToastContainer';
 import PageTransition from './components/PageTransition';
@@ -13,6 +14,9 @@ import Result from './pages/Result';
 import DigitalTwin from './pages/DigitalTwin';
 import PublicTwinChat from './pages/PublicTwinChat';
 import ResumeBuilder from './pages/ResumeBuilder';
+import SignIn from './pages/SignIn';
+import SignUp from './pages/SignUp';
+import ForgotPassword from './pages/ForgotPassword';
 import NotFound from './pages/NotFound';
 
 function ScrollToTop() {
@@ -109,6 +113,30 @@ function AnimatedRoutes() {
           }
         />
         <Route
+          path="/sign-in"
+          element={
+            <PageTransition>
+              <SignIn />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/sign-up"
+          element={
+            <PageTransition>
+              <SignUp />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <PageTransition>
+              <ForgotPassword />
+            </PageTransition>
+          }
+        />
+        <Route
           path="*"
           element={
             <PageTransition>
@@ -141,7 +169,9 @@ function App() {
       <ThemeProvider>
         <ToastProvider>
           <Router>
-            <AppShell />
+            <AuthProvider>
+              <AppShell />
+            </AuthProvider>
           </Router>
         </ToastProvider>
       </ThemeProvider>

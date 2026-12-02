@@ -292,6 +292,7 @@ ${boundedPdfText}
       await twin.save();
     } else {
       twin = await Twin.create({
+        userId: req.user?.id || null,
         resumeId: activeResumeId,
         publicSlug,
         ...twinDataToSave,

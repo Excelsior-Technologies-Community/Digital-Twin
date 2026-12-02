@@ -4,9 +4,13 @@ const cors = require('cors');
 const helmet = require('helmet');
 const compression = require('compression');
 const sequelize = require('./config/db');
-const { ensureDatabaseIndexes } = require('./utils/ensureIndexes');
+const { ensureSchemaColumns, ensureDatabaseIndexes } = require('./utils/ensureIndexes');
 const twinRoutes = require('./routes/twinRoutes');
+const authRoutes = require('./routes/authRoutes');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorMiddleware');
+require('./models/User');
+require('./models/OtpVerification');
+require('./models/UserLoginLog');
 require('./models/Twin');
 require('./models/TwinConversation');
 
@@ -97,6 +101,7 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/twins', twinRoutes);
 
 app.use(notFoundHandler);
@@ -137,6 +142,7 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 
 const startServer = async () => {
   try {
+    await ensureSchemaColumns(sequelize);
     await sequelize.sync();
     await ensureDatabaseIndexes(sequelize);
     console.log('MySQL Database Connected & Synced');

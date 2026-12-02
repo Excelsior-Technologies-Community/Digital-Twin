@@ -1,5 +1,59 @@
+const { DataTypes } = require('sequelize');
+const User = require('../models/User');
+const OtpVerification = require('../models/OtpVerification');
+const UserLoginLog = require('../models/UserLoginLog');
 const Twin = require('../models/Twin');
 const TwinConversation = require('../models/TwinConversation');
+
+const extractTableName = (entry) => {
+  if (typeof entry === 'string') {
+    return entry;
+  }
+  if (entry && typeof entry === 'object') {
+    if (typeof entry.tableName === 'string') {
+      return entry.tableName;
+    }
+    if (typeof entry.name === 'string') {
+      return entry.name;
+    }
+    const firstVal = Object.values(entry)[0];
+    if (typeof firstVal === 'string') {
+      return firstVal;
+    }
+  }
+  return '';
+};
+
+const normalizeExpectedTableName = (modelTableName) => {
+  if (typeof modelTableName === 'string') {
+    return modelTableName;
+  }
+  if (modelTableName && typeof modelTableName === 'object' && typeof modelTableName.tableName === 'string') {
+    return modelTableName.tableName;
+  }
+  return String(modelTableName || '');
+};
+
+const resolveActualTableName = async (queryInterface, expectedName) => {
+  const target = normalizeExpectedTableName(expectedName).trim().toLowerCase();
+  if (!target) {
+    return null;
+  }
+
+  const rawTables = await queryInterface.showAllTables();
+  if (!Array.isArray(rawTables)) {
+    return null;
+  }
+
+  for (const entry of rawTables) {
+    const actual = extractTableName(entry).trim();
+    if (actual && actual.toLowerCase() === target) {
+      return actual;
+    }
+  }
+
+  return null;
+};
 
 const hasMatchingIndex = (existingIndexes, targetFields) => {
   if (!Array.isArray(existingIndexes)) {
@@ -21,7 +75,40 @@ const hasMatchingIndex = (existingIndexes, targetFields) => {
   });
 };
 
-const ensureTableIndex = async (queryInterface, existingIndexes, { tableName, name, fields }) => {
+const ensureSchemaColumns = async (sequelize) => {
+  const queryInterface = sequelize.getQueryInterface();
+  const actualTwinsTable = await resolveActualTableName(queryInterface, Twin.getTableName());
+  if (!actualTwinsTable) {
+    return;
+  }
+
+  const columns = await queryInterface.describeTable(actualTwinsTable);
+  const hasUserIdColumn =
+    columns &&
+    Object.keys(columns).some((columnName) => columnName.toLowerCase() === 'userid');
+
+  if (!hasUserIdColumn) {
+    try {
+      await queryInterface.addColumn(actualTwinsTable, 'userId', {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      });
+      console.log(`Added database column userId to ${actualTwinsTable}`);
+    } catch (err) {
+      const errorCode = err?.parent?.code || err?.original?.code;
+      if (errorCode === 'ER_DUP_FIELDNAME') {
+        return;
+      }
+      throw err;
+    }
+  }
+};
+
+const ensureTableIndex = async (
+  queryInterface,
+  existingIndexes,
+  { tableName, name, fields, unique = false }
+) => {
   const nameExists =
     Array.isArray(existingIndexes) && existingIndexes.some((index) => index?.name === name);
 
@@ -30,7 +117,11 @@ const ensureTableIndex = async (queryInterface, existingIndexes, { tableName, na
   }
 
   try {
-    await queryInterface.addIndex(tableName, { name, fields });
+    const indexOptions = { name, fields };
+    if (unique) {
+      indexOptions.unique = true;
+    }
+    await queryInterface.addIndex(tableName, indexOptions);
     console.log(`Created database index ${name} on ${tableName}`);
   } catch (err) {
     const errorCode = err?.parent?.code || err?.original?.code;
@@ -42,22 +133,50 @@ const ensureTableIndex = async (queryInterface, existingIndexes, { tableName, na
 };
 
 const ensureDatabaseIndexes = async (sequelize) => {
+  await ensureSchemaColumns(sequelize);
+
   const queryInterface = sequelize.getQueryInterface();
-  const twinsTable = Twin.getTableName();
-  const conversationsTable = TwinConversation.getTableName();
+  const [usersTable, otpTable, loginLogsTable, twinsTable, conversationsTable] = await Promise.all([
+    resolveActualTableName(queryInterface, User.getTableName()),
+    resolveActualTableName(queryInterface, OtpVerification.getTableName()),
+    resolveActualTableName(queryInterface, UserLoginLog.getTableName()),
+    resolveActualTableName(queryInterface, Twin.getTableName()),
+    resolveActualTableName(queryInterface, TwinConversation.getTableName()),
+  ]);
 
   const indexSpecs = [
-    {
+    usersTable && {
+      tableName: usersTable,
+      name: 'uniq_users_email',
+      fields: ['email'],
+      unique: true,
+    },
+    otpTable && {
+      tableName: otpTable,
+      name: 'idx_otp_email_purpose_created',
+      fields: ['email', 'purpose', 'createdAt'],
+    },
+    loginLogsTable && {
+      tableName: loginLogsTable,
+      name: 'idx_login_logs_user_logged_in',
+      fields: ['userId', 'loggedInAt'],
+    },
+    twinsTable && {
       tableName: twinsTable,
       name: 'idx_twins_resume_id',
       fields: ['resumeId'],
     },
-    {
+    twinsTable && {
+      tableName: twinsTable,
+      name: 'idx_twins_user_id',
+      fields: ['userId'],
+    },
+    conversationsTable && {
       tableName: conversationsTable,
       name: 'idx_twin_conversations_twin_created',
       fields: ['twinId', 'createdAt'],
     },
-  ];
+  ].filter(Boolean);
 
   const indexesByTable = new Map();
 
@@ -72,6 +191,8 @@ const ensureDatabaseIndexes = async (sequelize) => {
 };
 
 module.exports = {
+  resolveActualTableName,
   hasMatchingIndex,
+  ensureSchemaColumns,
   ensureDatabaseIndexes,
 };

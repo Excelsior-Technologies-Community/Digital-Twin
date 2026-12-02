@@ -250,6 +250,108 @@ const validateUpdateTwin = (req, res, next) => {
   return next();
 };
 
+const emailSchema = z
+  .string('Email address is required.')
+  .trim()
+  .min(1, 'Email address is required.')
+  .max(190, 'Email address must be 190 characters or fewer.')
+  .toLowerCase()
+  .email('Please enter a valid email address.');
+
+const otpSchema = z
+  .string('Verification code is required.')
+  .trim()
+  .regex(/^\d{6}$/, 'Verification code must be a 6-digit number.');
+
+const buildStrongPasswordSchema = (label) =>
+  z
+    .string(`${label} is required.`)
+    .min(8, `${label} must be at least 8 characters.`)
+    .max(72, `${label} must be 72 characters or fewer.`)
+    .refine((val) => /[A-Z]/.test(val), `${label} must include at least one uppercase letter.`)
+    .refine((val) => /[a-z]/.test(val), `${label} must include at least one lowercase letter.`)
+    .refine((val) => /\d/.test(val), `${label} must include at least one number.`);
+
+const phoneSchema = z.preprocess(
+  (val) => (typeof val === 'string' ? val.trim().replace(/\s+/g, ' ') : val),
+  z
+    .string('Phone number is required.')
+    .min(7, 'Phone number must be between 7 and 20 characters.')
+    .max(20, 'Phone number must be 20 characters or fewer.')
+    .regex(/^[+\d][\d\s\-()]{6,19}$/, 'Please enter a valid phone number.')
+);
+
+const registerSchema = z.object({
+  name: z
+    .string('Full name is required.')
+    .trim()
+    .min(2, 'Full name must be at least 2 characters.')
+    .max(120, 'Full name must be 120 characters or fewer.'),
+  phone: phoneSchema,
+  email: emailSchema,
+  password: buildStrongPasswordSchema('Password'),
+});
+
+const verifySignupOtpSchema = z.object({
+  email: emailSchema,
+  otp: otpSchema,
+});
+
+const resendOtpSchema = z.object({
+  email: emailSchema,
+  purpose: z.enum(['SIGNUP', 'RESET_PASSWORD'], {
+    error: 'Invalid verification purpose.',
+  }),
+});
+
+const loginSchema = z.object({
+  email: emailSchema,
+  password: z
+    .string('Password is required.')
+    .min(1, 'Password is required.')
+    .max(72, 'Password must be 72 characters or fewer.'),
+});
+
+const forgotPasswordSchema = z.object({
+  email: emailSchema,
+});
+
+const resetPasswordSchema = z.object({
+  email: emailSchema,
+  otp: otpSchema,
+  newPassword: buildStrongPasswordSchema('New password'),
+});
+
+const createBodyValidator = (schema, fallbackMessage) => (req, res, next) => {
+  if (!isRecordObject(req.body)) {
+    return sendValidationError(res, 'Request body must be a valid JSON object.');
+  }
+
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    return sendValidationError(res, getFirstIssueMessage(parsed.error, fallbackMessage));
+  }
+
+  req.body = parsed.data;
+  return next();
+};
+
+const validateRegister = createBodyValidator(registerSchema, 'Invalid registration payload.');
+const validateVerifySignupOtp = createBodyValidator(
+  verifySignupOtpSchema,
+  'Invalid verification payload.'
+);
+const validateResendOtp = createBodyValidator(resendOtpSchema, 'Invalid resend OTP payload.');
+const validateLogin = createBodyValidator(loginSchema, 'Invalid sign-in payload.');
+const validateForgotPassword = createBodyValidator(
+  forgotPasswordSchema,
+  'Invalid password reset request payload.'
+);
+const validateResetPassword = createBodyValidator(
+  resetPasswordSchema,
+  'Invalid password reset payload.'
+);
+
 const validateSlugParam = (req, res, next) => {
   const paramKeys = ['slug', 'resumeId'].filter((key) =>
     Object.prototype.hasOwnProperty.call(req.params, key)
@@ -279,4 +381,10 @@ module.exports = {
   validateChatRequest,
   validateUpdateTwin,
   validateSlugParam,
+  validateRegister,
+  validateVerifySignupOtp,
+  validateResendOtp,
+  validateLogin,
+  validateForgotPassword,
+  validateResetPassword,
 };
