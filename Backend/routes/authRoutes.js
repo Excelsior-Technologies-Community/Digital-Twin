@@ -5,8 +5,10 @@ const {
   authVerifyLimiter,
   authLoginLimiter,
   standardReadLimiter,
+  updateTwinLimiter,
 } = require('../middlewares/rateLimiters');
 const { requireAuthUser } = require('../middlewares/authUser');
+const { handleAvatarUpload } = require('../middlewares/avatarUpload');
 const {
   validateRegister,
   validateVerifySignupOtp,
@@ -23,6 +25,8 @@ const {
   forgotPassword,
   resetPassword,
   getMe,
+  uploadAvatar,
+  removeAvatar,
 } = require('../controllers/authController');
 
 router.post('/register', authOtpLimiter, validateRegister, register);
@@ -32,5 +36,7 @@ router.post('/login', authLoginLimiter, validateLogin, login);
 router.post('/forgot-password', authOtpLimiter, validateForgotPassword, forgotPassword);
 router.post('/reset-password', authVerifyLimiter, validateResetPassword, resetPassword);
 router.get('/me', standardReadLimiter, requireAuthUser, getMe);
+router.post('/avatar', updateTwinLimiter, requireAuthUser, handleAvatarUpload, uploadAvatar);
+router.delete('/avatar', updateTwinLimiter, requireAuthUser, removeAvatar);
 
 module.exports = router;

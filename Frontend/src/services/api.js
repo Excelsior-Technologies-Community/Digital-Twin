@@ -64,6 +64,35 @@ const isAuthCredentialEndpoint = (url) => {
 const rawBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 const baseURL = rawBaseUrl.endsWith('/api') ? rawBaseUrl : `${rawBaseUrl}/api`;
 
+export const resolveAssetUrl = (relativePath) => {
+  if (!relativePath || typeof relativePath !== 'string') {
+    return null;
+  }
+
+  const trimmed = relativePath.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('blob:') ||
+    trimmed.startsWith('data:')
+  ) {
+    return trimmed;
+  }
+
+  const fallbackOrigin =
+    typeof window !== 'undefined' && window.location?.origin ? window.location.origin : '';
+  const strippedBase =
+    typeof baseURL === 'string' ? baseURL.trim().replace(/\/api\/?$/i, '').replace(/\/+$/, '') : '';
+  const cleanOrigin = strippedBase || fallbackOrigin;
+  const normalizedPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+
+  return `${cleanOrigin}${normalizedPath}`;
+};
+
 const api = axios.create({
   baseURL,
   timeout: 60000,
@@ -74,6 +103,14 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
+    if (config.data instanceof FormData && config.headers) {
+      if (typeof config.headers.delete === 'function') {
+        config.headers.delete('Content-Type');
+      }
+      delete config.headers['Content-Type'];
+      delete config.headers['content-type'];
+    }
+
     const existingAuth =
       typeof config.headers?.get === 'function'
         ? config.headers.get('Authorization')

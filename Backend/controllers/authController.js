@@ -5,6 +5,7 @@ const OtpVerification = require('../models/OtpVerification');
 const UserLoginLog = require('../models/UserLoginLog');
 const Twin = require('../models/Twin');
 const { signUserAuthToken } = require('../utils/userAuthToken');
+const { deleteAvatarFileByUrl } = require('../middlewares/avatarUpload');
 const {
   sendSignupOtpEmail,
   sendRegistrationConfirmationEmail,
@@ -23,6 +24,7 @@ const serializeUser = (user) => ({
   name: user.name,
   phone: user.phone,
   email: user.email,
+  avatarUrl: user.avatarUrl || null,
   isVerified: Boolean(user.isVerified),
   verifiedAt: user.verifiedAt || null,
   lastLoginAt: user.lastLoginAt || null,
@@ -556,6 +558,69 @@ const getMe = async (req, res, next) => {
   }
 };
 
+const uploadAvatar = async (req, res, next) => {
+  if (!req.file) {
+    return sendJsonError(
+      res,
+      400,
+      'Please select an image file to upload.',
+      'Missing avatar file.'
+    );
+  }
+
+  const nextAvatarUrl = `/uploads/avatars/${req.file.filename}`;
+  const previousAvatarUrl = req.user.avatarUrl;
+
+  try {
+    req.user.avatarUrl = nextAvatarUrl;
+    await req.user.save();
+
+    if (previousAvatarUrl && previousAvatarUrl !== nextAvatarUrl) {
+      await deleteAvatarFileByUrl(previousAvatarUrl);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Profile picture updated successfully.',
+      data: {
+        user: serializeUser(req.user),
+      },
+    });
+  } catch (err) {
+    await deleteAvatarFileByUrl(nextAvatarUrl);
+    return handleControllerError(res, next, err);
+  }
+};
+
+const removeAvatar = async (req, res, next) => {
+  try {
+    const previousAvatarUrl = req.user.avatarUrl;
+    if (!previousAvatarUrl) {
+      return res.status(200).json({
+        success: true,
+        message: 'Profile picture is already removed.',
+        data: {
+          user: serializeUser(req.user),
+        },
+      });
+    }
+
+    req.user.avatarUrl = null;
+    await req.user.save();
+    await deleteAvatarFileByUrl(previousAvatarUrl);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Profile picture removed.',
+      data: {
+        user: serializeUser(req.user),
+      },
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
 module.exports = {
   register,
   verifySignupOtp,
@@ -564,4 +629,6 @@ module.exports = {
   forgotPassword,
   resetPassword,
   getMe,
+  uploadAvatar,
+  removeAvatar,
 };

@@ -8,7 +8,7 @@ const {
   updateTwinLimiter,
 } = require('../middlewares/rateLimiters');
 const { requireEditToken } = require('../middlewares/authEditToken');
-const { optionalAuthUser } = require('../middlewares/authUser');
+const { requireAuthUser, optionalAuthUser } = require('../middlewares/authUser');
 const {
   validateCreateTwin,
   validateChatRequest,
@@ -34,6 +34,9 @@ const {
   updateTwinBySlug,
   chatWithTwin,
   getTwinAnalytics,
+  getMyTwins,
+  issueOwnerTwinEditToken,
+  deleteMyTwin,
 } = require('../controllers/twinController');
 
 const handleResumeUpload = (req, res, next) => {
@@ -54,6 +57,9 @@ const handleResumeUpload = (req, res, next) => {
 };
 
 router.post('/create', createTwinLimiter, optionalAuthUser, handleResumeUpload, validateCreateTwin, createTwin);
+router.get('/my-twins', standardReadLimiter, requireAuthUser, getMyTwins);
+router.post('/my-twins/:slug/edit-token', updateTwinLimiter, requireAuthUser, validateSlugParam, issueOwnerTwinEditToken);
+router.delete('/my-twins/:slug', updateTwinLimiter, requireAuthUser, validateSlugParam, deleteMyTwin);
 router.get('/analytics/:resumeId', standardReadLimiter, validateSlugParam, getTwinAnalytics);
 router.get('/:slug', standardReadLimiter, validateSlugParam, getTwinBySlug);
 router.patch('/:slug', updateTwinLimiter, validateSlugParam, requireEditToken, validateUpdateTwin, updateTwinBySlug);

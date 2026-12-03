@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import ToastContainer from './components/ToastContainer';
 import PageTransition from './components/PageTransition';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 import Home from './pages/Home';
 import About from './pages/About';
 import HowItWorks from './pages/HowItWorks';
@@ -14,6 +15,7 @@ import Result from './pages/Result';
 import DigitalTwin from './pages/DigitalTwin';
 import PublicTwinChat from './pages/PublicTwinChat';
 import ResumeBuilder from './pages/ResumeBuilder';
+import History from './pages/History';
 import SignIn from './pages/SignIn';
 import SignUp from './pages/SignUp';
 import ForgotPassword from './pages/ForgotPassword';
@@ -134,6 +136,16 @@ function AnimatedRoutes() {
             <PageTransition>
               <ForgotPassword />
             </PageTransition>
+          }
+        />
+        <Route
+          path="/history"
+          element={
+            <ProtectedRoute>
+              <PageTransition>
+                <History />
+              </PageTransition>
+            </ProtectedRoute>
           }
         />
         <Route

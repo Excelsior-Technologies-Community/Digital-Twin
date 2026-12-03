@@ -75,25 +75,22 @@ const hasMatchingIndex = (existingIndexes, targetFields) => {
   });
 };
 
-const ensureSchemaColumns = async (sequelize) => {
-  const queryInterface = sequelize.getQueryInterface();
-  const actualTwinsTable = await resolveActualTableName(queryInterface, Twin.getTableName());
-  if (!actualTwinsTable) {
+const ensureNullableColumn = async (queryInterface, modelTableName, columnName, columnDefinition) => {
+  const actualTableName = await resolveActualTableName(queryInterface, modelTableName);
+  if (!actualTableName) {
     return;
   }
 
-  const columns = await queryInterface.describeTable(actualTwinsTable);
-  const hasUserIdColumn =
+  const columns = await queryInterface.describeTable(actualTableName);
+  const targetLower = columnName.toLowerCase();
+  const hasColumn =
     columns &&
-    Object.keys(columns).some((columnName) => columnName.toLowerCase() === 'userid');
+    Object.keys(columns).some((existingName) => existingName.toLowerCase() === targetLower);
 
-  if (!hasUserIdColumn) {
+  if (!hasColumn) {
     try {
-      await queryInterface.addColumn(actualTwinsTable, 'userId', {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-      });
-      console.log(`Added database column userId to ${actualTwinsTable}`);
+      await queryInterface.addColumn(actualTableName, columnName, columnDefinition);
+      console.log(`Added database column ${columnName} to ${actualTableName}`);
     } catch (err) {
       const errorCode = err?.parent?.code || err?.original?.code;
       if (errorCode === 'ER_DUP_FIELDNAME') {
@@ -102,6 +99,21 @@ const ensureSchemaColumns = async (sequelize) => {
       throw err;
     }
   }
+};
+
+const ensureSchemaColumns = async (sequelize) => {
+  const queryInterface = sequelize.getQueryInterface();
+
+  await ensureNullableColumn(queryInterface, Twin.getTableName(), 'userId', {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  });
+
+  await ensureNullableColumn(queryInterface, User.getTableName(), 'avatarUrl', {
+    type: DataTypes.STRING(255),
+    allowNull: true,
+    defaultValue: null,
+  });
 };
 
 const ensureTableIndex = async (
@@ -170,6 +182,11 @@ const ensureDatabaseIndexes = async (sequelize) => {
       tableName: twinsTable,
       name: 'idx_twins_user_id',
       fields: ['userId'],
+    },
+    twinsTable && {
+      tableName: twinsTable,
+      name: 'idx_twins_user_updated',
+      fields: ['userId', 'updatedAt'],
     },
     conversationsTable && {
       tableName: conversationsTable,

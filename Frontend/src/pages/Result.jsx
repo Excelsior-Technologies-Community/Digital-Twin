@@ -4,6 +4,7 @@ import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
 import HeroScene3D from '../components/HeroScene3D';
 import StudioPersonaCard3D from '../components/StudioPersonaCard3D';
+import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import {
   Sparkles,
@@ -205,6 +206,7 @@ export default function Result() {
   const isMountedRef = useRef(true);
   const stageTimersRef = useRef([]);
   const uploadAbortRef = useRef(null);
+  const { selectActiveTwin } = useAuth();
   const { toast } = useToast();
   const shouldReduceMotion = useReducedMotion();
 
@@ -425,6 +427,7 @@ export default function Result() {
         try {
           localStorage.setItem('activeTwinSlug', String(twinData.publicSlug || twinData.id || ''));
         } catch {}
+        selectActiveTwin(twinData.publicSlug);
         if (response.data?.editToken && twinData.publicSlug) {
           try {
             localStorage.setItem(`twinEditToken:${twinData.publicSlug}`, response.data.editToken);

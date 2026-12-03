@@ -1,11 +1,75 @@
 const crypto = require('crypto');
-const { Op } = require('sequelize');
+const { Op, fn, col, where } = require('sequelize');
 const pdfParse = require('pdf-parse');
 const Twin = require('../models/Twin');
 const TwinConversation = require('../models/TwinConversation');
 const twinCache = require('../utils/twinCache');
 const { signEditToken } = require('../utils/editToken');
 const { generateWithFallback, chatWithFallback } = require('../config/gemini');
+
+const HISTORY_SORT_ORDERS = {
+  recent: [
+    ['updatedAt', 'DESC'],
+    ['id', 'DESC'],
+  ],
+  oldest: [
+    ['createdAt', 'ASC'],
+    ['id', 'ASC'],
+  ],
+  name: [
+    ['name', 'ASC'],
+    ['updatedAt', 'DESC'],
+  ],
+};
+
+const escapeLikePattern = (value) => value.replace(/[\\%_]/g, '\\$&');
+
+const generateUniquePublicSlug = async (candidateName) => {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const candidateSlug = generatePublicSlug(candidateName);
+    const slugExists = await Twin.findOne({
+      where: { publicSlug: candidateSlug },
+      attributes: ['id'],
+    });
+    if (!slugExists) {
+      return candidateSlug;
+    }
+  }
+  return null;
+};
+
+const findOwnedTwinOrRespond = async ({
+  slug,
+  userId,
+  res,
+  forbiddenMessage,
+  queryOptions = {},
+}) => {
+  const twin = await Twin.findOne({
+    where: { publicSlug: slug },
+    ...queryOptions,
+  });
+
+  if (!twin) {
+    res.status(404).json({
+      success: false,
+      message: 'Digital Twin not found.',
+      error: 'Twin not found.',
+    });
+    return null;
+  }
+
+  if (!twin.userId || Number(twin.userId) !== Number(userId)) {
+    res.status(403).json({
+      success: false,
+      message: forbiddenMessage,
+      error: 'Forbidden.',
+    });
+    return null;
+  }
+
+  return twin;
+};
 
 const normalizeChatHistory = (rawHistory) => {
   if (!Array.isArray(rawHistory) || rawHistory.length === 0) {
@@ -249,23 +313,27 @@ ${boundedPdfText}
         : {};
 
     const activeResumeId = resumeId || Date.now().toString();
+    const existingTwin = await Twin.findOne({ where: { resumeId: activeResumeId } });
 
-    let twin = await Twin.findOne({ where: { resumeId: activeResumeId } });
+    const hasForeignOwner = Boolean(
+      existingTwin &&
+        existingTwin.userId &&
+        req.user?.id &&
+        Number(existingTwin.userId) !== Number(req.user.id)
+    );
 
-    let publicSlug = twin?.publicSlug || null;
-    if (!publicSlug) {
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        const candidateSlug = generatePublicSlug(extracted.name || name);
-        const slugExists = await Twin.findOne({
-          where: { publicSlug: candidateSlug },
-          attributes: ['id'],
-        });
-        if (!slugExists) {
-          publicSlug = candidateSlug;
-          break;
-        }
-      }
+    let twin = hasForeignOwner ? null : existingTwin;
+    let targetResumeId = activeResumeId;
+    if (hasForeignOwner) {
+      const collisionSuffix = crypto.randomBytes(3).toString('hex');
+      targetResumeId =
+        activeResumeId.length > 200
+          ? `${Date.now()}-${collisionSuffix}`
+          : `${activeResumeId}-${collisionSuffix}`;
     }
+
+    const publicSlug =
+      twin?.publicSlug || (await generateUniquePublicSlug(extracted.name || name));
 
     if (!publicSlug) {
       throw new Error('Failed to generate a unique public slug after multiple attempts.');
@@ -289,11 +357,14 @@ ${boundedPdfText}
       if (!twin.publicSlug) {
         twin.publicSlug = publicSlug;
       }
+      if (!twin.userId && req.user?.id) {
+        twin.userId = req.user.id;
+      }
       await twin.save();
     } else {
       twin = await Twin.create({
         userId: req.user?.id || null,
-        resumeId: activeResumeId,
+        resumeId: targetResumeId,
         publicSlug,
         ...twinDataToSave,
       });
@@ -566,10 +637,166 @@ const getTwinAnalytics = async (req, res) => {
   }
 };
 
+const getMyTwins = async (req, res, next) => {
+  try {
+    const rawSearch = typeof req.query?.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
+    const rawTone = typeof req.query?.tone === 'string' ? req.query.tone.trim().slice(0, 60) : '';
+    const rawSort = typeof req.query?.sort === 'string' ? req.query.sort.trim().toLowerCase() : 'recent';
+
+    const order = HISTORY_SORT_ORDERS[rawSort] || HISTORY_SORT_ORDERS.recent;
+    const conditions = [{ userId: req.user.id }];
+
+    if (rawTone && rawTone.toUpperCase() !== 'ALL') {
+      conditions.push({ tone: rawTone });
+    }
+
+    if (rawSearch) {
+      const likePattern = `%${escapeLikePattern(rawSearch.toLowerCase())}%`;
+      conditions.push({
+        [Op.or]: [
+          where(fn('LOWER', col('name')), { [Op.like]: likePattern }),
+          where(fn('LOWER', col('title')), { [Op.like]: likePattern }),
+          where(fn('LOWER', col('publicSlug')), { [Op.like]: likePattern }),
+          where(fn('LOWER', col('tone')), { [Op.like]: likePattern }),
+        ],
+      });
+    }
+
+    const whereClause = conditions.length === 1 ? conditions[0] : { [Op.and]: conditions };
+
+    const twins = await Twin.findAll({
+      where: whereClause,
+      attributes: { exclude: ['rawResumeText'] },
+      order,
+    });
+
+    const twinIds = twins.map((twin) => twin.id);
+    const telemetryByTwinId = new Map();
+
+    if (twinIds.length > 0) {
+      const conversationStats = await TwinConversation.findAll({
+        attributes: [
+          'twinId',
+          [fn('COUNT', col('id')), 'conversationCount'],
+          [fn('MAX', col('createdAt')), 'lastInquiryAt'],
+        ],
+        where: { twinId: twinIds },
+        group: ['twinId'],
+        raw: true,
+      });
+
+      for (const row of conversationStats) {
+        telemetryByTwinId.set(Number(row.twinId), {
+          conversationCount: Number(row.conversationCount) || 0,
+          lastInquiryAt: row.lastInquiryAt ? new Date(row.lastInquiryAt).toISOString() : null,
+        });
+      }
+    }
+
+    const enrichedTwins = twins.map((twin) => {
+      const stats = telemetryByTwinId.get(Number(twin.id));
+      return {
+        ...twin.toJSON(),
+        conversationCount: stats?.conversationCount || 0,
+        lastInquiryAt: stats?.lastInquiryAt || null,
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        twins: enrichedTwins,
+        totalCount: enrichedTwins.length,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const issueOwnerTwinEditToken = async (req, res, next) => {
+  try {
+    const twin = await findOwnedTwinOrRespond({
+      slug: req.params.slug,
+      userId: req.user.id,
+      res,
+      forbiddenMessage: 'You do not have permission to manage this Digital Twin.',
+      queryOptions: { attributes: { exclude: ['rawResumeText'] } },
+    });
+
+    if (!twin) {
+      return undefined;
+    }
+
+    const editToken = signEditToken({
+      twinId: twin.id,
+      resumeId: twin.resumeId,
+      publicSlug: twin.publicSlug,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        twin,
+        editToken,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const deleteMyTwin = async (req, res, next) => {
+  try {
+    const twin = await findOwnedTwinOrRespond({
+      slug: req.params.slug,
+      userId: req.user.id,
+      res,
+      forbiddenMessage: 'You do not have permission to delete this Digital Twin.',
+    });
+
+    if (!twin) {
+      return undefined;
+    }
+
+    const { id: twinId, publicSlug, resumeId } = twin;
+
+    await Twin.sequelize.transaction(async (transaction) => {
+      await TwinConversation.destroy({ where: { twinId }, transaction });
+      await twin.destroy({ transaction });
+    });
+
+    twinCache.invalidate({ publicSlug, resumeId });
+
+    const nextTwin = await Twin.findOne({
+      where: { userId: req.user.id },
+      order: [
+        ['updatedAt', 'DESC'],
+        ['id', 'DESC'],
+      ],
+      attributes: ['publicSlug'],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Digital Twin removed from your archive.',
+      data: {
+        deletedSlug: publicSlug,
+        nextActiveTwinSlug: nextTwin?.publicSlug || null,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   createTwin,
   getTwinBySlug,
   updateTwinBySlug,
   chatWithTwin,
   getTwinAnalytics,
+  getMyTwins,
+  issueOwnerTwinEditToken,
+  deleteMyTwin,
 };

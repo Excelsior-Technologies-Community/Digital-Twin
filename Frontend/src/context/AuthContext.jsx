@@ -8,6 +8,14 @@ import api, {
 } from '../services/api';
 
 const ACTIVE_TWIN_SLUG_KEY = 'activeTwinSlug';
+const ACTIVE_TWIN_CHANGED_EVENT = 'digitaltwin:active-twin-changed';
+
+const normalizeSlugValue = (slug) => {
+  if (typeof slug !== 'string') return null;
+  const trimmed = slug.trim();
+  if (!trimmed || trimmed === 'undefined' || trimmed === 'null') return null;
+  return trimmed;
+};
 
 const safeGetStorageItem = (key) => {
   if (typeof window === 'undefined' || !window.localStorage) return null;
@@ -35,7 +43,26 @@ const safeRemoveStorageItem = (key) => {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [recentLogins, setRecentLogins] = useState([]);
+  const [activeTwinSlug, setActiveTwinSlug] = useState(() =>
+    normalizeSlugValue(safeGetStorageItem(ACTIVE_TWIN_SLUG_KEY))
+  );
   const [isInitializing, setIsInitializing] = useState(() => Boolean(getStoredAuthToken()));
+
+  const selectActiveTwin = useCallback((slug) => {
+    const normalized = normalizeSlugValue(slug);
+    if (normalized) {
+      safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, normalized);
+      setActiveTwinSlug(normalized);
+    } else {
+      safeRemoveStorageItem(ACTIVE_TWIN_SLUG_KEY);
+      setActiveTwinSlug(null);
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent(ACTIVE_TWIN_CHANGED_EVENT, { detail: { slug: normalized } })
+      );
+    }
+  }, []);
 
   useEffect(() => {
     const token = getStoredAuthToken();
@@ -57,12 +84,13 @@ export function AuthProvider({ children }) {
         if (response.data?.success && payload?.user) {
           setUser(payload.user);
           setRecentLogins(Array.isArray(payload.recentLogins) ? payload.recentLogins : []);
-          if (
-            typeof payload.activeTwinSlug === 'string' &&
-            payload.activeTwinSlug.trim() &&
-            !safeGetStorageItem(ACTIVE_TWIN_SLUG_KEY)
-          ) {
-            safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, payload.activeTwinSlug.trim());
+          const existingSlug = normalizeSlugValue(safeGetStorageItem(ACTIVE_TWIN_SLUG_KEY));
+          const serverSlug = normalizeSlugValue(payload.activeTwinSlug);
+          if (serverSlug && !existingSlug) {
+            safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, serverSlug);
+            setActiveTwinSlug(serverSlug);
+          } else if (existingSlug) {
+            setActiveTwinSlug(existingSlug);
           }
         } else {
           clearStoredAuthToken();
@@ -101,13 +129,38 @@ export function AuthProvider({ children }) {
     if (typeof window === 'undefined') return undefined;
 
     const handleAuthExpired = () => {
+      safeRemoveStorageItem(ACTIVE_TWIN_SLUG_KEY);
       setUser(null);
       setRecentLogins([]);
+      setActiveTwinSlug(null);
       setIsInitializing(false);
     };
 
+    const handleStorage = (event) => {
+      if (event.key === ACTIVE_TWIN_SLUG_KEY) {
+        setActiveTwinSlug(normalizeSlugValue(event.newValue));
+      } else if (event.key === null) {
+        setActiveTwinSlug(null);
+      }
+    };
+
+    const handleActiveTwinChanged = (event) => {
+      const detailSlug = event?.detail?.slug;
+      const nextSlug =
+        detailSlug !== undefined
+          ? normalizeSlugValue(detailSlug)
+          : normalizeSlugValue(safeGetStorageItem(ACTIVE_TWIN_SLUG_KEY));
+      setActiveTwinSlug(nextSlug);
+    };
+
     window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
-    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener(ACTIVE_TWIN_CHANGED_EVENT, handleActiveTwinChanged);
+    return () => {
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener(ACTIVE_TWIN_CHANGED_EVENT, handleActiveTwinChanged);
+    };
   }, []);
 
   const registerUser = useCallback(async ({ name, phone, email, password }) => {
@@ -134,10 +187,13 @@ export function AuthProvider({ children }) {
       setUser(payload.user);
       setRecentLogins([]);
 
-      if (typeof payload.activeTwinSlug === 'string' && payload.activeTwinSlug.trim()) {
-        safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, payload.activeTwinSlug.trim());
+      const normalizedSlug = normalizeSlugValue(payload.activeTwinSlug);
+      if (normalizedSlug) {
+        safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, normalizedSlug);
+        setActiveTwinSlug(normalizedSlug);
       } else {
         safeRemoveStorageItem(ACTIVE_TWIN_SLUG_KEY);
+        setActiveTwinSlug(null);
       }
     }
 
@@ -161,12 +217,13 @@ export function AuthProvider({ children }) {
     if (response.data?.success && payload?.user) {
       setUser(payload.user);
       setRecentLogins(Array.isArray(payload.recentLogins) ? payload.recentLogins : []);
-      if (
-        typeof payload.activeTwinSlug === 'string' &&
-        payload.activeTwinSlug.trim() &&
-        !safeGetStorageItem(ACTIVE_TWIN_SLUG_KEY)
-      ) {
-        safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, payload.activeTwinSlug.trim());
+      const existingSlug = normalizeSlugValue(safeGetStorageItem(ACTIVE_TWIN_SLUG_KEY));
+      const serverSlug = normalizeSlugValue(payload.activeTwinSlug);
+      if (serverSlug && !existingSlug) {
+        safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, serverSlug);
+        setActiveTwinSlug(serverSlug);
+      } else if (existingSlug) {
+        setActiveTwinSlug(existingSlug);
       }
     }
 
@@ -178,12 +235,34 @@ export function AuthProvider({ children }) {
     safeRemoveStorageItem(ACTIVE_TWIN_SLUG_KEY);
     setUser(null);
     setRecentLogins([]);
+    setActiveTwinSlug(null);
+  }, []);
+
+  const uploadAvatar = useCallback(async (file) => {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    const response = await api.post('/auth/avatar', formData);
+    const updatedUser = response.data?.data?.user;
+    if (response.data?.success && updatedUser) {
+      setUser(updatedUser);
+    }
+    return response.data;
+  }, []);
+
+  const removeAvatar = useCallback(async () => {
+    const response = await api.delete('/auth/avatar');
+    const updatedUser = response.data?.data?.user;
+    if (response.data?.success && updatedUser) {
+      setUser(updatedUser);
+    }
+    return response.data;
   }, []);
 
   const contextValue = useMemo(
     () => ({
       user,
       recentLogins,
+      activeTwinSlug,
       isAuthenticated: Boolean(user),
       isInitializing,
       registerUser,
@@ -194,10 +273,14 @@ export function AuthProvider({ children }) {
       resetPassword,
       refreshUser,
       logoutUser,
+      selectActiveTwin,
+      uploadAvatar,
+      removeAvatar,
     }),
     [
       user,
       recentLogins,
+      activeTwinSlug,
       isInitializing,
       registerUser,
       verifySignupOtp,
@@ -207,6 +290,9 @@ export function AuthProvider({ children }) {
       resetPassword,
       refreshUser,
       logoutUser,
+      selectActiveTwin,
+      uploadAvatar,
+      removeAvatar,
     ]
   );
 
