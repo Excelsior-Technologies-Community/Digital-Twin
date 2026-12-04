@@ -9,7 +9,7 @@ import UserAvatar from './UserAvatar';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
-
+ 
 const formatFileSize = (bytes) => {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
   if (bytes < 1024 * 1024) {
@@ -225,7 +225,7 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
           exit={{ opacity: 0 }}
           transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
           onClick={handleClose}
-          className="fixed inset-0 z-[100] bg-[#1D2B3A]/65 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-[100] bg-[#111322]/60 dark:bg-[#0B0E17]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
         >
           <motion.div
             ref={modalRef}
@@ -238,15 +238,15 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="max-w-md w-full rounded-2xl border border-[#E5E1D8] dark:border-[#334155] bg-[#FCFAF6] dark:bg-[#1E293B] shadow-2xl dark:shadow-[0_24px_54px_-14px_rgba(0,0,0,0.75),inset_0_1px_0_0_rgba(255,255,255,0.06)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto outline-none font-sans"
+            className="max-w-md w-full rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl shadow-[0_24px_56px_-16px_rgba(17,19,34,0.22)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.75)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto outline-none font-sans"
           >
-            <div className="relative px-5 py-4 border-b border-[#E5E1D8] dark:border-[#334155] bg-[#F3EFE9]/75 dark:bg-[#0F172A]/60 overflow-hidden">
+            <div className="relative px-5 py-4 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8]/70 dark:bg-[#1B2032]/70 overflow-hidden">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 dark:hidden"
                 style={{
                   backgroundImage:
-                    'linear-gradient(to right, rgba(29, 43, 58, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(29, 43, 58, 0.045) 1px, transparent 1px)',
+                    'linear-gradient(to right, rgba(17, 19, 34, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17, 19, 34, 0.04) 1px, transparent 1px)',
                   backgroundSize: '24px 24px',
                 }}
               />
@@ -255,19 +255,19 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                 className="pointer-events-none hidden dark:block absolute inset-0"
                 style={{
                   backgroundImage:
-                    'linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px)',
+                    'linear-gradient(to right, rgba(244, 246, 251, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 246, 251, 0.045) 1px, transparent 1px)',
                   backgroundSize: '24px 24px',
                 }}
               />
 
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
                     Profile Identity
                   </span>
                   <h2
                     id="profile-avatar-modal-title"
-                    className="font-serif font-bold text-xl sm:text-2xl text-[#1D2B3A] dark:text-[#F8FAFC] mt-0.5"
+                    className="font-display font-bold text-xl sm:text-2xl text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-0.5"
                   >
                     Profile Picture.
                   </h2>
@@ -278,9 +278,9 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                   onClick={handleClose}
                   disabled={isBusy}
                   aria-label="Close profile picture dialog"
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#5C5751] hover:text-[#1D2B3A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#A3A9C2] dark:hover:text-[#F4F6FB] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                 >
-                  <X className="w-4 h-4" aria-hidden="true" />
+                  <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -292,8 +292,8 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                 onDrop={handleDrop}
                 className={`rounded-2xl border p-5 sm:p-6 flex flex-col items-center text-center transition-colors ${
                   isDragOver
-                    ? 'border-dashed border-[#B25B3E] dark:border-[#E07A5F] bg-[#B25B3E]/5 dark:bg-[#E07A5F]/10'
-                    : 'border-[#E5E1D8] dark:border-[#334155] bg-[#F3EFE9]/75 dark:bg-[#0F172A]/65'
+                    ? 'border-dashed border-[#2D295E] dark:border-[#8DB9F0] bg-[#EEF0F8] dark:bg-[#1B2032]'
+                    : 'border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]'
                 }`}
               >
                 <UserAvatar
@@ -306,31 +306,31 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                 <div className="mt-4 space-y-1.5 max-w-full">
                   {previewUrl && selectedFile ? (
                     <div className="space-y-1">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B25B3E]/12 dark:bg-[#E07A5F]/15 border border-[#B25B3E]/25 dark:border-[#E07A5F]/25 text-[#B25B3E] dark:text-[#E07A5F] font-mono text-[10px] font-semibold uppercase tracking-widest">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
                         Ready to Save
                       </span>
-                      <p className="font-mono text-[11px] text-[#1D2B3A] dark:text-[#F8FAFC] truncate max-w-[260px] mx-auto">
+                      <p className="font-mono text-[11px] text-[#111322] dark:text-[#F4F6FB] truncate max-w-[260px] mx-auto">
                         {selectedFile.name} · {formatFileSize(selectedFile.size)}
                       </p>
                     </div>
                   ) : user?.avatarUrl ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#047857]/10 dark:bg-[#10B981]/15 border border-[#047857]/20 dark:border-[#10B981]/25 text-[#047857] dark:text-[#34D399] font-mono text-[10px] font-semibold uppercase tracking-widest">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
                       <span
                         aria-hidden="true"
-                        className="w-1.5 h-1.5 rounded-full bg-[#047857] dark:bg-[#34D399]"
+                        className="w-1.5 h-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]"
                       />
                       Active Photo
                     </span>
                   ) : (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#E5E1D8] dark:border-[#334155] bg-[#FCFAF6] dark:bg-[#1E293B] text-[#6E6860] dark:text-[#94A3B8] font-mono text-[10px] font-semibold uppercase tracking-widest">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] text-[#6E748F] dark:text-[#7A819E] font-mono text-[10px] font-semibold uppercase tracking-widest">
                       Monogram Default
                     </span>
                   )}
 
-                  <p className="font-mono text-[11px] text-[#6E6860] dark:text-[#94A3B8] pt-1">
+                  <p className="font-mono text-[11px] text-[#6E748F] dark:text-[#7A819E] pt-1">
                     JPG, PNG, or WebP · Max 2 MB
                   </p>
-                  <p className="text-xs text-[#5C5751] dark:text-[#CBD5E1]">
+                  <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2]">
                     Drop an image onto this frame or choose a file below.
                   </p>
                 </div>
@@ -339,10 +339,11 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
               {validationError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/90 dark:bg-rose-950/35 px-3.5 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-rose-800 dark:text-rose-200"
+                  className="rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-rose-700 dark:text-rose-300"
                 >
                   <AlertCircle
                     className="w-4 h-4 text-rose-700 dark:text-rose-300 shrink-0 mt-0.5"
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
                   <span>{validationError}</span>
@@ -350,7 +351,7 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
               )}
             </div>
 
-            <div className="px-5 py-4 border-t border-[#E5E1D8] dark:border-[#334155] bg-[#F3EFE9]/55 dark:bg-[#0F172A]/50">
+            <div className="px-5 py-4 border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/75">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -366,7 +367,7 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                     type="button"
                     onClick={handleDiscard}
                     disabled={isBusy}
-                    className="min-h-[44px] px-4 rounded-xl border border-[#E5E1D8] dark:border-[#334155] bg-[#FCFAF6] dark:bg-[#1E293B] hover:bg-[#EDE8DF] dark:hover:bg-[#334155]/70 text-sm font-sans font-medium text-[#1D2B3A] dark:text-[#F8FAFC] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                    className="min-h-[44px] px-4 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] text-sm font-sans font-medium text-[#111322] dark:text-[#F4F6FB] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                   >
                     Discard
                   </button>
@@ -375,19 +376,20 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                     type="button"
                     onClick={handleSavePhoto}
                     disabled={isBusy}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-sm font-sans font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                    className="min-h-[44px] px-4 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-sm font-sans font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
                   >
                     {isSaving ? (
                       <>
                         <Loader2
                           className="w-4 h-4 animate-spin motion-reduce:animate-none shrink-0"
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
                         <span>Saving...</span>
                       </>
                     ) : (
                       <>
-                        <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <Check className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         <span>Save Photo</span>
                       </>
                     )}
@@ -399,16 +401,16 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isBusy}
-                    className="w-full min-h-[44px] px-4 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-sm font-sans font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                    className="w-full min-h-[44px] px-4 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-sm font-sans font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
                   >
                     {user?.avatarUrl ? (
                       <>
-                        <Camera className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <Camera className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         <span>Change Photo</span>
                       </>
                     ) : (
                       <>
-                        <UploadCloud className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <UploadCloud className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                         <span>Upload Photo</span>
                       </>
                     )}
@@ -419,19 +421,20 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                       type="button"
                       onClick={handleRemovePhoto}
                       disabled={isBusy}
-                      className="min-h-[44px] px-4 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/80 dark:bg-rose-950/35 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-sm font-sans font-medium text-rose-700 dark:text-rose-300 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                      className="min-h-[44px] px-4 rounded-xl border text-sm font-sans font-medium text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-800/60 dark:hover:bg-rose-950/65 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                       {isRemoving ? (
                         <>
                           <Loader2
                             className="w-4 h-4 animate-spin motion-reduce:animate-none shrink-0"
+                            strokeWidth={1.75}
                             aria-hidden="true"
                           />
                           <span>Removing...</span>
                         </>
                       ) : (
                         <>
-                          <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <Trash2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span>Remove Photo</span>
                         </>
                       )}

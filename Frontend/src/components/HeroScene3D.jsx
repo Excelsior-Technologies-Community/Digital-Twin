@@ -29,28 +29,28 @@ const applyThemeToScene = (isDark, sceneRefs) => {
   const { dustMaterial, lineMat, nodes } = sceneRefs;
 
   if (dustMaterial) {
-    dustMaterial.color.set(isDark ? '#CBD5E1' : '#8A847C');
+    dustMaterial.color.set(isDark ? '#646D8A' : '#9AA3BD');
     dustMaterial.opacity = isDark ? 0.38 : 0.28;
   }
 
   if (lineMat) {
-    lineMat.color.set(isDark ? '#94A3B8' : '#5C5751');
+    lineMat.color.set(isDark ? '#3A425E' : '#7B84A3');
     lineMat.opacity = isDark ? 0.22 : 0.15;
   }
 
   if (Array.isArray(nodes)) {
     nodes.forEach((node) => {
-      const colorHex = node.isTerracotta
+      const colorHex = node.isWarmAccent
         ? isDark
-          ? '#E07A5F'
-          : '#B25B3E'
+          ? '#F5B69E'
+          : '#D98263'
         : node.isEmerald
           ? isDark
-            ? '#10B981'
-            : '#047857'
+            ? '#34D399'
+            : '#059669'
           : isDark
-            ? '#94A3B8'
-            : '#8A847C';
+            ? '#8DB9F0'
+            : '#2D295E';
       node.material.color.set(colorHex);
       node.material.opacity = isDark ? 0.45 : 0.32;
     });
@@ -146,7 +146,7 @@ export default function HeroScene3D({ scrollProgressRef }) {
       size: 0.05,
       transparent: true,
       opacity: isDarkRef.current ? 0.38 : 0.28,
-      color: new THREE.Color(isDarkRef.current ? '#CBD5E1' : '#8A847C')
+      color: new THREE.Color(isDarkRef.current ? '#646D8A' : '#9AA3BD')
     });
     const dustPoints = new THREE.Points(dustGeometry, dustMaterial);
     rootGroup.add(dustPoints);
@@ -166,13 +166,13 @@ export default function HeroScene3D({ scrollProgressRef }) {
       const y = radius * Math.sin(theta) * Math.sin(phi);
       const z = radius * Math.cos(phi);
 
-      const isTerracotta = i % 3 === 0;
+      const isWarmAccent = i % 3 === 0;
       const isEmerald = i % 3 === 1;
-      const nodeColor = isTerracotta
-        ? (isDarkRef.current ? '#E07A5F' : '#B25B3E')
+      const nodeColor = isWarmAccent
+        ? (isDarkRef.current ? '#F5B69E' : '#D98263')
         : isEmerald
-          ? (isDarkRef.current ? '#10B981' : '#047857')
-          : (isDarkRef.current ? '#94A3B8' : '#8A847C');
+          ? (isDarkRef.current ? '#34D399' : '#059669')
+          : (isDarkRef.current ? '#8DB9F0' : '#2D295E');
 
       const mat = new THREE.MeshBasicMaterial({
         color: new THREE.Color(nodeColor),
@@ -187,7 +187,7 @@ export default function HeroScene3D({ scrollProgressRef }) {
         basePos: new THREE.Vector3(x, y, z),
         mesh,
         material: mat,
-        isTerracotta,
+        isWarmAccent,
         isEmerald
       });
     }
@@ -217,7 +217,7 @@ export default function HeroScene3D({ scrollProgressRef }) {
     const lineGeom = new THREE.BufferGeometry();
     lineGeom.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
     const lineMat = new THREE.LineBasicMaterial({
-      color: new THREE.Color(isDarkRef.current ? '#94A3B8' : '#5C5751'),
+      color: new THREE.Color(isDarkRef.current ? '#3A425E' : '#7B84A3'),
       transparent: true,
       opacity: isDarkRef.current ? 0.22 : 0.15
     });
@@ -352,23 +352,8 @@ export default function HeroScene3D({ scrollProgressRef }) {
     return (
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#F7F4EF] dark:bg-[#0F172A] transition-colors duration-300"
-      >
-        <div
-          className="absolute inset-0 dark:hidden"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 22% 24%, rgba(178, 91, 62, 0.14) 0%, rgba(178, 91, 62, 0) 48%), radial-gradient(circle at 78% 72%, rgba(4, 120, 87, 0.10) 0%, rgba(4, 120, 87, 0) 52%), radial-gradient(circle at 55% 45%, rgba(229, 225, 216, 0.45) 0%, rgba(247, 244, 239, 0) 65%)'
-          }}
-        />
-        <div
-          className="hidden dark:block absolute inset-0"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 22% 24%, rgba(224, 122, 95, 0.15) 0%, rgba(224, 122, 95, 0) 48%), radial-gradient(circle at 78% 72%, rgba(51, 65, 85, 0.35) 0%, rgba(15, 23, 42, 0) 54%), radial-gradient(circle at 52% 46%, rgba(30, 41, 59, 0.45) 0%, rgba(15, 23, 42, 0) 66%)'
-          }}
-        />
-      </div>
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#F7F8FC] dark:bg-[#0B0E17] transition-colors duration-300"
+      />
     );
   }
 

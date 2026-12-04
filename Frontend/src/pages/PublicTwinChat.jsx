@@ -609,9 +609,18 @@ export default function PublicTwinChat() {
     (window.history.state?.idx ?? 0) > 0 &&
     window.history.length > 1;
 
+  const chipMaskImage =
+    fade.left && fade.right
+      ? 'linear-gradient(to right, transparent 0%, black 6%, black 92%, transparent 100%)'
+      : fade.left
+        ? 'linear-gradient(to right, transparent 0%, black 6%, black 100%)'
+        : fade.right
+          ? 'linear-gradient(to right, black 0%, black 92%, transparent 100%)'
+          : 'none';
+
   return (
-    <div className="min-h-[100dvh] h-[100dvh] bg-[#F7F4EF] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-[#F8FAFC] font-sans flex flex-col selection:bg-[#B25B3E] selection:text-[#FCFAF6] overflow-hidden transition-colors">
-      <header className="flex-none border-b border-[#E5E1D8] dark:border-[#334155] bg-[#FCFAF6]/85 dark:bg-[#1E293B]/85 backdrop-blur-md sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-3.5 transition-colors">
+    <div className="min-h-[100dvh] h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] font-sans flex flex-col selection:bg-[#7EAFF0]/30 selection:text-[#111322] dark:selection:bg-[#7EAFF0]/30 dark:selection:text-[#F4F6FB] overflow-hidden transition-colors">
+      <header className="flex-none border-b border-[#E2E5F0] dark:border-[#23293D] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-3.5 transition-colors">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
             {canGoBackInternally && (
@@ -619,41 +628,41 @@ export default function PublicTwinChat() {
                 type="button"
                 onClick={() => navigate(-1)}
                 aria-label="Go back"
-                className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-[#FCFAF6] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] transition-colors border border-[#E5E1D8] dark:border-[#334155] shadow-xs flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] transition-colors border border-[#E2E5F0] dark:border-[#23293D] shadow-xs flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                 title="Return to previous screen"
               >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
 
             {isLoadingTwin ? (
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none shrink-0" />
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none shrink-0" />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <div className="h-4 w-36 sm:w-48 max-w-full rounded-md bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                  <div className="h-2.5 w-28 sm:w-36 max-w-full rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+                  <div className="h-4 w-36 sm:w-48 max-w-full rounded-md bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                  <div className="h-2.5 w-28 sm:w-36 max-w-full rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
                 </div>
               </div>
             ) : (
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <div aria-hidden="true" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] flex items-center justify-center font-serif font-semibold text-xs sm:text-sm shadow-xs select-none shrink-0">
+                <div aria-hidden="true" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-xs sm:text-sm tracking-tight shadow-xs select-none shrink-0">
                   {getInitials(twinData?.name)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h1 className="font-serif font-bold text-base sm:text-lg text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight flex items-center gap-1.5 sm:gap-2 truncate">
+                  <h1 className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight flex items-center gap-1.5 sm:gap-2 truncate">
                     <span className="truncate">{twinData?.name || 'Digital Twin'}</span>
-                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#047857] dark:text-[#10B981] inline shrink-0" aria-hidden="true" />
+                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#059669] dark:text-[#34D399] inline shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </h1>
-                  <p className="text-[11px] sm:text-xs text-[#6E6860] dark:text-[#94A3B8] flex items-center gap-1.5 sm:gap-2 truncate">
-                    <span aria-hidden="true" className="inline-block w-2 h-2 rounded-full bg-[#047857] dark:bg-[#10B981] animate-pulse motion-reduce:animate-none shrink-0" />
+                  <p className="text-[11px] sm:text-xs text-[#6E748F] dark:text-[#7A819E] flex items-center gap-1.5 sm:gap-2 truncate">
+                    <span aria-hidden="true" className="inline-block w-2 h-2 rounded-full bg-[#059669] dark:bg-[#34D399] animate-pulse motion-reduce:animate-none shrink-0" />
                     {twinData?.title ? (
-                      <span className="font-medium text-[#1D2B3A] dark:text-[#CBD5E1] truncate">
+                      <span className="font-sans font-medium text-[#111322] dark:text-[#F4F6FB] truncate">
                         {twinData.title}
                       </span>
                     ) : (
                       <span className="truncate">Verified Candidate Profile</span>
                     )}
-                    <span aria-hidden="true" className="text-[#E5E1D8] dark:text-[#334155] hidden sm:inline shrink-0">&bull;</span>
+                    <span aria-hidden="true" className="text-[#E2E5F0] dark:text-[#23293D] hidden sm:inline shrink-0">&bull;</span>
                     <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-widest shrink-0">
                       {twinData?.tone || 'Professional'} Tone
                     </span>
@@ -667,7 +676,7 @@ export default function PublicTwinChat() {
             {isLoadingTwin ? (
               <div
                 aria-hidden="true"
-                className="min-w-[44px] h-[44px] md:h-[36px] sm:w-44 rounded-full bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none shrink-0"
+                className="min-w-[44px] h-[44px] md:h-[36px] sm:w-44 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none shrink-0"
               />
             ) : (
               <button
@@ -676,9 +685,9 @@ export default function PublicTwinChat() {
                 aria-label="View Verified Credentials"
                 aria-expanded={isCredentialsOpen}
                 aria-controls="verified-credentials-drawer"
-                className="shrink-0 min-w-[44px] min-h-[44px] md:min-h-[36px] px-2.5 min-[400px]:px-3 sm:px-3.5 sm:py-1.5 bg-[#F3EFE9] hover:bg-[#EDE8DF] hover:border-[#D5CFC4] dark:bg-[#0F172A]/90 dark:hover:bg-[#334155] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] flex items-center justify-center gap-1.5 shadow-2xs border border-[#E5E1D8] dark:border-[#334155]/80 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] cursor-pointer"
+                className="shrink-0 min-w-[44px] min-h-[44px] md:min-h-[36px] px-2.5 min-[400px]:px-3 sm:px-3.5 sm:py-1.5 bg-[#EEF0F8] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] dark:bg-[#1B2032] dark:hover:bg-[#232940] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs border border-[#E2E5F0] dark:border-[#23293D] cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span className="hidden min-[400px]:inline sm:hidden">Docs</span>
                 <span className="hidden sm:inline">View Verified Credentials</span>
               </button>
@@ -702,61 +711,61 @@ export default function PublicTwinChat() {
 
             <div className="flex-1 overflow-hidden px-4 sm:px-6 py-5 space-y-5">
               <div className="flex items-start gap-2.5 sm:gap-3 justify-start">
-                <div className="w-8 h-8 rounded-full bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none shrink-0 mt-0.5" />
-                <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-xl rounded-bl-sm px-4 py-3.5 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/25 w-[80%] sm:w-[62%] space-y-2.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E5E1D8]/80 dark:border-[#334155]/80">
-                    <div className="h-2.5 w-36 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                    <div className="h-2.5 w-10 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+                <div className="w-8 h-8 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none shrink-0 mt-0.5" />
+                <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl rounded-bl-sm px-4 py-3.5 shadow-[0_8px_24px_-12px_rgba(17,19,34,0.08)] dark:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.5)] w-[80%] sm:w-[62%] space-y-2.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E2E5F0] dark:border-[#23293D]">
+                    <div className="h-2.5 w-36 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                    <div className="h-2.5 w-10 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
                   </div>
-                  <div className="h-3 w-full rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                  <div className="h-3 w-11/12 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                  <div className="h-3 w-3/4 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+                  <div className="h-3 w-full rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                  <div className="h-3 w-11/12 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                  <div className="h-3 w-3/4 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
                 </div>
               </div>
 
               <div className="flex justify-end">
-                <div className="bg-[#EDE8DF] dark:bg-[#334155]/70 rounded-xl rounded-br-sm px-4 py-3.5 w-[64%] sm:w-[44%] space-y-2 animate-pulse motion-reduce:animate-none">
-                  <div className="h-3 w-full rounded bg-[#FCFAF6]/75 dark:bg-[#475569]/60" />
-                  <div className="h-3 w-2/3 rounded bg-[#FCFAF6]/65 dark:bg-[#475569]/50" />
+                <div className="bg-[#EEF0F8] dark:bg-[#1B2032] rounded-xl rounded-br-sm px-4 py-3.5 w-[64%] sm:w-[44%] space-y-2 animate-pulse motion-reduce:animate-none">
+                  <div className="h-3 w-full rounded bg-white/80 dark:bg-[#23293D]" />
+                  <div className="h-3 w-2/3 rounded bg-white/60 dark:bg-[#23293D]/80" />
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5 sm:gap-3 justify-start">
-                <div className="w-8 h-8 rounded-full bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none shrink-0 mt-0.5" />
-                <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-xl rounded-bl-sm px-4 py-3.5 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/25 w-[74%] sm:w-[56%] space-y-2.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E5E1D8]/80 dark:border-[#334155]/80">
-                    <div className="h-2.5 w-32 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                    <div className="h-2.5 w-10 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+                <div className="w-8 h-8 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none shrink-0 mt-0.5" />
+                <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl rounded-bl-sm px-4 py-3.5 shadow-[0_8px_24px_-12px_rgba(17,19,34,0.08)] dark:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.5)] w-[74%] sm:w-[56%] space-y-2.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E2E5F0] dark:border-[#23293D]">
+                    <div className="h-2.5 w-32 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                    <div className="h-2.5 w-10 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
                   </div>
-                  <div className="h-3 w-full rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                  <div className="h-3 w-4/5 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+                  <div className="h-3 w-full rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                  <div className="h-3 w-4/5 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
                 </div>
               </div>
             </div>
 
-            <div className="shrink-0 border-t border-[#E5E1D8]/80 dark:border-[#334155]/80 px-4 sm:px-6 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2.5">
-              <div className="h-3 w-44 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+            <div className="shrink-0 border-t border-[#E2E5F0] dark:border-[#23293D] px-4 sm:px-6 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2.5">
+              <div className="h-3 w-44 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
               <div className="flex items-center gap-2 overflow-hidden py-1">
-                <div className="h-9 w-40 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] animate-pulse motion-reduce:animate-none shrink-0" />
-                <div className="h-9 w-48 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] animate-pulse motion-reduce:animate-none shrink-0" />
-                <div className="hidden sm:block h-9 w-36 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] animate-pulse motion-reduce:animate-none shrink-0" />
+                <div className="h-9 w-40 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] animate-pulse motion-reduce:animate-none shrink-0" />
+                <div className="h-9 w-48 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] animate-pulse motion-reduce:animate-none shrink-0" />
+                <div className="hidden sm:block h-9 w-36 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] animate-pulse motion-reduce:animate-none shrink-0" />
               </div>
-              <div className="h-[52px] w-full rounded-2xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] px-3.5 py-2 flex items-center justify-between gap-3">
-                <div className="h-3.5 w-44 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                <div className="h-9 w-20 rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none shrink-0" />
+              <div className="h-[52px] w-full rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] px-3.5 py-2 flex items-center justify-between gap-3">
+                <div className="h-3.5 w-44 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                <div className="h-9 w-20 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none shrink-0" />
               </div>
             </div>
           </div>
         ) : twinError ? (
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4 max-w-md mx-auto">
-            <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center text-[#B25B3E] dark:text-[#E07A5F] shadow-sm">
-              <AlertCircle className="w-6 h-6" aria-hidden="true" />
+            <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center text-[#8C3F24] dark:text-[#F5B69E] shadow-sm">
+              <AlertCircle className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-lg font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
+              <h2 className="text-lg font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 {twinError.title || 'Digital Twin Unavailable'}
               </h2>
-              <p className="text-sm text-[#5C5751] dark:text-[#CBD5E1] mt-1.5 leading-relaxed">
+              <p className="font-sans text-sm text-[#4E536B] dark:text-[#A3A9C2] mt-1.5 leading-relaxed">
                 {twinError.message || twinError}
               </p>
             </div>
@@ -765,9 +774,9 @@ export default function PublicTwinChat() {
                 <button
                   type="button"
                   onClick={() => setLoadRetryTick((prev) => prev + 1)}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>Retry Connection</span>
                 </button>
               )}
@@ -775,10 +784,10 @@ export default function PublicTwinChat() {
                 type="button"
                 onClick={() => navigate('/studio')}
                 aria-label="Create Your Own Twin"
-                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${
+                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-sans font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                   twinError.canRetry
-                    ? 'bg-[#FCFAF6] dark:bg-[#1E293B] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] shadow-2xs'
-                    : 'bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] shadow-xs'
+                    ? 'bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-2xs'
+                    : 'bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs'
                 }`}
               >
                 <span>Create Your Own Twin</span>
@@ -787,9 +796,9 @@ export default function PublicTwinChat() {
                 type="button"
                 onClick={() => navigate('/')}
                 aria-label="Go to Home"
-                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#FCFAF6] dark:bg-[#1E293B] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-semibold rounded-xl border border-[#E5E1D8] dark:border-[#334155] shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-sans font-semibold rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
-                <Home className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
+                <Home className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Home</span>
               </button>
             </div>
@@ -847,11 +856,11 @@ export default function PublicTwinChat() {
                         }`}
                       >
                         {isUser && (
-                          <div className="bg-[#B25B3E] text-[#FFFFFF] rounded-xl rounded-br-sm px-4 py-3 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 max-w-[85%] sm:max-w-[75%] min-w-0">
-                            <p className="text-sm text-[#FFFFFF] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                          <div className="bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] rounded-xl rounded-br-sm px-4 py-3 shadow-[0_8px_24px_-12px_rgba(17,19,34,0.2)] max-w-[85%] sm:max-w-[75%] min-w-0">
+                            <p className="font-sans text-sm leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                               {msg.text}
                             </p>
-                            <span className="text-[10px] text-white/75 font-mono block mt-1.5 text-right">
+                            <span className="text-[10px] opacity-75 font-mono block mt-1.5 text-right">
                               {msg.timestamp}
                             </span>
                           </div>
@@ -859,20 +868,20 @@ export default function PublicTwinChat() {
 
                         {!isUser && (
                           <>
-                            <div aria-hidden="true" className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-serif font-semibold text-xs bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] select-none mt-0.5 shadow-xs">
+                            <div aria-hidden="true" className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-display font-bold text-xs bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] tracking-tight select-none mt-0.5 shadow-xs">
                               {getInitials(twinData?.name)}
                             </div>
                             <div
-                              className={`bg-[#FCFAF6] dark:bg-[#1E293B] border text-[#1D2B3A] dark:text-[#F8FAFC] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl rounded-bl-sm px-4 py-3 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/25 max-w-[85%] sm:max-w-[75%] min-w-0 ${
+                              className={`bg-white dark:bg-[#131724] border text-[#111322] dark:text-[#F4F6FB] rounded-xl rounded-bl-sm px-4 py-3 shadow-[0_8px_24px_-12px_rgba(17,19,34,0.08)] dark:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.5)] max-w-[85%] sm:max-w-[75%] min-w-0 ${
                                 msg.isError
                                   ? 'border-rose-200 dark:border-rose-800/60'
-                                  : 'border-[#E5E1D8] dark:border-[#334155]'
+                                  : 'border-[#E2E5F0] dark:border-[#23293D]'
                               }`}
                             >
-                              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-[#E5E1D8]/80 dark:border-[#334155]">
+                              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-[#E2E5F0] dark:border-[#23293D]">
                                 {msg.isError ? (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 font-mono font-bold text-[10px] uppercase tracking-widest text-rose-800 dark:text-rose-200">
-                                    <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 font-mono font-bold text-[10px] uppercase tracking-widest text-rose-700 dark:text-rose-300">
+                                    <AlertCircle className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                     {msg.errorStatus === 429
                                       ? 'Rate Limited'
                                       : msg.errorStatus === 504
@@ -880,20 +889,20 @@ export default function PublicTwinChat() {
                                         : 'Delivery Paused'}
                                   </span>
                                 ) : (
-                                  <span className="flex items-center gap-1.5 font-mono font-bold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
-                                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="flex items-center gap-1.5 font-mono font-bold text-[10px] uppercase tracking-widest text-[#2D295E] dark:text-[#8DB9F0]">
+                                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                     Verified AI Representative
                                   </span>
                                 )}
-                                <span className="text-[10px] text-[#6E6860] dark:text-[#94A3B8] font-mono shrink-0">
+                                <span className="text-[10px] text-[#6E748F] dark:text-[#7A819E] font-mono shrink-0">
                                   {msg.timestamp}
                                 </span>
                               </div>
-                              <p className="text-sm text-[#1D2B3A] dark:text-[#F8FAFC] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                              <p className="font-sans text-sm text-[#111322] dark:text-[#F4F6FB] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                                 {msg.text}
                               </p>
                               {msg.isError && msg.failedQuery && (
-                                <div className="mt-3 pt-2.5 border-t border-[#E5E1D8]/80 dark:border-[#334155]/80 flex items-center justify-start">
+                                <div className="mt-3 pt-2.5 border-t border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-start">
                                   <button
                                     type="button"
                                     disabled={isTyping}
@@ -903,9 +912,9 @@ export default function PublicTwinChat() {
                                         retryErrorId: msg.id,
                                       })
                                     }
-                                    className="bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-medium min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                                    className="bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                                   >
-                                    <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                    <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                     <span>Retry Question</span>
                                   </button>
                                 </div>
@@ -951,25 +960,25 @@ export default function PublicTwinChat() {
                       }
                       className="flex items-start gap-2.5 sm:gap-3 w-full justify-start"
                     >
-                      <div aria-hidden="true" className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-serif font-semibold text-xs bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] select-none mt-0.5 shadow-xs">
+                      <div aria-hidden="true" className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-display font-bold text-xs bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] tracking-tight select-none mt-0.5 shadow-xs">
                         {getInitials(twinData?.name)}
                       </div>
-                      <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155]/80 text-[#1D2B3A] dark:text-[#F8FAFC] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl rounded-bl-sm px-4 py-3 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/25 max-w-[85%] sm:max-w-md">
-                        <div className="flex items-center gap-1.5 font-mono font-bold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] mb-1.5 pb-1.5 border-b border-[#E5E1D8]/80 dark:border-[#334155]/80">
-                          <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                      <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] rounded-xl rounded-bl-sm px-4 py-3 shadow-[0_8px_24px_-12px_rgba(17,19,34,0.08)] dark:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.5)] max-w-[85%] sm:max-w-md">
+                        <div className="flex items-center gap-1.5 font-mono font-bold text-[10px] uppercase tracking-widest text-[#2D295E] dark:text-[#8DB9F0] mb-1.5 pb-1.5 border-b border-[#E2E5F0] dark:border-[#23293D]">
+                          <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                           <span>Verified AI Representative</span>
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-[#5C5751] dark:text-[#CBD5E1]">
+                        <div className="flex items-center gap-2 text-xs text-[#4E536B] dark:text-[#A3A9C2]">
                           <div className="flex gap-1.5 items-center py-0.5" aria-hidden="true">
                             {['dot-1', 'dot-2', 'dot-3'].map((dotId, i) => (
                               <span
                                 key={dotId}
-                                className="w-1.5 h-1.5 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F] animate-pulse motion-reduce:animate-none"
+                                className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none"
                                 style={{ animationDelay: `${i * 160}ms` }}
                               />
                             ))}
                           </div>
-                          <span className="font-serif italic text-xs text-[#5C5751] dark:text-[#CBD5E1]">
+                          <span className="font-sans italic text-xs text-[#4E536B] dark:text-[#A3A9C2]">
                             Reviewing verified resume details...
                           </span>
                         </div>
@@ -991,28 +1000,28 @@ export default function PublicTwinChat() {
                     exit={{ opacity: 0, scale: 0.8, y: 10 }}
                     transition={{ duration: 0.2 }}
                     aria-label="Scroll to latest messages"
-                    className="absolute right-4 sm:right-6 bottom-4 z-20 w-11 h-11 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 flex items-center justify-center hover:bg-[#EDE8DF] hover:border-[#D5CFC4] dark:hover:bg-[#334155] dark:hover:border-[#475569] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] cursor-pointer"
+                    className="absolute right-4 sm:right-6 bottom-4 z-20 w-11 h-11 rounded-full bg-white dark:bg-[#131724] text-[#2D295E] dark:text-[#8DB9F0] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_8px_24px_-10px_rgba(17,19,34,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.6)] flex items-center justify-center hover:bg-[#EEF0F8] hover:border-[#CFD4E6] dark:hover:bg-[#1B2032] dark:hover:border-[#323A54] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] cursor-pointer"
                   >
-                    <ArrowDown className="w-4 h-4" aria-hidden="true" />
+                    <ArrowDown className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   </motion.button>
                 )}
               </AnimatePresence>
             </div>
 
-            <footer className="shrink-0 overflow-visible border-t border-[#E5E1D8]/80 dark:border-[#334155]/80 px-4 sm:px-6 pt-3 pb-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2">
+            <footer className="shrink-0 overflow-visible border-t border-[#E2E5F0] dark:border-[#23293D] px-4 sm:px-6 pt-3 pb-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2">
               <div>
-                <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block mb-1.5 flex items-center gap-1.5">
-                  <HelpCircle className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+                <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-1.5 flex items-center gap-1.5">
+                  <HelpCircle className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                   <span>Suggested Recruiter Inquiries</span>
                 </span>
 
-                <div className="relative w-full [mask-image:linear-gradient(to_right,black_0%,black_92%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,black_0%,black_92%,transparent_100%)]">
-                  <div
-                    className={`absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-[#F7F4EF] dark:from-[#0F172A] to-transparent pointer-events-none transition-opacity duration-300 z-10 ${
-                      fade.left ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
-
+                <div
+                  className="relative w-full"
+                  style={{
+                    maskImage: chipMaskImage,
+                    WebkitMaskImage: chipMaskImage,
+                  }}
+                >
                   <div
                     ref={scrollRef}
                     onScroll={handleScroll}
@@ -1034,24 +1043,18 @@ export default function PublicTwinChat() {
                           if (hasDraggedRef.current || isSendingRef.current || isTyping) return;
                           sendChatMessage(q);
                         }}
-                        className="group shrink-0 snap-start whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] max-w-[260px] min-[400px]:max-w-[300px] sm:max-w-none bg-[#FCFAF6] dark:bg-[#1E293B] text-[#1D2B3A] dark:text-[#CBD5E1] hover:bg-[#1D2B3A] dark:hover:bg-[#334155] hover:text-[#FFFFFF] dark:hover:text-[#F8FAFC] disabled:opacity-50 disabled:cursor-not-allowed border border-[#E5E1D8] dark:border-[#334155] hover:border-[#1D2B3A] dark:hover:border-[#475569] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-all rounded-full px-3.5 py-1.5 text-xs shadow-xs active:scale-95 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                        className="group shrink-0 snap-start whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] max-w-[260px] min-[400px]:max-w-[300px] sm:max-w-none bg-white dark:bg-[#131724] text-[#111322] dark:text-[#F4F6FB] hover:bg-[#2D295E] dark:hover:bg-[#8DB9F0] hover:text-white dark:hover:text-[#0B0E17] disabled:opacity-50 disabled:cursor-not-allowed border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#2D295E] dark:hover:border-[#8DB9F0] transition-all rounded-full px-3.5 py-1.5 text-xs font-sans shadow-xs active:scale-95 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                       >
                         <span className="block truncate min-w-0">{q}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-[#B25B3E]/70 dark:text-[#E07A5F]/80 group-hover:text-[#B25B3E] dark:group-hover:text-[#E07A5F] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150" aria-hidden="true" />
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-[#2D295E]/70 dark:text-[#8DB9F0]/80 group-hover:text-white dark:group-hover:text-[#0B0E17] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     ))}
                   </div>
-
-                  <div
-                    className={`absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[#F7F4EF] dark:from-[#0F172A] to-transparent pointer-events-none transition-opacity duration-300 z-10 ${
-                      fade.right ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
                 </div>
               </div>
 
               <form onSubmit={handleSendMessage} aria-busy={isTyping} className="relative">
-                <div className="flex items-center gap-2 rounded-2xl p-1.5 transition-all duration-200 bg-[#FCFAF6] border border-[#E5E1D8] shadow-[0_2px_8px_-2px_rgba(29,43,58,0.06)] focus-within:border-[#B25B3E] focus-within:ring-2 focus-within:ring-[#B25B3E]/20 focus-within:shadow-[0_4px_14px_-4px_rgba(29,43,58,0.12)] dark:bg-[#1E293B]/95 dark:border-[#334155]/80 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_2px_8px_-2px_rgba(0,0,0,0.35)] dark:focus-within:border-[#E07A5F]/75 dark:focus-within:bg-[#1E293B] dark:focus-within:ring-2 dark:focus-within:ring-[#E07A5F]/20 dark:focus-within:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_6px_18px_-6px_rgba(0,0,0,0.55)]">
+                <div className="flex items-center gap-2 rounded-2xl p-1.5 transition-all duration-200 bg-white border border-[#E2E5F0] shadow-[0_4px_16px_-8px_rgba(17,19,34,0.08)] focus-within:border-[#2D295E] focus-within:ring-2 focus-within:ring-[#2D295E]/15 dark:bg-[#131724] dark:border-[#23293D] dark:focus-within:border-[#8DB9F0] dark:focus-within:ring-[#8DB9F0]/20">
                   <textarea
                     rows={1}
                     value={inputMessage}
@@ -1060,19 +1063,19 @@ export default function PublicTwinChat() {
                     aria-label="Ask a question about this candidate"
                     placeholder={isTyping ? 'Reviewing verified details...' : 'Ask your Twin...'}
                     disabled={isTyping}
-                    className="composer-input flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-sm leading-snug text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8] px-3 py-2.5 resize-none max-h-28 overflow-y-auto disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="composer-input flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-sm leading-snug font-sans text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] px-3 py-2.5 resize-none max-h-28 overflow-y-auto disabled:opacity-60 disabled:cursor-not-allowed"
                   />
                   <button
                     type="submit"
                     disabled={isTyping || !inputMessage.trim()}
                     aria-busy={isTyping}
                     aria-label="Send message"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-sans font-semibold transition-all duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] shadow-sm active:scale-[0.97] disabled:opacity-50 disabled:hover:bg-[#B25B3E] disabled:active:scale-100 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-sans font-semibold transition-all duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed"
                   >
                     {isTyping ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
                     ) : (
-                      <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Send className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     )}
                     <span className="hidden sm:inline">{isTyping ? 'Reviewing...' : 'Send'}</span>
                   </button>
@@ -1092,7 +1095,7 @@ export default function PublicTwinChat() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setIsCredentialsOpen(false)}
-              className="fixed inset-0 bg-[#1D2B3A]/45 dark:bg-black/60 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-[#111322]/45 dark:bg-[#0B0E17]/70 backdrop-blur-[2px]"
               aria-hidden="true"
             />
             <motion.div
@@ -1110,20 +1113,20 @@ export default function PublicTwinChat() {
                   ? { duration: 0.15 }
                   : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
               }
-              className="fixed top-0 right-0 z-50 h-[100dvh] w-full max-w-[92vw] sm:max-w-md bg-[#FCFAF6] dark:bg-[#1E293B] border-l border-[#E5E1D8] dark:border-[#334155] shadow-lg shadow-[#1D2B3A]/15 dark:shadow-black/50 dark:shadow-[inset_1px_0_0_0_rgba(255,255,255,0.06)] flex flex-col outline-none"
+              className="fixed top-0 right-0 z-50 h-[100dvh] w-full max-w-[92vw] sm:max-w-md bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border-l border-[#E2E5F0] dark:border-[#23293D] shadow-[0_20px_50px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.7)] flex flex-col outline-none"
             >
-              <div className="px-5 py-4 border-b border-[#E5E1D8] dark:border-[#334155] flex items-center justify-between gap-3 bg-[#FCFAF6] dark:bg-[#1E293B]">
+              <div className="px-5 py-4 border-b border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-between gap-3 bg-white/95 dark:bg-[#131724]/95">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div aria-hidden="true" className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center font-serif font-semibold text-xs bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] select-none shadow-xs">
+                  <div aria-hidden="true" className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center font-display font-bold text-xs bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] tracking-tight select-none shadow-xs">
                     {getInitials(twinData?.name)}
                   </div>
                   <div className="min-w-0">
-                    <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] block">
+                    <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
                       Verified Credentials
                     </span>
                     <h2
                       id="credentials-drawer-title"
-                      className="text-base font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] truncate"
+                      className="text-base font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight truncate"
                     >
                       {twinData?.name || 'Digital Twin'}
                     </h2>
@@ -1133,50 +1136,50 @@ export default function PublicTwinChat() {
                   type="button"
                   onClick={() => setIsCredentialsOpen(false)}
                   aria-label="Close verified credentials"
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#5C5751] hover:text-[#1D2B3A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] transition-all duration-150 active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#A3A9C2] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-all duration-150 active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                 >
-                  <X className="w-4 h-4" aria-hidden="true" />
+                  <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto p-5 space-y-5">
                 <div>
-                  <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2">
+                  <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2">
                     Executive Persona Bio
                   </span>
-                  <div className="bg-[#F3EFE9]/70 dark:bg-[#0F172A]/70 border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-4 text-sm leading-relaxed text-[#1D2B3A] dark:text-[#CBD5E1] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                  <div className="bg-[#F7F8FC] dark:bg-[#0B0E17] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-4 font-sans text-sm leading-relaxed text-[#111322] dark:text-[#F4F6FB] whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                     {twinData?.bio || 'No candidate bio information has been provided for this persona.'}
                   </div>
                 </div>
                 {twinData?.title && (
                   <div>
-                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2">
+                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2">
                       Professional Title
                     </span>
-                    <span className="inline-block max-w-full bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-sans font-medium px-3 py-1.5 rounded-full break-words [overflow-wrap:anywhere]">
+                    <span className="inline-block max-w-full bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] text-xs font-sans font-medium px-3 py-1.5 rounded-full break-words [overflow-wrap:anywhere]">
                       {twinData.title}
                     </span>
                   </div>
                 )}
                 {twinData?.tone && (
                   <div>
-                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2">
+                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2">
                       Persona Speaking Tone
                     </span>
-                    <span className="inline-block max-w-full bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-sans font-medium px-3 py-1.5 rounded-full break-words [overflow-wrap:anywhere]">
+                    <span className="inline-block max-w-full bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 text-xs font-mono font-medium px-3 py-1.5 rounded-full break-words [overflow-wrap:anywhere]">
                       {twinData.tone} Tone
                     </span>
                   </div>
                 )}
                 {skillsList.length > 0 && (
                   <div>
-                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2">
+                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2">
                       Verified Technical Competencies ({skillsList.length})
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {skillsList.map((skill) => (
                         <span
                           key={skill}
-                          className="bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#CBD5E1] text-xs font-sans px-3 py-1 rounded-full max-w-full break-words [overflow-wrap:anywhere]"
+                          className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] text-xs font-sans px-3 py-1 rounded-full max-w-full break-words [overflow-wrap:anywhere]"
                         >
                           {skill}
                         </span>
@@ -1186,34 +1189,34 @@ export default function PublicTwinChat() {
                 )}
                 {verifiedExperience.length > 0 && (
                   <div>
-                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] flex items-center gap-1.5 mb-3">
-                      <Briefcase className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
+                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] flex items-center gap-1.5 mb-3">
+                      <Briefcase className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Experience ({verifiedExperience.length})</span>
                     </span>
-                    <div className="pl-4 border-l border-[#E5E1D8] dark:border-[#334155] space-y-4">
+                    <div className="pl-4 border-l border-[#E2E5F0] dark:border-[#23293D] space-y-4">
                       {verifiedExperience.map((exp, idx) => (
                         <div key={`${exp.role || exp.title || 'exp'}-${idx}`} className="relative min-w-0">
                           <span
                             aria-hidden="true"
-                            className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F] ring-4 ring-[#FCFAF6] dark:ring-[#1E293B]"
+                            className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] ring-4 ring-white dark:ring-[#131724]"
                           />
                           <div className="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
-                            <p className="font-semibold text-xs sm:text-sm text-[#1D2B3A] dark:text-[#F8FAFC] leading-snug min-w-0 break-words [overflow-wrap:anywhere]">
+                            <p className="font-display font-semibold text-xs sm:text-sm text-[#111322] dark:text-[#F4F6FB] leading-snug tracking-tight min-w-0 break-words [overflow-wrap:anywhere]">
                               {exp.role || exp.title || 'Experience Role'}
                             </p>
                             {exp.duration && (
-                              <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#F3EFE9] dark:bg-[#0F172A] text-[#6E6860] dark:text-[#94A3B8] border border-[#E5E1D8] dark:border-[#334155] shrink-0">
+                              <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D] shrink-0">
                                 {exp.duration}
                               </span>
                             )}
                           </div>
                           {exp.company && (
-                            <p className="text-xs font-medium text-[#B25B3E] dark:text-[#E07A5F] mt-0.5 break-words [overflow-wrap:anywhere]">
+                            <p className="font-sans text-xs font-medium text-[#2D295E] dark:text-[#8DB9F0] mt-0.5 break-words [overflow-wrap:anywhere]">
                               {exp.company}
                             </p>
                           )}
                           {exp.description && (
-                            <p className="text-xs leading-relaxed text-[#5C5751] dark:text-[#CBD5E1] mt-1.5 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                            <p className="font-sans text-xs leading-relaxed text-[#4E536B] dark:text-[#A3A9C2] mt-1.5 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                               {exp.description}
                             </p>
                           )}
@@ -1224,26 +1227,26 @@ export default function PublicTwinChat() {
                 )}
                 {verifiedEducation.length > 0 && (
                   <div>
-                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] flex items-center gap-1.5 mb-2.5">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
+                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] flex items-center gap-1.5 mb-2.5">
+                      <GraduationCap className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Education ({verifiedEducation.length})</span>
                     </span>
                     <div className="space-y-2.5">
                       {verifiedEducation.map((edu, idx) => (
                         <div
                           key={`${edu.degree || 'edu'}-${idx}`}
-                          className="bg-[#F3EFE9]/70 dark:bg-[#0F172A]/70 border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-3.5 min-w-0"
+                          className="bg-[#F7F8FC] dark:bg-[#0B0E17] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3.5 min-w-0"
                         >
-                          <p className="font-serif font-bold text-xs sm:text-sm text-[#1D2B3A] dark:text-[#F8FAFC] leading-snug break-words [overflow-wrap:anywhere]">
+                          <p className="font-display font-bold text-xs sm:text-sm text-[#111322] dark:text-[#F4F6FB] leading-snug tracking-tight break-words [overflow-wrap:anywhere]">
                             {edu.degree || 'Academic Credential'}
                           </p>
                           {edu.institution && (
-                            <p className="text-xs text-[#5C5751] dark:text-[#CBD5E1] mt-0.5 break-words [overflow-wrap:anywhere]">
+                            <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] mt-0.5 break-words [overflow-wrap:anywhere]">
                               {edu.institution}
                             </p>
                           )}
                           {edu.year && (
-                            <span className="inline-block mt-2 font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#FCFAF6] dark:bg-[#1E293B] text-[#6E6860] dark:text-[#94A3B8] border border-[#E5E1D8] dark:border-[#334155]">
+                            <span className="inline-block mt-2 font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-white dark:bg-[#131724] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D]">
                               {edu.year}
                             </span>
                           )}
@@ -1253,13 +1256,13 @@ export default function PublicTwinChat() {
                   </div>
                 )}
               </div>
-              <div className="px-5 py-3.5 border-t border-[#E5E1D8] dark:border-[#334155] bg-[#FCFAF6] dark:bg-[#1E293B] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E6860] dark:text-[#94A3B8]">
+              <div className="px-5 py-3.5 border-t border-[#E2E5F0] dark:border-[#23293D] bg-white/95 dark:bg-[#131724]/95 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E748F] dark:text-[#7A819E]">
                 <div className="flex items-center gap-2 min-w-0">
-                  <ShieldCheck className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
-                  <span className="truncate">Grounded in Verified Candidate Resume</span>
+                  <ShieldCheck className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="truncate font-sans">Grounded in Verified Candidate Resume</span>
                 </div>
                 {twinData?.publicSlug && (
-                  <span className="font-mono text-[10px] text-[#B25B3E] dark:text-[#E07A5F] break-all min-w-0">
+                  <span className="font-mono text-[10px] text-[#2D295E] dark:text-[#8DB9F0] break-all min-w-0">
                     {twinData.publicSlug}
                   </span>
                 )}

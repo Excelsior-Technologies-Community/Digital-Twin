@@ -7,7 +7,7 @@ import StudioPersonaCard3D from '../components/StudioPersonaCard3D';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import {
-  Sparkles,
+  FileUp,
   UploadCloud,
   FileText,
   User,
@@ -48,20 +48,20 @@ function IngestionProgressCard({ activeStage, shouldReduceMotion, className = ''
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className="bg-[#F3EFE9]/90 dark:bg-[#0F172A]/85 border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-4 space-y-3"
+        className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-4 space-y-3"
       >
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
+          <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
             Ingestion Progress
           </span>
-          <span className="font-mono text-[10px] text-[#6E6860] dark:text-[#94A3B8] tabular-nums">
+          <span className="font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E] tabular-nums">
             Step {activeStage + 1} of {INGESTION_STAGES.length}
           </span>
         </div>
 
-        <div className="h-1.5 w-full bg-[#E5E1D8] dark:bg-[#334155] rounded-full overflow-hidden">
+        <div className="h-1.5 w-full bg-[#E2E5F0] dark:bg-[#23293D] rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-[#B25B3E] dark:bg-[#E07A5F] rounded-full"
+            className="h-full bg-[#2D295E] dark:bg-[#8DB9F0] rounded-full"
             initial={{ width: '0%' }}
             animate={{ width: `${((activeStage + 1) / INGESTION_STAGES.length) * 100}%` }}
             transition={shouldReduceMotion ? { duration: 0.1 } : { duration: 0.4, ease: 'easeOut' }}
@@ -76,26 +76,26 @@ function IngestionProgressCard({ activeStage, shouldReduceMotion, className = ''
             return (
               <div key={stageText} className="flex items-center gap-2.5 text-xs transition-colors">
                 {isCompleted ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#047857] dark:text-[#10B981] shrink-0" aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 text-[#059669] dark:text-[#34D399] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 ) : isActive ? (
                   <span aria-hidden="true" className="relative flex items-center justify-center w-4 h-4 shrink-0">
                     <span
                       aria-hidden="true"
-                      className="w-2.5 h-2.5 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F] animate-pulse motion-reduce:animate-none"
+                      className="w-2.5 h-2.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none"
                     />
                   </span>
                 ) : (
-                  <span aria-hidden="true" className="w-4 h-4 rounded-full border border-[#D5CFC4] dark:border-[#475569] flex items-center justify-center shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#6E6860]/50 dark:bg-[#94A3B8]/50" />
+                  <span aria-hidden="true" className="w-4 h-4 rounded-full border border-[#CFD4E6] dark:border-[#323A54] flex items-center justify-center shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#6E748F]/50 dark:bg-[#7A819E]/50" />
                   </span>
                 )}
                 <span
                   className={
                     isActive
-                      ? 'font-semibold text-[#1D2B3A] dark:text-[#F8FAFC]'
+                      ? 'font-semibold text-[#111322] dark:text-[#F4F6FB]'
                       : isCompleted
-                        ? 'font-medium text-[#047857] dark:text-emerald-300'
-                        : 'text-[#6E6860] dark:text-[#94A3B8]'
+                        ? 'font-medium text-[#059669] dark:text-[#34D399]'
+                        : 'text-[#6E748F] dark:text-[#7A819E]'
                   }
                 >
                   {stageText}
@@ -479,17 +479,17 @@ export default function Result() {
 
       <section className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-sans">
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto lg:max-w-none grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-stretch">
-          <div className="lg:col-span-7 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-5 sm:p-6 lg:p-7 xl:p-8 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
+          <div className="lg:col-span-7 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] p-5 sm:p-6 lg:p-7 xl:p-8 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
             <div className="shrink-0">
-              <div className="inline-flex items-center gap-2 bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] px-3.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] mb-3 self-start">
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 px-3.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest mb-3 self-start">
+                <FileUp className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Resume-to-AI Parser</span>
               </div>
 
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-serif text-[#1D2B3A] dark:text-[#F8FAFC] font-bold tracking-tight mb-2">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-display text-[#111322] dark:text-[#F4F6FB] font-bold tracking-tight mb-2">
                 Initialize Your Digital Proxy
               </h1>
-              <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mb-6">
+              <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mb-6">
                 Upload your PDF resume. Our ingestion engine will automatically extract your achievements, project metrics, and technical expertise to ground your 24/7 AI persona.
               </p>
 
@@ -497,9 +497,9 @@ export default function Result() {
                 <div
                   role="alert"
                   aria-live="assertive"
-                  className="mb-6 p-4 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-3 text-xs text-rose-800 dark:text-rose-200"
+                  className="mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-3 text-xs text-rose-700 dark:text-rose-300"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" aria-hidden="true" />
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" strokeWidth={1.75} aria-hidden="true" />
                   <p className="font-medium leading-relaxed">{errorMsg}</p>
                 </div>
               )}
@@ -508,11 +508,11 @@ export default function Result() {
             <div className="flex-1 flex flex-col justify-center">
               <label
                 htmlFor="resume-pdf-upload"
-                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2.5 flex items-center gap-1.5 shrink-0"
+                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2.5 flex items-center gap-1.5 shrink-0"
               >
-                <FileText className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+                <FileText className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                 <span>
-                  Upload PDF Resume <span className="text-[#B25B3E] dark:text-[#E07A5F]">*</span>
+                  Upload PDF Resume <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
                 </span>
               </label>
 
@@ -530,7 +530,7 @@ export default function Result() {
                 <div className="relative flex-1 flex flex-col justify-center" style={{ transformStyle: 'preserve-3d' }}>
                   <div
                     aria-hidden="true"
-                    className="absolute inset-1 rounded-2xl bg-[#EDE8DF] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155]/80 shadow-sm pointer-events-none transition-transform duration-300 ease-out"
+                    className="absolute inset-1 rounded-2xl bg-[#E5E8F5] dark:bg-[#0B0E17] border border-[#E2E5F0] dark:border-[#23293D] shadow-sm pointer-events-none transition-transform duration-300 ease-out"
                     style={{
                       transform: shouldReduceMotion
                         ? 'translateZ(-24px) translateY(6px)'
@@ -544,7 +544,7 @@ export default function Result() {
 
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0.5 rounded-2xl bg-[#F3EFE9] dark:bg-[#1E293B]/75 border border-[#E5E1D8] dark:border-[#334155] shadow-sm pointer-events-none transition-transform duration-300 ease-out"
+                    className="absolute inset-0.5 rounded-2xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] shadow-sm pointer-events-none transition-transform duration-300 ease-out"
                     style={{
                       transform: shouldReduceMotion
                         ? 'translateZ(-12px) translateY(3px)'
@@ -582,63 +582,63 @@ export default function Result() {
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
-                        className={`relative flex-1 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] min-h-[220px] ${
+                        className={`relative flex-1 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] min-h-[220px] ${
                           fileError || (errorMsg && !file)
-                            ? 'border-rose-300 dark:border-rose-800/60 bg-rose-50/90 dark:bg-rose-950/40'
+                            ? 'border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40'
                             : isDragging
-                              ? 'border-[#B25B3E] dark:border-[#E07A5F] bg-[#FCFAF6] dark:bg-[#0F172A] shadow-md shadow-[#1D2B3A]/10 dark:shadow-black/40 -translate-y-1 ring-2 ring-[#B25B3E]/20 dark:ring-[#E07A5F]/25'
-                              : 'border-[#D5CFC4] dark:border-[#334155] bg-[#FCFAF6] dark:bg-[#0F172A]/90 hover:border-[#B25B3E]/70 dark:hover:border-[#E07A5F]/70 hover:bg-[#F7F4EF] dark:hover:bg-[#0F172A] shadow-xs'
+                              ? 'border-[#2D295E] dark:border-[#8DB9F0] bg-[#EEF0F8] dark:bg-[#1B2032] shadow-md -translate-y-1 ring-2 ring-[#2D295E]/20 dark:ring-[#8DB9F0]/25'
+                              : 'border-[#CFD4E6] dark:border-[#323A54] bg-white dark:bg-[#131724] hover:border-[#2D295E]/70 dark:hover:border-[#8DB9F0]/70 hover:bg-[#F7F8FC] dark:hover:bg-[#1B2032] shadow-xs'
                         }`}
                         style={{ transform: 'translateZ(0px)' }}
                       >
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 rounded-tl-sm transition-colors ${
-                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#D5CFC4] dark:border-[#475569]'
+                          className={`pointer-events-none absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 transition-colors ${
+                            isDragging ? 'border-[#2D295E] dark:border-[#8DB9F0]' : 'border-[#CFD4E6] dark:border-[#323A54]'
                           }`}
                         />
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 rounded-tr-sm transition-colors ${
-                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#D5CFC4] dark:border-[#475569]'
+                          className={`pointer-events-none absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 transition-colors ${
+                            isDragging ? 'border-[#2D295E] dark:border-[#8DB9F0]' : 'border-[#CFD4E6] dark:border-[#323A54]'
                           }`}
                         />
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 rounded-bl-sm transition-colors ${
-                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#D5CFC4] dark:border-[#475569]'
+                          className={`pointer-events-none absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 transition-colors ${
+                            isDragging ? 'border-[#2D295E] dark:border-[#8DB9F0]' : 'border-[#CFD4E6] dark:border-[#323A54]'
                           }`}
                         />
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 rounded-br-sm transition-colors ${
-                            isDragging ? 'border-[#B25B3E] dark:border-[#E07A5F]' : 'border-[#D5CFC4] dark:border-[#475569]'
+                          className={`pointer-events-none absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 transition-colors ${
+                            isDragging ? 'border-[#2D295E] dark:border-[#8DB9F0]' : 'border-[#CFD4E6] dark:border-[#323A54]'
                           }`}
                         />
 
                         <div
                           aria-hidden="true"
-                          className={`relative w-14 h-14 rounded-2xl bg-[#F3EFE9] dark:bg-[#1E293B] border flex items-center justify-center mx-auto mb-3.5 shadow-sm transition-all duration-200 shrink-0 ${
+                          className={`relative w-14 h-14 rounded-2xl bg-[#EEF0F8] dark:bg-[#1B2032] border flex items-center justify-center mx-auto mb-3.5 shadow-sm transition-all duration-200 shrink-0 ${
                             isDragging
-                              ? 'border-[#B25B3E] dark:border-[#E07A5F] -translate-y-1 scale-105'
-                              : 'border-[#E5E1D8] dark:border-[#334155]'
+                              ? 'border-[#2D295E] dark:border-[#8DB9F0] -translate-y-1 scale-105'
+                              : 'border-[#E2E5F0] dark:border-[#23293D]'
                           }`}
                         >
-                          <UploadCloud className="w-6 h-6 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
-                          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#1D2B3A] dark:bg-[#B25B3E] text-[#FFFFFF] flex items-center justify-center shadow-xs">
-                            <FileText className="w-3 h-3" aria-hidden="true" />
+                          <UploadCloud className="w-6 h-6 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center shadow-xs">
+                            <FileText className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                           </div>
                         </div>
 
-                        <h3 className="text-sm sm:text-base font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] mb-1">
+                        <h3 className="text-sm sm:text-base font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mb-1">
                           {isDragging ? 'Release to Lock PDF Buffer' : 'Click to upload your PDF Resume'}
                         </h3>
-                        <p className="text-xs text-[#5C5751] dark:text-[#94A3B8] max-w-sm mx-auto mb-4">
+                        <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] max-w-sm mx-auto mb-4">
                           {isDragging
-                            ? 'Drop document into the archival ingestion vault'
+                            ? 'Drop document into the ingestion buffer'
                             : 'Drag and drop your document here, or browse from your device'}
                         </p>
-                        <span className="inline-block text-[10px] font-mono font-semibold uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] bg-[#F3EFE9] dark:bg-[#1E293B] px-3 py-1 rounded-full border border-[#E5E1D8] dark:border-[#334155]">
+                        <span className="inline-block text-[10px] font-mono font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] bg-[#EEF0F8] dark:bg-[#1B2032] px-3 py-1 rounded-full border border-[#E2E5F0] dark:border-[#23293D]">
                           PDF ONLY &middot; MAX 5MB
                         </span>
                       </motion.div>
@@ -649,7 +649,7 @@ export default function Result() {
                         animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.985 }}
                         transition={{ duration: 0.22, ease: 'easeOut' }}
-                        className="relative flex-1 flex flex-col justify-center bg-[#FCFAF6] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-5 sm:p-6 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 overflow-hidden min-h-[220px]"
+                        className="relative flex-1 flex flex-col justify-center bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.1)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.55)] overflow-hidden min-h-[220px]"
                         style={{ transform: 'translateZ(0px)' }}
                       >
                         <AnimatePresence>
@@ -663,29 +663,29 @@ export default function Result() {
                               className="pointer-events-none absolute inset-0 z-20 will-change-transform"
                               aria-hidden="true"
                             >
-                              <div className="h-[2px] w-full bg-[#B25B3E] dark:bg-[#E07A5F] shadow-[0_0_16px_4px_rgba(178,91,62,0.75)] dark:shadow-[0_0_18px_4px_rgba(224,122,95,0.85)]" />
-                              <div className="h-10 w-full bg-gradient-to-b from-[#B25B3E]/20 dark:from-[#E07A5F]/25 to-transparent" />
+                              <div className="h-[2px] w-full bg-[#2D295E] dark:bg-[#8DB9F0]" />
+                              <div className="h-6 w-full bg-[#2D295E]/8 dark:bg-[#8DB9F0]/10" />
                             </motion.div>
                           )}
                         </AnimatePresence>
 
                         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
-                            <div aria-hidden="true" className="w-11 h-11 rounded-xl bg-[#1D2B3A] dark:bg-[#B25B3E] flex items-center justify-center text-[#FCFAF6] shrink-0 shadow-xs">
-                              <FileCheck className="w-5 h-5 text-[#FCFAF6]" aria-hidden="true" />
+                            <div aria-hidden="true" className="w-11 h-11 rounded-xl bg-[#2D295E] dark:bg-[#8DB9F0] flex items-center justify-center text-white dark:text-[#0B0E17] shrink-0 shadow-xs">
+                              <FileCheck className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                             </div>
                             <div className="min-w-0 flex-1 space-y-1.5">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25">
-                                <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                                <CheckCircle2 className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                 <span>PDF BUFFER VERIFIED</span>
                               </span>
                               <h4
                                 title={file.name}
-                                className="text-sm sm:text-base font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] truncate"
+                                className="text-sm sm:text-base font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight truncate"
                               >
                                 {file.name}
                               </h4>
-                              <p className="text-xs font-mono text-[#6E6860] dark:text-[#94A3B8]">
+                              <p className="text-xs font-mono text-[#6E748F] dark:text-[#7A819E]">
                                 {formatFileSize(file.size)} &middot; Ready for semantic synthesis
                               </p>
                             </div>
@@ -697,7 +697,7 @@ export default function Result() {
                               onClick={() => fileInputRef.current?.click()}
                               disabled={isSubmitting}
                               aria-label="Change uploaded resume"
-                              className="text-xs font-sans font-semibold text-[#1D2B3A] dark:text-[#F8FAFC] hover:text-[#B25B3E] dark:hover:text-[#E07A5F] hover:border-[#D5CFC4] dark:hover:border-[#475569] px-3.5 py-2 min-h-[44px] bg-[#F3EFE9] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-xl transition-colors shadow-2xs flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                              className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] hover:border-[#CFD4E6] dark:hover:border-[#323A54] px-3.5 py-2 min-h-[44px] bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] rounded-xl transition-colors shadow-2xs flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                             >
                               Change
                             </button>
@@ -706,10 +706,10 @@ export default function Result() {
                               onClick={handleRemoveFile}
                               disabled={isSubmitting}
                               aria-label="Remove uploaded file"
-                              className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-[#5C5751] dark:text-[#94A3B8] hover:text-[#B25B3E] dark:hover:text-[#E07A5F] bg-[#F3EFE9] dark:bg-[#1E293B] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] border border-[#E5E1D8] dark:border-[#334155] transition-colors flex items-center justify-center shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                              className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] border border-[#E2E5F0] dark:border-[#23293D] transition-colors flex items-center justify-center shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                               title="Remove file"
                             >
-                              <X className="w-4 h-4" aria-hidden="true" />
+                              <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                             </button>
                           </div>
                         </div>
@@ -723,9 +723,9 @@ export default function Result() {
                 <div
                   role="alert"
                   aria-live="assertive"
-                  className="mt-3 p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs text-rose-800 dark:text-rose-200"
+                  className="mt-3 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-300"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" aria-hidden="true" />
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" strokeWidth={1.75} aria-hidden="true" />
                   <p className="font-medium leading-relaxed">{fileError}</p>
                 </div>
               )}
@@ -743,19 +743,19 @@ export default function Result() {
               </div>
             </div>
 
-            <div className="mt-auto pt-4 border-t border-[#E5E1D8] dark:border-[#334155] flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#5C5751] dark:text-[#94A3B8] shrink-0">
+            <div className="mt-auto pt-4 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#4E536B] dark:text-[#A3A9C2] shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <ShieldCheck className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>AI-Grounded Executive Synthesis</span>
               </div>
-              <div className="flex items-center gap-1.5 font-mono font-medium text-[11px] text-[#047857] dark:text-[#10B981] shrink-0">
-                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#047857] dark:bg-[#10B981] animate-pulse motion-reduce:animate-none shrink-0" />
+              <div className="flex items-center gap-1.5 font-mono font-medium text-[11px] text-[#059669] dark:text-[#34D399] shrink-0">
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#059669] dark:bg-[#34D399] animate-pulse motion-reduce:animate-none shrink-0" />
                 <span>Semantic Extraction Ready</span>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-5 sm:p-6 lg:p-7 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
+          <div className="lg:col-span-5 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] p-5 sm:p-6 lg:p-7 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
             <StudioPersonaCard3D
               name={formData.name}
               tone={formData.tone}
@@ -767,11 +767,11 @@ export default function Result() {
               <div>
                 <label
                   htmlFor="name"
-                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2 flex items-center gap-1.5"
+                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2 flex items-center gap-1.5"
                 >
-                  <User className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+                  <User className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                   <span>
-                    Full Candidate Name <span className="text-[#B25B3E] dark:text-[#E07A5F]">*</span>
+                    Full Candidate Name <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
                   </span>
                 </label>
                 <input
@@ -786,8 +786,8 @@ export default function Result() {
                   aria-invalid={!!(errorMsg && !formData.name.trim())}
                   className={`w-full rounded-xl px-4 py-3 text-sm sm:text-base font-sans transition-all outline-none ${
                     errorMsg && !formData.name.trim()
-                      ? 'border border-rose-300 dark:border-rose-700 bg-rose-50/90 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 dark:placeholder:text-rose-300/70 focus:ring-2 focus:ring-rose-500/25'
-                      : 'bg-[#FCFAF6] dark:bg-[#0F172A]/85 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8] focus:border-[#B25B3E] dark:focus:border-[#E07A5F] focus:ring-2 focus:ring-[#B25B3E]/20'
+                      ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 dark:placeholder:text-rose-300/70 focus:ring-2 focus:ring-rose-500/25'
+                      : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
                   }`}
                 />
               </div>
@@ -795,9 +795,9 @@ export default function Result() {
               <div>
                 <span
                   id="tone-selector-label"
-                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2.5 flex items-center gap-1.5"
+                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2.5 flex items-center gap-1.5"
                 >
-                  <Sliders className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+                  <Sliders className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                   <span>Speaking Persona Tone</span>
                 </span>
                 <div
@@ -817,31 +817,31 @@ export default function Result() {
                           setPreviewTone(tone.label);
                         }}
                         aria-pressed={isSelected}
-                        className={`min-w-0 text-left p-3 rounded-xl border transition-all duration-200 text-xs h-full flex flex-col justify-between min-h-[72px] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${
+                        className={`min-w-0 text-left p-3 rounded-xl border transition-all duration-200 text-xs h-full flex flex-col justify-between min-h-[72px] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                           isSelected
-                            ? 'bg-[#1D2B3A] dark:bg-[#0F172A] text-[#FCFAF6] dark:text-[#F8FAFC] border-[#B25B3E] dark:border-[#E07A5F] ring-1 ring-[#B25B3E]/30 dark:ring-[#E07A5F]/30 shadow-sm'
-                            : 'bg-[#F3EFE9]/85 dark:bg-[#0F172A]/60 text-[#1D2B3A] dark:text-[#F8FAFC] border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] hover:-translate-y-0.5'
+                            ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0] shadow-sm'
+                            : 'bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] hover:-translate-y-0.5'
                         }`}
                       >
-                        <span className="font-serif font-bold text-xs sm:text-sm mb-1 flex items-center justify-between gap-2 w-full min-w-0">
+                        <span className="font-display font-bold text-xs sm:text-sm mb-1 flex items-center justify-between gap-2 w-full min-w-0 tracking-tight">
                           <span className="min-w-0 break-words">{tone.label}</span>
                           {isSelected ? (
                             <span
                               aria-hidden="true"
-                              className="w-2 h-2 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F] shrink-0"
+                              className="w-2 h-2 rounded-full bg-[#F5B69E] dark:bg-[#0B0E17] shrink-0"
                             />
                           ) : (
                             <span
                               aria-hidden="true"
-                              className="w-1.5 h-1.5 rounded-full bg-[#D5CFC4] dark:bg-[#475569] shrink-0"
+                              className="w-1.5 h-1.5 rounded-full bg-[#CFD4E6] dark:bg-[#323A54] shrink-0"
                             />
                           )}
                         </span>
                         <span
                           className={
                             isSelected
-                              ? 'text-[#EDE8DF] dark:text-[#CBD5E1] text-[11px] leading-snug'
-                              : 'text-[#5C5751] dark:text-[#94A3B8] text-[11px] leading-snug'
+                              ? 'text-[#E2E5F0] dark:text-[#111322] text-[11px] leading-snug'
+                              : 'text-[#4E536B] dark:text-[#A3A9C2] text-[11px] leading-snug'
                           }
                         >
                           {tone.desc}
@@ -858,17 +858,17 @@ export default function Result() {
                 id="activate-twin-btn"
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] font-semibold font-sans py-3.5 sm:py-4 min-h-[48px] rounded-xl transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 hover:shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                className="w-full bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-semibold font-sans py-3.5 sm:py-4 min-h-[48px] rounded-xl transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 shadow-sm hover:shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none shrink-0" aria-hidden="true" />
+                    <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>Stage {activeStage + 1}/{INGESTION_STAGES.length} &middot; Synthesizing...</span>
                   </>
                 ) : (
                   <>
                     <span>Activate Digital Twin</span>
-                    <ArrowRight className="w-4 h-4 text-white" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -888,7 +888,7 @@ export default function Result() {
           </div>
         </form>
 
-        <div className="mt-16 sm:mt-20 pt-12 sm:pt-16 border-t border-[#E5E1D8]/80 dark:border-[#334155]/80 space-y-14 sm:space-y-16 relative z-10">
+        <div className="mt-16 sm:mt-20 pt-12 sm:pt-16 border-t border-[#E2E5F0] dark:border-[#23293D] space-y-14 sm:space-y-16 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -897,13 +897,13 @@ export default function Result() {
             className="space-y-6"
           >
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block">
+              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
                 TONE CALIBRATION PREVIEW
               </span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 Hear How Your Digital Twin Answers
               </h2>
-              <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
+              <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
                 Preview how each speaking posture shapes the delivery of the same verified resume metric without altering factual accuracy.
               </p>
             </div>
@@ -921,10 +921,10 @@ export default function Result() {
                     type="button"
                     onClick={() => setPreviewTone(tone.label)}
                     aria-pressed={isPreviewActive}
-                    className={`shrink-0 min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-sans font-semibold border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
+                    className={`shrink-0 min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-sans font-semibold border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                       isPreviewActive
-                        ? 'bg-[#B25B3E] text-[#FFFFFF] border-[#B25B3E] shadow-xs'
-                        : 'bg-[#FCFAF6] dark:bg-[#1E293B] text-[#5C5751] dark:text-[#CBD5E1] border-[#E5E1D8] dark:border-[#334155] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] hover:border-[#D5CFC4] dark:hover:border-[#475569]'
+                        ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0] shadow-xs'
+                        : 'bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] border-[#E2E5F0] dark:border-[#23293D] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:border-[#CFD4E6] dark:hover:border-[#323A54]'
                     }`}
                   >
                     {tone.label}
@@ -933,25 +933,25 @@ export default function Result() {
               })}
             </div>
 
-            <div className="bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-5 sm:p-6 lg:p-8 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E5E1D8] dark:border-[#334155]">
+            <div className="bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 lg:p-8 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E2E5F0] dark:border-[#23293D]">
                 <div className="flex items-start gap-3 min-w-0">
-                  <div aria-hidden="true" className="w-8 h-8 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 border border-[#E5E1D8] dark:border-[#334155] flex items-center justify-center shrink-0 mt-0.5">
-                    <MessageSquare className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+                  <div aria-hidden="true" className="w-8 h-8 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center shrink-0 mt-0.5">
+                    <MessageSquare className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block">
                       RECRUITER INQUIRY
                     </span>
-                    <p className="text-sm sm:text-base font-serif font-semibold text-[#1D2B3A] dark:text-[#F8FAFC] mt-0.5">
+                    <p className="text-sm sm:text-base font-display font-semibold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-0.5">
                       &ldquo;Tell me about a time you solved a major backend bottleneck.&rdquo;
                     </p>
                   </div>
                 </div>
 
                 {previewTone === formData.tone ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25 shrink-0 self-start sm:self-center">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 shrink-0 self-start sm:self-center">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>Active in Workbench</span>
                   </span>
                 ) : (
@@ -961,10 +961,10 @@ export default function Result() {
                       setFormData((prev) => ({ ...prev, tone: previewTone }));
                       toast.success(`Speaking tone set to ${previewTone}`);
                     }}
-                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] shadow-xs transition-all active:scale-[0.98] shrink-0 self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs transition-all active:scale-[0.98] shrink-0 self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                   >
                     <span>Apply to Workbench</span>
-                    <ArrowRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <ArrowRight className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -977,21 +977,21 @@ export default function Result() {
                     animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                     exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                     transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className="text-sm sm:text-base text-[#1D2B3A] dark:text-[#CBD5E1] leading-relaxed"
+                    className="font-sans text-sm sm:text-base text-[#111322] dark:text-[#F4F6FB] leading-relaxed"
                   >
                     {TONE_CALIBRATION_PREVIEWS[previewTone]}
                   </motion.p>
                 </AnimatePresence>
               </div>
 
-              <div className="pt-4 border-t border-[#E5E1D8] dark:border-[#334155] flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#5C5751] dark:text-[#CBD5E1] border border-[#E5E1D8] dark:border-[#334155]">
+              <div className="pt-4 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] text-[#4E536B] dark:text-[#A3A9C2] border border-[#E2E5F0] dark:border-[#23293D]">
                   STAR-METHOD FRAMING
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#047857]/10 dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 border border-[#047857]/20 dark:border-emerald-500/25">
+                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
                   SAME VERIFIED METRIC
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] border border-[#E5E1D8] dark:border-[#334155]">
+                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
                   TONE: {previewTone.toUpperCase()}
                 </span>
               </div>
@@ -1006,10 +1006,10 @@ export default function Result() {
             className="space-y-6"
           >
             <div className="text-center max-w-xl mx-auto space-y-2">
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest block">
+              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
                 INGESTION SPECIFICATIONS
               </span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 Built for Clean Semantic Parsing
               </h2>
             </div>
@@ -1020,24 +1020,24 @@ export default function Result() {
                 return (
                   <div
                     key={spec.title}
-                    className={`bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-5 sm:p-6 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
+                    className={`bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-2xl p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
                       idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
                     }`}
                   >
                     <div>
-                      <div aria-hidden="true" className="w-10 h-10 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A]/70 text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center border border-[#E5E1D8] dark:border-[#334155] mb-4">
-                        <Icon className="w-5 h-5" aria-hidden="true" />
+                      <div aria-hidden="true" className="w-10 h-10 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center border border-[#E2E5F0] dark:border-[#23293D] mb-4">
+                        <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                       </div>
-                      <h3 className="font-serif font-bold text-base sm:text-lg text-[#1D2B3A] dark:text-[#F8FAFC]">
+                      <h3 className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                         {spec.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mt-2.5">
+                      <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-2.5">
                         {spec.description}
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-3.5 border-t border-[#E5E1D8] dark:border-[#334155]">
-                      <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
+                    <div className="mt-5 pt-3.5 border-t border-[#E2E5F0] dark:border-[#23293D]">
+                      <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-[#2D295E] dark:text-[#8DB9F0]">
                         {spec.pill}
                       </span>
                     </div>
@@ -1052,17 +1052,17 @@ export default function Result() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl bg-[#1D2B3A] dark:bg-[#1E293B] text-[#F8FAFC] border border-[#1D2B3A] dark:border-[#334155] p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30"
+            className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
           >
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#34D399]">
                 <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#34D399] animate-pulse motion-reduce:animate-none shrink-0" />
                 <span>PRIVACY &amp; GROUNDING GUARANTEE</span>
               </div>
-              <h2 className="font-serif font-bold text-xl sm:text-2xl text-[#F8FAFC] tracking-tight">
+              <h2 className="font-display font-bold text-xl sm:text-2xl text-white dark:text-[#F4F6FB] tracking-tight">
                 In-Memory PDF Buffers. Strictly Fact-Bound AI.
               </h2>
-              <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+              <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed">
                 Uploaded resumes are streamed strictly through in-memory buffers (multer.memoryStorage) for text extraction. Raw binary PDF files are never persisted on disk, and all conversational answers stay anchored to your verified resume content.
               </p>
             </div>
@@ -1070,9 +1070,9 @@ export default function Result() {
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })}
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FCFAF6]/10 hover:bg-[#FCFAF6]/15 text-[#F8FAFC] border border-[#FCFAF6]/20 text-xs sm:text-sm font-sans font-semibold transition-all active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E07A5F]"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs sm:text-sm font-sans font-semibold transition-all active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
             >
-              <ArrowUp className="w-4 h-4 text-[#E07A5F] shrink-0" aria-hidden="true" />
+              <ArrowUp className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Back to Upload Workbench</span>
             </button>
           </motion.div>

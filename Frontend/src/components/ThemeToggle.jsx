@@ -67,23 +67,25 @@ export default function ThemeToggle({ className = '' }) {
       aria-pressed={isDarkMode}
       aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-      className={`p-2 rounded-full hover:bg-gray-200 dark:hover:bg-[#1E293B] text-gray-700 dark:text-yellow-400 transition-transform duration-150 active:scale-90 flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${className}`}
+      className={`p-2 rounded-full hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] transition-transform duration-150 active:scale-90 flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${className}`}
     >
       <span className="relative flex items-center justify-center w-5 h-5 pointer-events-none" aria-hidden="true">
         <Sun
+          strokeWidth={1.75}
           aria-hidden="true"
           className={`w-5 h-5 absolute transition-all duration-300 ease-in-out transform ${
             isDarkMode
-              ? 'rotate-0 scale-100 opacity-100 text-yellow-400'
-              : '-rotate-90 scale-0 opacity-0 text-gray-700'
+              ? 'rotate-0 scale-100 opacity-100 text-[#F4F6FB]'
+              : '-rotate-90 scale-0 opacity-0 text-[#111322]'
           }`}
         />
         <Moon
+          strokeWidth={1.75}
           aria-hidden="true"
           className={`w-5 h-5 absolute transition-all duration-300 ease-in-out transform ${
             isDarkMode
-              ? 'rotate-90 scale-0 opacity-0 text-yellow-400'
-              : 'rotate-0 scale-100 opacity-100 text-gray-700'
+              ? 'rotate-90 scale-0 opacity-0 text-[#F4F6FB]'
+              : 'rotate-0 scale-100 opacity-100 text-[#111322]'
           }`}
         />
       </span>

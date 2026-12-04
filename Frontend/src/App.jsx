@@ -167,7 +167,7 @@ function AppShell() {
   return (
     <ErrorBoundary onReset={() => navigate('/', { replace: true })}>
       <ScrollToTop />
-      <div className="min-h-screen bg-[#F3EFE9] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-gray-100 flex flex-col font-sans transition-colors">
+      <div className="min-h-screen bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] flex flex-col font-sans transition-colors">
         <AnimatedRoutes />
       </div>
       <ToastContainer />

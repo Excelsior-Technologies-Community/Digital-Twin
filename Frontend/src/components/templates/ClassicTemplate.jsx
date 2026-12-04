@@ -74,7 +74,7 @@ const ClassicTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
   const candidateBio = typeof data.bio === 'string' ? data.bio.trim() : '';
 
   return (
-    <div ref={ref} className="w-[210mm] min-h-[297mm] bg-white p-10 print:p-0 print:m-0 print:w-full print:shadow-none mx-auto shadow-sm font-serif text-[#1D2B3A] box-border">
+    <div ref={ref} className="w-[210mm] min-h-[297mm] bg-white p-10 print:p-0 print:m-0 print:w-full print:shadow-none mx-auto shadow-sm font-[Georgia,'Times_New_Roman',serif] text-[#1D2B3A] box-border">
       <div
         className="text-center pb-6 border-b-2 mb-6"
         style={{
@@ -83,7 +83,7 @@ const ClassicTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
           WebkitPrintColorAdjust: 'exact',
         }}
       >
-        <h1 className="text-4xl font-bold tracking-tight text-[#1D2B3A] uppercase font-serif break-words [overflow-wrap:anywhere]">
+        <h1 className="text-4xl font-bold tracking-tight text-[#1D2B3A] uppercase font-[Georgia,'Times_New_Roman',serif] break-words [overflow-wrap:anywhere]">
           {candidateName}
         </h1>
         <p
@@ -107,7 +107,7 @@ const ClassicTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
         {candidateBio && (
           <section className="break-inside-avoid mb-6">
             <h2
-              className="text-base font-bold uppercase tracking-wider border-b pb-1.5 mb-3 font-serif"
+              className="text-base font-bold uppercase tracking-wider border-b pb-1.5 mb-3 font-[Georgia,'Times_New_Roman',serif]"
               style={{
                 borderColor: accentColor,
                 color: accentColor,
@@ -126,7 +126,7 @@ const ClassicTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
         {hasExperience && (
           <section className="break-inside-avoid mb-6">
             <h2
-              className="text-base font-bold uppercase tracking-wider border-b pb-1.5 mb-3 font-serif"
+              className="text-base font-bold uppercase tracking-wider border-b pb-1.5 mb-3 font-[Georgia,'Times_New_Roman',serif]"
               style={{
                 borderColor: accentColor,
                 color: accentColor,
@@ -171,7 +171,7 @@ const ClassicTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
         {hasEducation && (
           <section className="break-inside-avoid mb-6">
             <h2
-              className="text-base font-bold uppercase tracking-wider border-b pb-1.5 mb-3 font-serif"
+              className="text-base font-bold uppercase tracking-wider border-b pb-1.5 mb-3 font-[Georgia,'Times_New_Roman',serif]"
               style={{
                 borderColor: accentColor,
                 color: accentColor,
@@ -208,7 +208,7 @@ const ClassicTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
         {skillsList.length > 0 && (
           <section className="break-inside-avoid mb-6">
             <h2
-              className="text-base font-bold uppercase tracking-wider border-b pb-1.5 mb-3 font-serif"
+              className="text-base font-bold uppercase tracking-wider border-b pb-1.5 mb-3 font-[Georgia,'Times_New_Roman',serif]"
               style={{
                 borderColor: accentColor,
                 color: accentColor,

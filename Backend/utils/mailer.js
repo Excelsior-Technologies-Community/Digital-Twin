@@ -86,29 +86,31 @@ const buildEditorialEmailHtml = ({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${safeTitle}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#F7F4EF;color:#1D2B3A;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F7F4EF;padding:32px 16px;">
+  <body style="margin:0;padding:0;background-color:#F7F8FC;color:#111322;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F7F8FC;padding:32px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background-color:#FCFAF6;border:1px solid #E5E1D8;border-radius:16px;overflow:hidden;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;background-color:#FFFFFF;border:1px solid #E2E5F0;border-radius:16px;overflow:hidden;">
             <tr>
-              <td style="padding:28px 32px 20px 32px;border-bottom:1px solid #E5E1D8;">
+              <td style="padding:28px 32px 20px 32px;border-bottom:1px solid #E2E5F0;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                   <tr>
                     <td align="left" valign="middle">
                       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                         <tr>
-                          <td align="center" valign="middle" style="width:34px;height:34px;background-color:#1D2B3A;color:#FCFAF6;border-radius:10px;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:700;font-size:13px;">
+                          <td align="center" valign="middle" style="width:34px;height:34px;background-color:#2D295E;color:#FFFFFF;border-radius:10px;font-family:'Plus Jakarta Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-weight:700;font-size:13px;">
                             DT
                           </td>
-                          <td style="padding-left:10px;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:700;font-size:17px;color:#1D2B3A;letter-spacing:-0.01em;">
+                          <td style="padding-left:10px;font-family:'Plus Jakarta Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-weight:700;font-size:17px;color:#111322;letter-spacing:-0.01em;">
                             Digital Twin
                           </td>
                         </tr>
                       </table>
                     </td>
-                    <td align="right" valign="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#B25B3E;">
-                      ${safeEyebrow}
+                    <td align="right" valign="middle" style="font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;">
+                      <span style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#FFF1EB;color:#8C3F24;border:1px solid #F5B69E;">
+                        ${safeEyebrow}
+                      </span>
                     </td>
                   </tr>
                 </table>
@@ -117,10 +119,10 @@ const buildEditorialEmailHtml = ({
 
             <tr>
               <td style="padding:32px;">
-                <h1 style="margin:0 0 12px 0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:700;font-size:26px;line-height:1.25;color:#1D2B3A;letter-spacing:-0.02em;">
+                <h1 style="margin:0 0 12px 0;font-family:'Plus Jakarta Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-weight:700;font-size:26px;line-height:1.25;color:#111322;letter-spacing:-0.02em;">
                   ${safeTitle}
                 </h1>
-                <p style="margin:0 0 18px 0;font-size:15px;line-height:1.65;color:#5C5751;">
+                <p style="margin:0 0 18px 0;font-size:15px;line-height:1.65;color:#4E536B;">
                   Hello ${safeName},<br />
                   ${safeLead}
                 </p>
@@ -129,9 +131,9 @@ const buildEditorialEmailHtml = ({
                   safeBadge
                     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:20px 0;">
                   <tr>
-                    <td style="background-color:#F3EFE9;border:1px solid #E5E1D8;border-radius:12px;padding:14px 18px;">
-                      <span style="display:inline-block;width:8px;height:8px;border-radius:999px;background-color:#047857;vertical-align:middle;margin-right:8px;"></span>
-                      <span style="font-size:13px;font-weight:600;color:#047857;vertical-align:middle;">${safeBadge}</span>
+                    <td style="background-color:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:14px 18px;">
+                      <span style="display:inline-block;width:8px;height:8px;border-radius:999px;background-color:#059669;vertical-align:middle;margin-right:8px;"></span>
+                      <span style="font-size:13px;font-weight:600;color:#059669;vertical-align:middle;">${safeBadge}</span>
                     </td>
                   </tr>
                 </table>`
@@ -142,16 +144,16 @@ const buildEditorialEmailHtml = ({
                   safeOtp
                     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0;">
                   <tr>
-                    <td align="center" style="background-color:#F3EFE9;border:1px solid #E5E1D8;border-radius:14px;padding:24px 16px;">
-                      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#6E6860;margin-bottom:10px;">
+                    <td align="center" style="background-color:#EEF0F8;border:1px solid #E2E5F0;border-radius:14px;padding:24px 16px;">
+                      <div style="font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#6E748F;margin-bottom:10px;">
                         One-Time Verification Code
                       </div>
-                      <div style="display:inline-block;background-color:#FCFAF6;border:1px solid #E5E1D8;border-radius:12px;padding:12px 24px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:0.28em;color:#B25B3E;">
+                      <div style="display:inline-block;background-color:#FFFFFF;border:1px solid #E2E5F0;border-radius:12px;padding:12px 24px;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:0.28em;color:#2D295E;">
                         ${safeOtp}
                       </div>
                       ${
                         safeExpiry
-                          ? `<div style="margin-top:12px;font-size:12px;font-weight:500;color:#5C5751;">${safeExpiry}</div>`
+                          ? `<div style="margin-top:12px;font-size:12px;font-weight:500;color:#4E536B;">${safeExpiry}</div>`
                           : ''
                       }
                     </td>
@@ -162,7 +164,7 @@ const buildEditorialEmailHtml = ({
 
                 ${
                   safeSecondary
-                    ? `<p style="margin:18px 0 0 0;font-size:13px;line-height:1.6;color:#5C5751;">
+                    ? `<p style="margin:18px 0 0 0;font-size:13px;line-height:1.6;color:#4E536B;">
                   ${safeSecondary}
                 </p>`
                     : ''
@@ -171,7 +173,7 @@ const buildEditorialEmailHtml = ({
             </tr>
 
             <tr>
-              <td style="padding:18px 32px;background-color:#F3EFE9;border-top:1px solid #E5E1D8;font-size:12px;line-height:1.5;color:#6E6860;">
+              <td style="padding:18px 32px;background-color:#EEF0F8;border-top:1px solid #E2E5F0;font-size:12px;line-height:1.5;color:#6E748F;">
                 ${safeFooter}
               </td>
             </tr>

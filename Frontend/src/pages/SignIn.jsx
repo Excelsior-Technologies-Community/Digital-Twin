@@ -120,22 +120,22 @@ export default function SignIn() {
 
   const leftPanel = (
     <div className="flex flex-col justify-between gap-8 h-full">
-      <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 space-y-6">
-        <p className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
+      <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] space-y-6">
+        <p className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
           WORKSPACE ACCESS LEDGER
         </p>
 
-        <blockquote className="font-serif font-bold text-xl xl:text-2xl leading-snug text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
+        <blockquote className="font-display font-bold text-xl xl:text-2xl leading-snug text-[#111322] dark:text-[#F4F6FB] tracking-tight">
           &ldquo;Your career intelligence, grounded and verifiable.&rdquo;
         </blockquote>
 
-        <div className="divide-y divide-[#E5E1D8] dark:divide-[#334155] border-t border-[#E5E1D8] dark:border-[#334155]">
+        <div className="divide-y divide-[#E2E5F0] dark:divide-[#23293D] border-t border-[#E2E5F0] dark:border-[#23293D]">
           {ledgerRows.map((row) => (
             <div key={row.index} className="py-3.5 first:pt-4 last:pb-0 flex flex-col gap-1">
-              <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8]">
+              <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
                 {row.index}
               </span>
-              <span className="font-sans font-medium text-sm text-[#1D2B3A] dark:text-[#F8FAFC]">
+              <span className="font-sans font-medium text-sm text-[#111322] dark:text-[#F4F6FB]">
                 {row.value}
               </span>
             </div>
@@ -143,18 +143,18 @@ export default function SignIn() {
         </div>
       </div>
 
-      <p className="hidden lg:block font-mono text-[11px] text-[#6E6860] dark:text-[#94A3B8] tracking-wide">
-        SIGNED SESSION TOKENS • ISOLATED FROM GUEST EDIT KEYS
+      <p className="hidden lg:block font-mono text-[11px] text-[#6E748F] dark:text-[#7A819E] tracking-wide">
+        SIGNED SESSION TOKENS · ISOLATED FROM GUEST EDIT KEYS
       </p>
     </div>
   );
 
   const mobileCompactSummary = (
-    <div className="flex items-center justify-between gap-3 bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-xl px-3.5 py-2.5">
-      <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] truncate">
+    <div className="flex items-center justify-between gap-3 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-3.5 py-2.5">
+      <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] truncate">
         WORKSPACE ACCESS LEDGER
       </span>
-      <span className="font-sans text-xs font-medium text-[#5C5751] dark:text-[#CBD5E1] shrink-0">
+      <span className="font-sans text-xs font-medium text-[#4E536B] dark:text-[#A3A9C2] shrink-0">
         Verified Sign In
       </span>
     </div>
@@ -174,7 +174,7 @@ export default function SignIn() {
           New to Digital Twin?{' '}
           <Link
             to="/sign-up"
-            className="font-semibold text-[#B25B3E] dark:text-[#E07A5F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded"
+            className="font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
           >
             Create your account
           </Link>
@@ -185,9 +185,9 @@ export default function SignIn() {
         <div
           role="status"
           aria-live="polite"
-          className="mb-5 p-3.5 rounded-xl bg-[#047857]/10 dark:bg-[#10B981]/15 border border-[#047857]/25 dark:border-[#10B981]/30 flex items-start gap-2.5 text-xs sm:text-sm text-[#047857] dark:text-[#34D399]"
+          className="mb-5 p-3.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 flex items-start gap-2.5 text-xs sm:text-sm"
         >
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
           <p className="font-medium leading-relaxed">{statusNotice}</p>
         </div>
       )}
@@ -196,11 +196,12 @@ export default function SignIn() {
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-5 p-4 rounded-xl bg-[#B25B3E]/10 dark:bg-[#E07A5F]/15 border border-[#B25B3E]/35 dark:border-[#E07A5F]/40 space-y-3"
+          className="mb-5 p-4 rounded-xl bg-[#FFF1EB] dark:bg-[#F5B69E]/15 border border-[#F5B69E] dark:border-[#F5B69E]/30 space-y-3"
         >
-          <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#1D2B3A] dark:text-[#F8FAFC]">
+          <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#111322] dark:text-[#F4F6FB]">
             <ShieldAlert
-              className="w-4 h-4 shrink-0 mt-0.5 text-[#B25B3E] dark:text-[#E07A5F]"
+              className="w-4 h-4 shrink-0 mt-0.5 text-[#8C3F24] dark:text-[#F5B69E]"
+              strokeWidth={1.75}
               aria-hidden="true"
             />
             <p className="font-medium leading-relaxed">
@@ -214,10 +215,10 @@ export default function SignIn() {
                 state: { resumeVerificationEmail: unverifiedEmailTarget },
               })
             }
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:bg-[#E07A5F] dark:hover:bg-[#CA6A4F] text-[#FFFFFF] dark:text-[#0F172A] text-xs font-sans font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
           >
             <span>Verify Email Now</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -226,9 +227,9 @@ export default function SignIn() {
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-5 p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs sm:text-sm text-rose-800 dark:text-rose-200"
+          className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs sm:text-sm text-rose-700 dark:text-rose-300"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" aria-hidden="true" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" strokeWidth={1.75} aria-hidden="true" />
           <p className="font-medium leading-relaxed">{formError}</p>
         </div>
       )}
@@ -237,9 +238,9 @@ export default function SignIn() {
         <div>
           <label
             htmlFor="signin-email"
-            className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2"
+            className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
           >
-            Email Address <span className="text-[#B25B3E] dark:text-[#E07A5F]">*</span>
+            Email Address <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
           </label>
           <input
             id="signin-email"
@@ -260,8 +261,8 @@ export default function SignIn() {
             aria-describedby={fieldErrors.email ? 'signin-email-error' : undefined}
             className={`w-full rounded-xl px-4 py-3 text-sm sm:text-base font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
               fieldErrors.email
-                ? 'border border-rose-300 dark:border-rose-700 bg-rose-50/90 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                : 'bg-[#FCFAF6] dark:bg-[#0F172A]/85 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8] focus:border-[#B25B3E] dark:focus:border-[#E07A5F] focus:ring-2 focus:ring-[#B25B3E]/20'
+                ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
+                : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
             }`}
           />
           {fieldErrors.email && (
@@ -275,7 +276,7 @@ export default function SignIn() {
           <div className="flex justify-end mb-0.5 xs:mb-0 xs:absolute xs:right-0 xs:-top-0.5">
             <Link
               to="/forgot-password"
-              className="text-xs font-sans font-semibold text-[#B25B3E] dark:text-[#E07A5F] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+              className="text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             >
               Forgot password?
             </Link>
@@ -302,10 +303,10 @@ export default function SignIn() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:bg-[#E07A5F] dark:hover:bg-[#CA6A4F] text-[#FFFFFF] dark:text-[#0F172A] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+          className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
         >
           <span>{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
-          {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
+          {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
         </button>
       </form>
     </AuthEditorialShell>

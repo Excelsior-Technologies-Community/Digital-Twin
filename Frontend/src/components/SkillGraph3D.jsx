@@ -356,23 +356,23 @@ function SkillGraphFallbackCard({ candidateDisplayName, skills }) {
   }, [skills]);
 
   return (
-    <div className="w-full h-full overflow-y-auto p-4 sm:p-6 bg-[#F3EFE9] dark:bg-[#0F172A] flex transition-colors duration-300 select-text">
-      <div className="m-auto max-w-2xl w-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-4 sm:p-6 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 space-y-4">
-        <div className="bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] rounded-xl px-3 py-2 flex items-center gap-2.5">
-          <Network className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
-          <span className="text-xs font-medium text-[#5C5751] dark:text-[#CBD5E1]">
+    <div className="w-full h-full overflow-y-auto p-4 sm:p-6 bg-[#F7F8FC] dark:bg-[#0B0E17] flex transition-colors duration-300 select-text">
+      <div className="m-auto max-w-2xl w-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-black/25 space-y-4">
+        <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-3 py-2 flex items-center gap-2.5">
+          <Network className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span className="text-xs font-medium text-[#4E536B] dark:text-[#A3A9C2]">
             Interactive 3D view unavailable on this device
           </span>
         </div>
 
         <div className="min-w-0">
-          <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] block mb-0.5">
+          <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block mb-0.5">
             Verified Competency Map
           </span>
-          <h3 className="font-serif font-bold text-base sm:text-lg text-[#1D2B3A] dark:text-[#F8FAFC] break-words">
+          <h3 className="font-display font-bold tracking-tight text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] break-words">
             {candidateDisplayName}
           </h3>
-          <p className="text-xs text-[#6E6860] dark:text-[#94A3B8] mt-0.5">
+          <p className="text-xs text-[#6E748F] dark:text-[#7A819E] mt-0.5">
             Showing {skills.length} verified skills organized by domain
           </p>
         </div>
@@ -380,14 +380,14 @@ function SkillGraphFallbackCard({ candidateDisplayName, skills }) {
         <div className="space-y-3 pt-1">
           {groupedSkills.map(([category, domainSkills]) => (
             <div key={category} className="space-y-1.5">
-              <h4 className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8]">
+              <h4 className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
                 {category}
               </h4>
               <ul className="flex flex-wrap gap-1.5" aria-label={`${category} skills`}>
                 {domainSkills.map((skill) => (
                   <li
                     key={skill}
-                    className="max-w-full px-2.5 py-1 rounded-full text-xs font-sans font-medium bg-[#F3EFE9] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] break-words"
+                    className="max-w-full px-2.5 py-1 rounded-full text-xs font-sans font-medium bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] break-words"
                   >
                     {skill}
                   </li>
@@ -571,7 +571,7 @@ function SkillGraph3D({ resumeData }) {
         name: candidateDisplayName,
         role: 'Central Persona Core',
         category: 'Core Profile',
-        color: '#B25B3E',
+        color: isDarkMode ? '#8DB9F0' : '#2D295E',
         val: 22,
         isCenter: true
       }
@@ -583,7 +583,7 @@ function SkillGraph3D({ resumeData }) {
         name: skill,
         role: 'Verified Technical Competency',
         category: categorizeSkill(skill),
-        color: isDarkMode ? '#38BDF8' : '#1D2B3A',
+        color: isDarkMode ? '#8DB9F0' : '#4F6FA8',
         val: 11,
         isCenter: false
       });
@@ -774,17 +774,17 @@ function SkillGraph3D({ resumeData }) {
         ref={containerRef}
         role="region"
         aria-label="Interactive 3D Skill Graph"
-        className="relative w-full h-full flex items-center justify-center p-6 bg-[#F3EFE9] dark:bg-[#0F172A] transition-colors duration-300"
+        className="relative w-full h-full flex items-center justify-center p-6 bg-[#F7F8FC] dark:bg-[#0B0E17] transition-colors duration-300"
       >
-        <div className="max-w-sm w-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 text-center space-y-3 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30">
-          <div aria-hidden="true" className="w-11 h-11 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center mx-auto">
-            <Network className="w-5 h-5" aria-hidden="true" />
+        <div className="max-w-sm w-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 text-center space-y-3 shadow-sm dark:shadow-black/25">
+          <div aria-hidden="true" className="w-11 h-11 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center mx-auto">
+            <Network className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <h3 className="font-serif font-bold text-base text-[#1D2B3A] dark:text-[#F8FAFC]">
+          <h3 className="font-display font-bold tracking-tight text-base text-[#111322] dark:text-[#F4F6FB]">
             Skill Constellation Pending
           </h3>
-          <p className="text-xs sm:text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
-            No technical skills extracted yet — add skills in Resume Builder to populate your 3D Skill Graph.
+          <p className="text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+            No technical skills extracted yet &mdash; add skills in Resume Builder to populate your 3D Skill Graph.
           </p>
         </div>
       </div>
@@ -796,7 +796,7 @@ function SkillGraph3D({ resumeData }) {
       ref={containerRef}
       role="region"
       aria-label="Interactive 3D Skill Graph"
-      className="relative w-full h-full overflow-hidden select-none bg-[#F3EFE9] dark:bg-[#0F172A] transition-colors duration-300"
+      className="relative w-full h-full overflow-hidden select-none bg-[#F7F8FC] dark:bg-[#0B0E17] transition-colors duration-300"
     >
       {isWebGLUnavailable ? (
         <SkillGraphFallbackCard
@@ -819,11 +819,11 @@ function SkillGraph3D({ resumeData }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.35, ease: 'easeOut' } }}
-            className="absolute inset-0 flex flex-col items-center justify-center bg-[#F3EFE9] dark:bg-[#0F172A] z-20 pointer-events-none transition-colors duration-300"
+            className="absolute inset-0 flex flex-col items-center justify-center bg-[#F7F8FC] dark:bg-[#0B0E17] z-20 pointer-events-none transition-colors duration-300"
           >
             <div className="relative flex items-center justify-center w-16 h-16 mb-3">
               <motion.div
-                className="absolute inset-0 rounded-full border-2 border-[#B25B3E]/30 dark:border-[#B25B3E]/40"
+                className="absolute inset-0 rounded-full border-2 border-[#2D295E]/25 dark:border-[#8DB9F0]/35"
                 animate={{
                   scale: [1, 1.4, 1],
                   opacity: [0.6, 0.15, 0.6]
@@ -835,7 +835,7 @@ function SkillGraph3D({ resumeData }) {
                 }}
               />
               <motion.div
-                className="w-10 h-10 rounded-full border border-[#B25B3E]/60 dark:border-[#B25B3E]/70 bg-[#B25B3E]/10 dark:bg-[#B25B3E]/20 flex items-center justify-center"
+                className="w-10 h-10 rounded-full border border-[#2D295E]/55 dark:border-[#8DB9F0]/65 bg-[#2D295E]/10 dark:bg-[#8DB9F0]/15 flex items-center justify-center"
                 animate={{
                   scale: [0.92, 1.06, 0.92]
                 }}
@@ -845,10 +845,10 @@ function SkillGraph3D({ resumeData }) {
                   ease: 'easeInOut'
                 }}
               >
-                <div className="w-3.5 h-3.5 rounded-full bg-[#B25B3E] shadow-[0_0_12px_rgba(178,91,62,0.6)]" />
+                <div className="w-3.5 h-3.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0]" />
               </motion.div>
             </div>
-            <span className="text-xs font-serif tracking-wide text-[#5C5751] dark:text-[#CBD5E1]">
+            <span className="text-xs font-display font-medium tracking-wide text-[#4E536B] dark:text-[#A3A9C2]">
               Initializing 3D spatial canvas...
             </span>
           </motion.div>
@@ -872,39 +872,55 @@ function SkillGraph3D({ resumeData }) {
             width={dimensions.width}
             height={dimensions.height}
             graphData={graphData}
-            backgroundColor={isDarkMode ? '#0F172A' : '#F3EFE9'}
+            backgroundColor={isDarkMode ? '#0B0E17' : '#F7F8FC'}
             nodeColor={(node) => {
-              if (node.isCenter) return '#B25B3E';
+              if (node.isCenter) {
+                if (selectedNode && selectedNode.id === node.id) {
+                  return isDarkMode ? '#F5B69E' : '#D98263';
+                }
+                return isDarkMode ? '#8DB9F0' : '#2D295E';
+              }
               const isMatch = activeCategory === 'All' || node.category === activeCategory;
               if (isMatch) {
                 if (selectedNode && selectedNode.id === node.id) {
-                  return '#B25B3E';
+                  return isDarkMode ? '#F5B69E' : '#D98263';
                 }
-                return isDarkMode ? '#38BDF8' : '#1D2B3A';
+                return isDarkMode ? '#8DB9F0' : '#4F6FA8';
               }
-              return isDarkMode ? 'rgba(56, 189, 248, 0.15)' : 'rgba(29, 43, 58, 0.15)';
+              return isDarkMode ? 'rgba(141, 185, 240, 0.16)' : 'rgba(79, 111, 168, 0.16)';
             }}
             nodeVal={(node) => node.val}
             nodeResolution={dimensions.width > 0 && dimensions.width < 500 ? 14 : 24}
             linkColor={(link) => {
-              if (activeCategory === 'All') {
-                return isDarkMode ? '#334155' : '#E5E1D8';
-              }
               const sourceNode = typeof link.source === 'object' ? link.source : graphData.nodes.find((n) => n.id === link.source);
               const targetNode = typeof link.target === 'object' ? link.target : graphData.nodes.find((n) => n.id === link.target);
+              const touchesSelected =
+                selectedNode &&
+                ((sourceNode && sourceNode.id === selectedNode.id) || (targetNode && targetNode.id === selectedNode.id));
+              if (activeCategory === 'All') {
+                if (touchesSelected) {
+                  return isDarkMode ? '#F5B69E' : '#D98263';
+                }
+                return isDarkMode ? '#23293D' : '#D8DCEC';
+              }
               const isMatch =
                 sourceNode &&
                 (sourceNode.isCenter || sourceNode.category === activeCategory) &&
                 targetNode &&
                 (targetNode.isCenter || targetNode.category === activeCategory);
               return isMatch
-                ? isDarkMode ? '#38BDF8' : '#B25B3E'
-                : isDarkMode ? 'rgba(51, 65, 85, 0.15)' : 'rgba(229, 225, 216, 0.2)';
+                ? isDarkMode ? '#F5B69E' : '#D98263'
+                : isDarkMode ? 'rgba(35, 41, 61, 0.2)' : 'rgba(216, 220, 236, 0.25)';
             }}
             linkWidth={(link) => {
-              if (activeCategory === 'All') return 1.5;
               const sourceNode = typeof link.source === 'object' ? link.source : graphData.nodes.find((n) => n.id === link.source);
               const targetNode = typeof link.target === 'object' ? link.target : graphData.nodes.find((n) => n.id === link.target);
+              if (activeCategory === 'All') {
+                const touchesSelected =
+                  selectedNode &&
+                  ((sourceNode && sourceNode.id === selectedNode.id) || (targetNode && targetNode.id === selectedNode.id));
+                return touchesSelected ? 2 : 1.5;
+              }
               const isMatch =
                 sourceNode &&
                 (sourceNode.isCenter || sourceNode.category === activeCategory) &&
@@ -938,24 +954,28 @@ function SkillGraph3D({ resumeData }) {
               const sprite = new SpriteText(labelText);
 
               if (isSelected) {
-                sprite.color = '#FFFFFF';
-                sprite.backgroundColor = '#B25B3E';
-                sprite.borderColor = '#B25B3E';
+                sprite.color = isDarkMode ? '#0B0E17' : '#111322';
+                sprite.backgroundColor = isDarkMode ? '#F5B69E' : '#D98263';
+                sprite.borderColor = isDarkMode ? '#F5B69E' : '#D98263';
+              } else if (node.isCenter && isMatch) {
+                sprite.color = isDarkMode ? '#0B0E17' : '#FFFFFF';
+                sprite.backgroundColor = isDarkMode ? '#8DB9F0' : '#2D295E';
+                sprite.borderColor = isDarkMode ? '#8DB9F0' : '#2D295E';
               } else if (isMatch) {
-                sprite.color = isDarkMode ? '#F8FAFC' : '#1D2B3A';
-                sprite.backgroundColor = isDarkMode ? '#1E293B' : '#FCFAF6';
-                sprite.borderColor = isDarkMode ? '#334155' : '#E5E1D8';
+                sprite.color = isDarkMode ? '#F4F6FB' : '#111322';
+                sprite.backgroundColor = isDarkMode ? '#131724' : '#FFFFFF';
+                sprite.borderColor = isDarkMode ? '#23293D' : '#E2E5F0';
               } else {
-                sprite.color = isDarkMode ? 'rgba(248, 250, 252, 0.2)' : 'rgba(29, 43, 58, 0.2)';
-                sprite.backgroundColor = isDarkMode ? 'rgba(30, 41, 59, 0.2)' : 'rgba(252, 250, 246, 0.2)';
-                sprite.borderColor = isDarkMode ? 'rgba(51, 65, 85, 0.2)' : 'rgba(229, 225, 216, 0.2)';
+                sprite.color = isDarkMode ? 'rgba(244, 246, 251, 0.22)' : 'rgba(17, 19, 34, 0.22)';
+                sprite.backgroundColor = isDarkMode ? 'rgba(19, 23, 36, 0.22)' : 'rgba(255, 255, 255, 0.25)';
+                sprite.borderColor = isDarkMode ? 'rgba(35, 41, 61, 0.22)' : 'rgba(226, 229, 240, 0.25)';
               }
 
               sprite.borderWidth = 1;
               sprite.padding = [4, 2];
               sprite.borderRadius = 4;
               sprite.textHeight = node.isCenter ? 5.5 : 4;
-              sprite.fontFace = 'DM Sans, sans-serif';
+              sprite.fontFace = 'Inter, sans-serif';
               sprite.fontWeight = 'bold';
               sprite.position.y = node.isCenter ? -16 : -11;
 
@@ -989,10 +1009,10 @@ function SkillGraph3D({ resumeData }) {
                     setSelectedNode(null);
                   }}
                   aria-pressed={isActive}
-                  className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-sans font-medium transition-all duration-150 border select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
+                  className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-sans font-medium transition-all duration-150 border select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                     isActive
-                      ? 'bg-[#B25B3E] text-white border-[#B25B3E] shadow-sm'
-                      : 'bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] hover:border-[#D5CFC4] dark:hover:border-[#475569] border-[#E5E1D8] dark:border-[#334155] backdrop-blur-md shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30'
+                      ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0] shadow-sm'
+                      : 'bg-white/92 dark:bg-[#131724]/92 text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:border-[#CFD4E6] dark:hover:border-[#323A54] border-[#E2E5F0] dark:border-[#23293D] backdrop-blur-md shadow-xs'
                   }`}
                 >
                   {cat}
@@ -1009,20 +1029,20 @@ function SkillGraph3D({ resumeData }) {
               onClick={() => setIsTouchInteractive(false)}
               aria-pressed={isTouchInteractive}
               aria-label="Lock 3D canvas and restore page scrolling"
-              className="lg:hidden min-h-[34px] sm:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 transition-colors flex items-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+              className="lg:hidden min-h-[34px] sm:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-colors flex items-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             >
-              <Lock className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+              <Lock className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
               <span>Lock Scroll</span>
             </button>
           )}
           <button
             type="button"
             onClick={handleResetCamera}
-            className="min-w-[34px] min-h-[34px] sm:min-h-[32px] p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 transition-colors flex items-center justify-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+            className="min-w-[34px] min-h-[34px] sm:min-h-[32px] p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-colors flex items-center justify-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             title="Reset 3D graph view"
             aria-label="Reset 3D graph view"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
             <span className="hidden sm:inline">Reset View</span>
           </button>
         </div>
@@ -1035,14 +1055,14 @@ function SkillGraph3D({ resumeData }) {
             animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-3 bottom-3 top-auto w-auto max-h-[54%] overflow-y-auto sm:top-14 sm:bottom-auto sm:left-auto sm:right-4 sm:w-72 sm:max-h-[calc(100%-5rem)] bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-2xl p-3.5 sm:p-4 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/40 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] z-20 pointer-events-auto"
+            className="absolute inset-x-3 bottom-3 top-auto w-auto max-h-[54%] overflow-y-auto sm:top-14 sm:bottom-auto sm:left-auto sm:right-4 sm:w-72 sm:max-h-[calc(100%-5rem)] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-3.5 sm:p-4 shadow-lg dark:shadow-black/40 z-20 pointer-events-auto"
           >
             <div className="flex items-start justify-between gap-2 mb-2.5">
               <div className="min-w-0">
-                <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F] block truncate">
+                <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block truncate">
                   {selectedNode.category || (selectedNode.isCenter ? 'Core Profile' : 'Technical Skill')}
                 </span>
-                <h4 className="font-serif font-bold text-base text-[#1D2B3A] dark:text-[#F8FAFC] truncate">
+                <h4 className="font-display font-bold tracking-tight text-base text-[#111322] dark:text-[#F4F6FB] truncate">
                   {selectedNode.name || selectedNode.id}
                 </h4>
               </div>
@@ -1050,24 +1070,24 @@ function SkillGraph3D({ resumeData }) {
                 type="button"
                 onClick={() => setSelectedNode(null)}
                 aria-label="Close skill details"
-                className="min-w-[32px] min-h-[32px] flex items-center justify-center shrink-0 rounded-xl text-[#5C5751] hover:text-[#1D2B3A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                className="min-w-[32px] min-h-[32px] flex items-center justify-center shrink-0 rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#7A819E] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
             <div className="mb-3">
-              <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-1">
+              <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1">
                 {selectedNode.isCenter ? 'Candidate Profile' : 'Resume Context'}
               </span>
-              <div className="bg-[#F3EFE9]/80 dark:bg-[#0F172A]/75 border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-2.5 text-xs text-[#1D2B3A] dark:text-[#CBD5E1] leading-relaxed max-h-28 overflow-y-auto">
+              <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-2.5 text-xs text-[#111322] dark:text-[#A3A9C2] leading-relaxed max-h-28 overflow-y-auto">
                 {getResumeSnippet(selectedNode)}
               </div>
             </div>
 
             {siblingSkills.length > 0 && (
               <div>
-                <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-1.5">
+                <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1.5">
                   Related Skills in Domain
                 </span>
                 <div className="flex flex-wrap gap-1">
@@ -1076,7 +1096,7 @@ function SkillGraph3D({ resumeData }) {
                       key={sibling.id}
                       type="button"
                       onClick={() => handleSiblingClick(sibling)}
-                      className="px-2 py-0.5 rounded-full text-[10px] font-sans font-medium bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#B25B3E] hover:text-[#FFFFFF] dark:hover:bg-[#E07A5F] dark:hover:text-[#0F172A] hover:border-[#B25B3E] dark:hover:border-[#E07A5F] text-[#1D2B3A] dark:text-[#CBD5E1] border border-[#E5E1D8] dark:border-[#334155] transition-colors active:scale-95"
+                      className="px-2 py-0.5 rounded-full text-[10px] font-sans font-medium bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#2D295E] hover:text-white dark:hover:bg-[#8DB9F0] dark:hover:text-[#0B0E17] hover:border-[#2D295E] dark:hover:border-[#8DB9F0] text-[#111322] dark:text-[#A3A9C2] border border-[#E2E5F0] dark:border-[#23293D] transition-colors active:scale-95"
                     >
                       {sibling.name}
                     </button>
@@ -1088,18 +1108,18 @@ function SkillGraph3D({ resumeData }) {
         )}
       </AnimatePresence>
 
-      <div className="absolute bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pointer-events-none text-[10px] sm:text-[11px] font-sans">
-        <div className="flex items-center gap-2.5 sm:gap-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 pointer-events-auto min-w-0 max-w-full">
+      <div className="absolute bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pointer-events-none text-[10px] sm:text-[11px] font-mono">
+        <div className="flex items-center gap-2.5 sm:gap-3 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E2E5F0] dark:border-[#23293D] shadow-xs pointer-events-auto min-w-0 max-w-full">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#B25B3E] shrink-0"></span>
-            <span className="text-[#1D2B3A] dark:text-[#F8FAFC] font-semibold truncate max-w-[120px] sm:max-w-[200px] lg:max-w-none">
+            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] shrink-0"></span>
+            <span className="font-sans text-[#111322] dark:text-[#F4F6FB] font-semibold truncate max-w-[120px] sm:max-w-[200px] lg:max-w-none">
               {candidateDisplayName}
             </span>
           </div>
-          <span aria-hidden="true" className="text-[#E5E1D8] dark:text-[#334155] shrink-0">&bull;</span>
+          <span aria-hidden="true" className="text-[#CFD4E6] dark:text-[#323A54] shrink-0">&bull;</span>
           <div className="flex items-center gap-1.5 shrink-0">
-            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#1D2B3A] dark:bg-[#38BDF8] shrink-0"></span>
-            <span className="text-[#5C5751] dark:text-[#CBD5E1]">
+            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#4F6FA8] dark:bg-[#F5B69E] shrink-0"></span>
+            <span className="text-[#4E536B] dark:text-[#A3A9C2]">
               {totalSkillCount > MAX_GRAPH_SKILLS
                 ? `Showing ${MAX_GRAPH_SKILLS} of ${totalSkillCount} skills`
                 : `Skills & Systems (${graphData.nodes.length - 1})`}
@@ -1107,18 +1127,18 @@ function SkillGraph3D({ resumeData }) {
           </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-2 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 text-[#6E6860] dark:text-[#94A3B8]">
+        <div className="hidden md:flex items-center gap-2 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E2E5F0] dark:border-[#23293D] shadow-xs text-[#6E748F] dark:text-[#7A819E]">
           <span>Rotate: Left Click + Drag</span>
-          <span aria-hidden="true" className="text-[#E5E1D8] dark:text-[#334155]">&bull;</span>
+          <span aria-hidden="true" className="text-[#CFD4E6] dark:text-[#323A54]">&bull;</span>
           <span>Zoom: Scroll</span>
-          <span aria-hidden="true" className="text-[#E5E1D8] dark:text-[#334155]">&bull;</span>
+          <span aria-hidden="true" className="text-[#CFD4E6] dark:text-[#323A54]">&bull;</span>
           <span>Pan: Right Click</span>
         </div>
       </div>
 
       {!isTouchInteractive && (
         <div
-          className="absolute inset-0 z-10 lg:hidden flex items-end justify-center pb-12 pointer-events-auto bg-[#1D2B3A]/15 dark:bg-black/25 backdrop-blur-[1px]"
+          className="absolute inset-0 z-10 lg:hidden flex items-end justify-center pb-12 pointer-events-auto bg-[#111322]/15 dark:bg-black/30 backdrop-blur-[1px]"
           style={{ touchAction: 'pan-y' }}
           onClick={() => setIsTouchInteractive(true)}
         >
@@ -1128,9 +1148,9 @@ function SkillGraph3D({ resumeData }) {
               e.stopPropagation();
               setIsTouchInteractive(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 text-xs font-sans font-medium text-[#1D2B3A] dark:text-[#F8FAFC] active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] shadow-sm text-xs font-sans font-medium text-[#111322] dark:text-[#F4F6FB] active:scale-95 transition-all"
           >
-            <Move3d className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+            <Move3d className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
             <span>Tap to Interact with 3D Graph</span>
           </button>
         </div>

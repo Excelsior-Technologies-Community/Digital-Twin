@@ -247,8 +247,8 @@ export default function ForgotPassword() {
 
   const leftPanel = (
     <div className="flex flex-col justify-between gap-8 h-full">
-      <div className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30">
-        <p className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] mb-5">
+      <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+        <p className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-5">
           CREDENTIAL RECOVERY PROTOCOL
         </p>
 
@@ -265,8 +265,8 @@ export default function ForgotPassword() {
                     aria-hidden="true"
                     className={`absolute left-[15px] top-8 bottom-0 w-px transition-colors ${
                       isCompleted
-                        ? 'bg-[#047857]/45 dark:bg-[#10B981]/45'
-                        : 'bg-[#E5E1D8] dark:bg-[#334155]'
+                        ? 'bg-[#059669]/45 dark:bg-[#34D399]/45'
+                        : 'bg-[#E2E5F0] dark:bg-[#23293D]'
                     }`}
                   />
                 )}
@@ -275,10 +275,10 @@ export default function ForgotPassword() {
                   aria-hidden="true"
                   className={`relative z-10 w-8 h-8 rounded-lg border flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-colors ${
                     isCompleted
-                      ? 'bg-[#047857]/10 dark:bg-[#10B981]/15 border-[#047857]/40 dark:border-[#10B981]/45 text-[#047857] dark:text-[#34D399]'
+                      ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-[#059669] dark:text-[#34D399]'
                       : isActive
-                        ? 'bg-[#B25B3E]/12 dark:bg-[#E07A5F]/15 border-[#B25B3E] dark:border-[#E07A5F] text-[#B25B3E] dark:text-[#E07A5F]'
-                        : 'bg-[#F3EFE9] dark:bg-[#0F172A] border-[#E5E1D8] dark:border-[#334155] text-[#6E6860] dark:text-[#94A3B8]'
+                        ? 'bg-[#FFF1EB] dark:bg-[#F5B69E]/15 border-[#F5B69E] dark:border-[#F5B69E]/45 text-[#8C3F24] dark:text-[#F5B69E]'
+                        : 'bg-[#EEF0F8] dark:bg-[#1B2032] border-[#E2E5F0] dark:border-[#23293D] text-[#6E748F] dark:text-[#7A819E]'
                   }`}
                 >
                   {step.num}
@@ -286,17 +286,17 @@ export default function ForgotPassword() {
 
                 <div className="min-w-0 pt-0.5">
                   <p
-                    className={`font-serif font-bold text-sm sm:text-base transition-colors ${
+                    className={`font-display font-bold text-sm sm:text-base tracking-tight transition-colors ${
                       isCompleted
-                        ? 'text-[#047857] dark:text-[#34D399]'
+                        ? 'text-[#059669] dark:text-[#34D399]'
                         : isActive
-                          ? 'text-[#1D2B3A] dark:text-[#F8FAFC]'
-                          : 'text-[#5C5751] dark:text-[#CBD5E1]'
+                          ? 'text-[#111322] dark:text-[#F4F6FB]'
+                          : 'text-[#4E536B] dark:text-[#A3A9C2]'
                     }`}
                   >
                     {step.title}
                   </p>
-                  <p className="text-xs text-[#6E6860] dark:text-[#94A3B8] leading-relaxed mt-0.5">
+                  <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] leading-relaxed mt-0.5">
                     {step.desc}
                   </p>
                 </div>
@@ -306,18 +306,18 @@ export default function ForgotPassword() {
         </ol>
       </div>
 
-      <p className="hidden lg:block font-mono text-[11px] text-[#6E6860] dark:text-[#94A3B8] tracking-wide">
-        TIME-BOUND 6-DIGIT VERIFICATION • ZERO PLAINTEXT SECRETS
+      <p className="hidden lg:block font-mono text-[11px] text-[#6E748F] dark:text-[#7A819E] tracking-wide">
+        TIME-BOUND 6-DIGIT VERIFICATION · ZERO PLAINTEXT SECRETS
       </p>
     </div>
   );
 
   const mobileCompactSummary = (
-    <div className="flex items-center justify-between gap-3 bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-xl px-3.5 py-2.5">
-      <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#B25B3E] dark:text-[#E07A5F]">
+    <div className="flex items-center justify-between gap-3 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-3.5 py-2.5">
+      <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
         RECOVERY STEP {recoverySteps[stageIndex].num} OF 03
       </span>
-      <span className="font-sans text-xs font-medium text-[#1D2B3A] dark:text-[#F8FAFC] truncate">
+      <span className="font-sans text-xs font-medium text-[#111322] dark:text-[#F4F6FB] truncate">
         {recoverySteps[stageIndex].title}
       </span>
     </div>
@@ -376,7 +376,7 @@ export default function ForgotPassword() {
             Remembered your credentials?{' '}
             <Link
               to="/sign-in"
-              className="font-semibold text-[#B25B3E] dark:text-[#E07A5F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded"
+              className="font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
             >
               Return to sign in
             </Link>
@@ -388,9 +388,9 @@ export default function ForgotPassword() {
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-5 p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs sm:text-sm text-rose-800 dark:text-rose-200"
+          className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs sm:text-sm text-rose-700 dark:text-rose-300"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" aria-hidden="true" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" strokeWidth={1.75} aria-hidden="true" />
           <p className="font-medium leading-relaxed">{formError}</p>
         </div>
       )}
@@ -407,9 +407,9 @@ export default function ForgotPassword() {
             <div>
               <label
                 htmlFor="forgot-email"
-                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8] block mb-2"
+                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
               >
-                Registered Email <span className="text-[#B25B3E] dark:text-[#E07A5F]">*</span>
+                Registered Email <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
               </label>
               <input
                 id="forgot-email"
@@ -429,8 +429,8 @@ export default function ForgotPassword() {
                 aria-describedby={fieldErrors.email ? 'forgot-email-error' : undefined}
                 className={`w-full rounded-xl px-4 py-3 text-sm sm:text-base font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
                   fieldErrors.email
-                    ? 'border border-rose-300 dark:border-rose-700 bg-rose-50/90 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                    : 'bg-[#FCFAF6] dark:bg-[#0F172A]/85 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8] focus:border-[#B25B3E] dark:focus:border-[#E07A5F] focus:ring-2 focus:ring-[#B25B3E]/20'
+                    ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
+                    : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
                 }`}
               />
               {fieldErrors.email && (
@@ -443,10 +443,10 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:bg-[#E07A5F] dark:hover:bg-[#CA6A4F] text-[#FFFFFF] dark:text-[#0F172A] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+              className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
             >
               <span>{isSubmitting ? 'Sending Reset Code...' : 'Send Reset Code'}</span>
-              {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
+              {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             </button>
           </motion.form>
         )}
@@ -459,10 +459,10 @@ export default function ForgotPassword() {
             {...stageMotion}
             className="space-y-4"
           >
-            <div className="rounded-xl bg-[#F3EFE9] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] px-4 py-3 flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] px-4 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Mail className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
-                <span className="font-mono text-xs text-[#1D2B3A] dark:text-[#F8FAFC] truncate">
+                <Mail className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="font-mono text-xs text-[#111322] dark:text-[#F4F6FB] truncate">
                   {normalizedEmail}
                 </span>
               </div>
@@ -474,7 +474,7 @@ export default function ForgotPassword() {
                   setFieldErrors({});
                   setStage('identify');
                 }}
-                className="shrink-0 min-h-[36px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#B25B3E] dark:text-[#E07A5F] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                className="shrink-0 min-h-[36px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
                 Change email
               </button>
@@ -544,10 +544,10 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[44px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:bg-[#E07A5F] dark:hover:bg-[#CA6A4F] text-[#FFFFFF] dark:text-[#0F172A] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+              className="w-full min-h-[44px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
             >
               <span>{isSubmitting ? 'Updating Password...' : 'Update Password'}</span>
-              {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
+              {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             </button>
           </motion.form>
         )}
@@ -556,20 +556,20 @@ export default function ForgotPassword() {
           <motion.div
             key="forgot-stage-done"
             {...stageMotion}
-            className="bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 space-y-5 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30"
+            className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 space-y-5 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#047857]/10 dark:bg-[#10B981]/15 border border-[#047857]/25 dark:border-[#10B981]/30 text-[#047857] dark:text-[#34D399] font-mono font-bold text-[10px] uppercase tracking-widest">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono font-bold text-[10px] uppercase tracking-widest">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>CREDENTIAL UPDATED</span>
             </div>
 
             <div className="space-y-2">
-              <h2 className="font-serif font-bold text-xl text-[#1D2B3A] dark:text-[#F8FAFC]">
+              <h2 className="font-display font-bold text-xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 Your password has been reset
               </h2>
-              <p className="text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
+              <p className="font-sans text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
                 Your updated password is now active for{' '}
-                <span className="font-mono text-xs text-[#1D2B3A] dark:text-[#F8FAFC]">
+                <span className="font-mono text-xs text-[#111322] dark:text-[#F4F6FB]">
                   {normalizedEmail}
                 </span>
                 . Sign in to return to your workspace.
@@ -583,10 +583,10 @@ export default function ForgotPassword() {
                   state: { resetEmail: normalizedEmail },
                 })
               }
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#B25B3E] hover:bg-[#9E4D32] dark:bg-[#E07A5F] dark:hover:bg-[#CA6A4F] text-[#FFFFFF] dark:text-[#0F172A] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
               <span>Sign In With New Password</span>
-              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </motion.div>
         )}

@@ -54,28 +54,28 @@ class ErrorBoundary extends Component {
       return (
         <main
           role="main"
-          className="min-h-screen bg-[#F7F4EF] dark:bg-[#0F172A] text-[#1D2B3A] dark:text-[#F8FAFC] flex items-center justify-center px-4 py-12 font-sans transition-colors duration-300"
+          className="min-h-screen bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] flex items-center justify-center px-4 py-12 font-sans transition-colors duration-300"
         >
           <section
             role="alert"
             aria-labelledby="error-boundary-heading"
-            className="w-full max-w-md bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 sm:p-8 text-center shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30"
+            className="w-full max-w-md bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 sm:p-8 text-center shadow-[0_10px_30px_-14px_rgba(17,19,34,0.08)] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.5)]"
           >
             <div
               aria-hidden="true"
-              className="w-12 h-12 rounded-2xl bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#B25B3E] dark:text-[#E07A5F] flex items-center justify-center mx-auto mb-5"
+              className="w-12 h-12 rounded-2xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center mx-auto mb-5"
             >
-              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+              <AlertTriangle className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
 
             <h1
               id="error-boundary-heading"
-              className="font-serif font-bold text-2xl sm:text-3xl text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight mb-2.5"
+              className="font-display font-bold text-2xl sm:text-3xl text-[#111322] dark:text-[#F4F6FB] tracking-tight mb-2.5"
             >
               Something went wrong.
             </h1>
 
-            <p className="text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed mb-6">
+            <p className="font-sans text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mb-6">
               An unexpected display issue interrupted this view, so please reload or return home to continue.
             </p>
 
@@ -83,18 +83,18 @@ class ErrorBoundary extends Component {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#B25B3E] hover:bg-[#994A30] dark:bg-[#E07A5F] dark:hover:bg-[#CA6A4F] text-[#FFFFFF] dark:text-[#0F172A] font-sans font-semibold text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] dark:focus-visible:ring-offset-[#1E293B]"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] font-sans font-semibold text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
               >
-                <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <RefreshCw className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Reload Page</span>
               </button>
 
               <button
                 type="button"
                 onClick={this.handleReturnHome}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] text-[#1D2B3A] dark:text-[#F8FAFC] border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] font-sans font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] dark:focus-visible:ring-offset-[#1E293B]"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] font-sans font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
               >
-                <Home className="w-4 h-4 shrink-0 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+                <Home className="w-4 h-4 shrink-0 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Return Home</span>
               </button>
             </div>

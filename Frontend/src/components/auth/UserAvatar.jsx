@@ -32,12 +32,12 @@ export default function UserAvatar({
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
   const resolvedSrc = resolveAssetUrl(avatarUrl);
   const shouldRenderImage = Boolean(resolvedSrc && failedSrc !== resolvedSrc);
-  const ringClass = showRing ? 'ring-1 ring-[#1D2B3A]/10 dark:ring-white/15' : '';
+  const ringClass = showRing ? 'ring-1 ring-[#E2E5F0] dark:ring-[#23293D]' : '';
 
   if (shouldRenderImage) {
     return (
       <span
-        className={`relative inline-flex shrink-0 overflow-hidden border border-[#E5E1D8] dark:border-[#334155] bg-[#F3EFE9] dark:bg-[#0F172A] select-none ${sizeClass} ${ringClass} ${className}`}
+        className={`relative inline-flex shrink-0 overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] select-none ${sizeClass} ${ringClass} ${className}`}
       >
         <img
           src={resolvedSrc}
@@ -51,8 +51,8 @@ export default function UserAvatar({
 
   const fallbackPalette =
     variant === 'trigger'
-      ? 'bg-[#B25B3E]/12 dark:bg-[#E07A5F]/15 text-[#B25B3E] dark:text-[#E07A5F] font-serif font-semibold'
-      : 'bg-[#1D2B3A] dark:bg-[#F8FAFC] text-[#FCFAF6] dark:text-[#0F172A] border border-[#1D2B3A]/15 dark:border-white/20 font-serif font-bold shadow-2xs';
+      ? 'bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] border border-[#E2E5F0] dark:border-[#23293D] font-display font-semibold tracking-tight'
+      : 'bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] border border-[#2D295E]/15 dark:border-[#8DB9F0]/25 font-display font-bold tracking-tight shadow-2xs';
 
   return (
     <span

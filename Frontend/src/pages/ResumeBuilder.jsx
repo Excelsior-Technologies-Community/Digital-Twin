@@ -48,20 +48,20 @@ function SkillInputRow({ value, error, onChange, onSubmit, surfaceClassName, wra
           placeholder="Add skill or highlight..."
           aria-label="Add skill or highlight"
           aria-invalid={Boolean(error)}
-          className={`flex-1 min-w-0 ${surfaceClassName} border rounded-xl px-3 py-2 text-xs text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8] focus:ring-2 outline-none transition-all font-sans ${
+          className={`flex-1 min-w-0 ${surfaceClassName} border rounded-xl px-3 py-2 text-xs text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:ring-2 outline-none transition-all font-sans ${
             error
               ? 'border-rose-400 dark:border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/20'
-              : 'border-[#E5E1D8] dark:border-[#334155] focus:border-[#B25B3E] focus:ring-[#B25B3E]/20'
+              : 'border-[#E2E5F0] dark:border-[#23293D] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
           }`}
         />
         <button
           type="submit"
           aria-label="Add Skill"
-          className={`bg-[#1D2B3A] hover:bg-[#15202C] text-[#FFFFFF] dark:bg-[#B25B3E] dark:hover:bg-[#C46546] p-2 rounded-xl transition-all duration-150 ease-out active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
+          className={`bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] p-2 rounded-xl transition-all duration-150 ease-out active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
             !value.trim() ? 'opacity-65' : ''
           }`}
         >
-          <Plus className="w-4 h-4" aria-hidden="true" />
+          <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </form>
       {error && (
@@ -684,82 +684,82 @@ const ResumeBuilder = () => {
         role="status"
         aria-busy="true"
         aria-label="Loading Resume Studio"
-        className="min-h-[100dvh] bg-[#F7F4EF] dark:bg-[#0F172A] flex flex-col md:flex-row font-sans transition-colors"
+        className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] flex flex-col md:flex-row font-sans transition-colors"
       >
         <span className="sr-only">Loading Resume Studio...</span>
 
-        <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 border-b border-[#E5E1D8] dark:border-[#334155]">
-          <div className="h-5 w-32 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-          <div className="h-9 w-9 rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+        <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-[#131724]/95 border-b border-[#E2E5F0] dark:border-[#23293D]">
+          <div className="h-5 w-32 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+          <div className="h-9 w-9 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
         </div>
 
-        <aside className="hidden md:flex md:w-[272px] lg:w-[340px] xl:w-[360px] bg-[#FCFAF6] dark:bg-[#1E293B] p-5 lg:p-6 border-r border-[#E5E1D8] dark:border-[#334155] flex-col shrink-0 gap-5">
+        <aside className="hidden md:flex md:w-[272px] lg:w-[340px] xl:w-[360px] bg-white dark:bg-[#131724] p-5 lg:p-6 border-r border-[#E2E5F0] dark:border-[#23293D] flex-col shrink-0 gap-5">
           <div className="flex items-center justify-between">
-            <div className="h-4 w-28 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-            <div className="h-9 w-9 rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+            <div className="h-4 w-28 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+            <div className="h-9 w-9 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
           </div>
 
-          <div className="h-7 w-40 rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+          <div className="h-7 w-40 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
 
           <div className="space-y-2">
-            <div className="h-3 w-28 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-            <div className="h-11 w-full rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-            <div className="h-11 w-full rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+            <div className="h-3 w-28 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+            <div className="h-11 w-full rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+            <div className="h-11 w-full rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
           </div>
 
           <div className="flex-1 space-y-3">
-            <div className="rounded-xl bg-[#F3EFE9]/80 dark:bg-[#0F172A]/75 border border-[#E5E1D8] dark:border-[#334155] p-3.5 space-y-2.5">
-              <div className="h-3 w-32 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-              <div className="h-24 w-full rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+            <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-3.5 space-y-2.5">
+              <div className="h-3 w-32 rounded bg-[#E5E8F5] dark:bg-[#232940] animate-pulse motion-reduce:animate-none" />
+              <div className="h-24 w-full rounded-xl bg-[#E5E8F5] dark:bg-[#232940] animate-pulse motion-reduce:animate-none" />
             </div>
-            <div className="rounded-xl bg-[#F3EFE9]/80 dark:bg-[#0F172A]/75 border border-[#E5E1D8] dark:border-[#334155] p-3.5">
-              <div className="h-4 w-36 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+            <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-3.5">
+              <div className="h-4 w-36 rounded bg-[#E5E8F5] dark:bg-[#232940] animate-pulse motion-reduce:animate-none" />
             </div>
-            <div className="rounded-xl bg-[#F3EFE9]/80 dark:bg-[#0F172A]/75 border border-[#E5E1D8] dark:border-[#334155] p-3.5">
-              <div className="h-4 w-28 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+            <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-3.5">
+              <div className="h-4 w-28 rounded bg-[#E5E8F5] dark:bg-[#232940] animate-pulse motion-reduce:animate-none" />
             </div>
           </div>
 
           <div className="space-y-2.5">
-            <div className="h-11 w-full rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-            <div className="h-12 w-full rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+            <div className="h-11 w-full rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+            <div className="h-12 w-full rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
           </div>
         </aside>
 
         <main className="flex-1 min-w-0 flex flex-col items-center p-4 sm:p-6 md:p-8 gap-5">
           <div className="hidden md:flex items-center gap-2">
-            <div className="h-10 w-56 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] animate-pulse motion-reduce:animate-none" />
-            <div className="h-10 w-14 rounded-xl bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] animate-pulse motion-reduce:animate-none" />
+            <div className="h-10 w-56 rounded-xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] animate-pulse motion-reduce:animate-none" />
+            <div className="h-10 w-14 rounded-xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] animate-pulse motion-reduce:animate-none" />
           </div>
 
-          <div className="w-full max-w-[540px] aspect-[794/1123] bg-[#FCFAF6] dark:bg-[#1E293B] border border-[#E5E1D8] dark:border-[#334155] rounded-sm shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/40 p-6 sm:p-10 space-y-6">
-            <div className="space-y-2.5 pb-5 border-b border-[#E5E1D8] dark:border-[#334155]">
-              <div className="h-7 w-2/3 rounded-md bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-              <div className="h-4 w-1/2 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-              <div className="h-3 w-3/4 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+          <div className="w-full max-w-[540px] aspect-[794/1123] bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-sm shadow-sm dark:shadow-black/30 p-6 sm:p-10 space-y-6">
+            <div className="space-y-2.5 pb-5 border-b border-[#E2E5F0] dark:border-[#23293D]">
+              <div className="h-7 w-2/3 rounded-md bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+              <div className="h-4 w-1/2 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+              <div className="h-3 w-3/4 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
             </div>
 
             <div className="space-y-2.5">
-              <div className="h-3.5 w-36 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-              <div className="h-3 w-full rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-              <div className="h-3 w-11/12 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-              <div className="h-3 w-4/5 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+              <div className="h-3.5 w-36 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+              <div className="h-3 w-full rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+              <div className="h-3 w-11/12 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+              <div className="h-3 w-4/5 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
             </div>
 
             <div className="space-y-3">
-              <div className="h-3.5 w-32 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+              <div className="h-3.5 w-32 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
               <div className="flex flex-wrap gap-2">
-                <div className="h-6 w-20 rounded-full bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                <div className="h-6 w-24 rounded-full bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                <div className="h-6 w-16 rounded-full bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-                <div className="h-6 w-28 rounded-full bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+                <div className="h-6 w-20 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                <div className="h-6 w-24 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                <div className="h-6 w-16 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+                <div className="h-6 w-28 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
               </div>
             </div>
 
             <div className="space-y-3">
-              <div className="h-3.5 w-28 rounded bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-              <div className="h-16 w-full rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
-              <div className="h-16 w-full rounded-xl bg-[#EDE8DF] dark:bg-[#334155]/70 animate-pulse motion-reduce:animate-none" />
+              <div className="h-3.5 w-28 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+              <div className="h-16 w-full rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
+              <div className="h-16 w-full rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
             </div>
           </div>
         </main>
@@ -769,26 +769,26 @@ const ResumeBuilder = () => {
 
   if (loadError || !twinData) {
     return (
-      <div className="min-h-[100dvh] bg-[#F7F4EF] dark:bg-[#0F172A] flex flex-col font-sans text-[#1D2B3A] dark:text-[#F8FAFC] transition-colors">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border-b border-[#E5E1D8] dark:border-[#334155]">
+      <div className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] flex flex-col font-sans text-[#111322] dark:text-[#F4F6FB] transition-colors">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border-b border-[#E2E5F0] dark:border-[#23293D]">
           <button
             type="button"
             onClick={() => navigate('/digital-twin')}
-            className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded-xl"
+            className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-xl"
           >
             &larr; Back to Dashboard
           </button>
           <ThemeToggle />
         </div>
         <div className="flex-1 flex items-center justify-center p-4 sm:p-6">
-          <div className="max-w-lg w-full bg-[#FCFAF6] dark:bg-[#1E293B] border border-rose-200 dark:border-rose-800/60 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30">
-            <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-center justify-center mx-auto">
-              <AlertCircle className="w-6 h-6 text-rose-700 dark:text-rose-200" aria-hidden="true" />
+          <div className="max-w-lg w-full bg-white dark:bg-[#131724] border border-rose-200 dark:border-rose-800/60 rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm dark:shadow-black/25">
+            <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-center justify-center mx-auto">
+              <AlertCircle className="w-6 h-6 text-rose-700 dark:text-rose-300" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <h1 className="text-xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC]">
+            <h1 className="text-xl font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB]">
               {loadError?.title || 'Resume Unavailable'}
             </h1>
-            <p className="text-sm text-[#5C5751] dark:text-[#CBD5E1] leading-relaxed">
+            <p className="text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
               {loadError?.message || 'Unable to load resume data for this Digital Twin.'}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -796,25 +796,25 @@ const ResumeBuilder = () => {
                 <button
                   type="button"
                   onClick={() => setRetryTick((prev) => prev + 1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] text-xs font-semibold rounded-xl shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all active:scale-[0.98] min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold rounded-xl shadow-sm transition-all active:scale-[0.98] min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                   <span>Retry</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => navigate('/digital-twin')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-semibold rounded-xl border border-[#E5E1D8] dark:border-[#334155] shadow-2xs transition-all min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-semibold rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-all min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
               >
                 <span>Back to Dashboard</span>
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/studio')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#F3EFE9] dark:bg-[#0F172A] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] text-[#1D2B3A] dark:text-[#F8FAFC] text-xs font-semibold rounded-xl border border-[#E5E1D8] dark:border-[#334155] shadow-2xs transition-all min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-semibold rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-all min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
               >
-                <UploadCloud className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+                <UploadCloud className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Back to Studio</span>
               </button>
             </div>
@@ -825,31 +825,31 @@ const ResumeBuilder = () => {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#F7F4EF] dark:bg-[#0F172A] flex flex-col md:flex-row font-sans text-[#1D2B3A] dark:text-[#F8FAFC] overflow-x-clip pb-28 md:pb-0 relative transition-colors">
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border-b border-[#E5E1D8] dark:border-[#334155] sticky top-0 z-30">
+    <div className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] flex flex-col md:flex-row font-sans text-[#111322] dark:text-[#F4F6FB] overflow-x-clip pb-28 md:pb-0 relative transition-colors">
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border-b border-[#E2E5F0] dark:border-[#23293D] sticky top-0 z-30">
         <button
           type="button"
           onClick={handleBackToDashboard}
           aria-label="Back to Dashboard"
-          className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] transition-colors min-h-[44px] min-w-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] rounded-xl shrink-0"
+          className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] transition-colors min-h-[44px] min-w-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-xl shrink-0"
         >
           &larr; Back to Dashboard
         </button>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="font-mono font-bold text-[10px] text-[#1D2B3A] dark:text-[#F8FAFC] uppercase tracking-widest hidden xs:inline">
+          <span className="font-mono font-bold text-[10px] text-[#111322] dark:text-[#F4F6FB] uppercase tracking-widest hidden xs:inline">
             Resume Builder
           </span>
           <ThemeToggle />
         </div>
       </div>
 
-      <div className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto w-full md:w-[272px] lg:w-[340px] xl:w-[360px] bg-[#FCFAF6] dark:bg-[#1E293B] p-5 lg:p-6 border-r border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex-col shrink-0">
+      <div className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto w-full md:w-[272px] lg:w-[340px] xl:w-[360px] bg-white dark:bg-[#131724] p-5 lg:p-6 border-r border-[#E2E5F0] dark:border-[#23293D] shadow-sm dark:shadow-black/25 flex-col shrink-0">
         <div className="flex items-center justify-between mb-5">
           <button
             type="button"
             onClick={handleBackToDashboard}
             aria-label="Back to Dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC] transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] rounded-xl"
+            className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-xl"
           >
             &larr; Back to Dashboard
           </button>
@@ -858,7 +858,7 @@ const ResumeBuilder = () => {
 
         <div className="mb-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#1D2B3A] dark:text-[#F8FAFC] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
               Resume Builder
             </h1>
             {hasEdits && (
@@ -867,17 +867,17 @@ const ResumeBuilder = () => {
                 onClick={handleResetEdits}
                 title="Reset to Original"
                 aria-label="Reset to Original"
-                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#B25B3E] hover:text-[#9E4D32] dark:text-[#E07A5F] dark:hover:text-[#F09A82] transition-colors py-1 px-2 rounded-xl hover:bg-[#EDE8DF] dark:hover:bg-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] shrink-0"
+                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#6E2F1A] dark:text-[#F5B69E] dark:hover:text-[#F8CBB8] transition-colors py-1 px-2 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] shrink-0"
               >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Reset</span>
               </button>
             )}
           </div>
           {hasEdits && (
             <div className="flex items-center">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#B25B3E]/10 dark:bg-[#E07A5F]/15 text-[#B25B3E] dark:text-[#E07A5F] border border-[#B25B3E]/30 dark:border-[#E07A5F]/40">
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E]" />
                 <span>Unsaved edits</span>
               </span>
             </div>
@@ -887,7 +887,7 @@ const ResumeBuilder = () => {
         <div className="mb-5">
           <span
             id="desktop-template-label"
-            className="block font-mono text-[10px] sm:text-[11px] font-bold text-[#6E6860] dark:text-[#94A3B8] uppercase tracking-widest mb-2.5"
+            className="block font-mono text-[10px] sm:text-[11px] font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest mb-2.5"
           >
             Select Template
           </span>
@@ -896,44 +896,45 @@ const ResumeBuilder = () => {
               type="button"
               onClick={() => setTemplate('modern')}
               aria-pressed={template === 'modern'}
-              className={`py-2.5 px-3.5 rounded-xl border text-left font-sans font-medium text-xs transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${
+              className={`py-2.5 px-3.5 rounded-xl border text-left font-sans font-medium text-xs transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${
                 template === 'modern'
-                  ? 'border-[#B25B3E] dark:border-[#E07A5F] ring-1 ring-[#B25B3E]/40 dark:ring-[#E07A5F]/40 bg-[#1D2B3A] text-[#FCFAF6] dark:bg-[#0F172A] dark:text-[#F8FAFC] shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30'
-                  : 'border-[#E5E1D8] bg-[#FCFAF6] text-[#1D2B3A] dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#CBD5E1] hover:bg-[#EDE8DF] hover:border-[#D5CFC4] dark:hover:bg-[#334155]/60 dark:hover:border-[#475569]'
+                  ? 'border-[#2D295E] dark:border-[#8DB9F0] bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-sm'
+                  : 'border-[#E2E5F0] bg-[#EEF0F8] text-[#111322] dark:border-[#23293D] dark:bg-[#1B2032] dark:text-[#A3A9C2] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] dark:hover:bg-[#232940] dark:hover:border-[#323A54]'
               }`}
             >
               <span>Modern (Executive Theme)</span>
-              {template === 'modern' && <Check className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />}
+              {template === 'modern' && <Check className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             </button>
             <button
               type="button"
               onClick={() => setTemplate('classic')}
               aria-pressed={template === 'classic'}
-              className={`py-2.5 px-3.5 rounded-xl border text-left font-sans font-medium text-xs transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${
+              className={`py-2.5 px-3.5 rounded-xl border text-left font-sans font-medium text-xs transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${
                 template === 'classic'
-                  ? 'border-[#B25B3E] dark:border-[#E07A5F] ring-1 ring-[#B25B3E]/40 dark:ring-[#E07A5F]/40 bg-[#1D2B3A] text-[#FCFAF6] dark:bg-[#0F172A] dark:text-[#F8FAFC] shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30'
-                  : 'border-[#E5E1D8] bg-[#FCFAF6] text-[#1D2B3A] dark:border-[#334155] dark:bg-[#0F172A]/60 dark:text-[#CBD5E1] hover:bg-[#EDE8DF] hover:border-[#D5CFC4] dark:hover:bg-[#334155]/60 dark:hover:border-[#475569]'
+                  ? 'border-[#2D295E] dark:border-[#8DB9F0] bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-sm'
+                  : 'border-[#E2E5F0] bg-[#EEF0F8] text-[#111322] dark:border-[#23293D] dark:bg-[#1B2032] dark:text-[#A3A9C2] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] dark:hover:bg-[#232940] dark:hover:border-[#323A54]'
               }`}
             >
               <span>Classic (Minimalist)</span>
-              {template === 'classic' && <Check className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />}
+              {template === 'classic' && <Check className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             </button>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto space-y-3 mb-4 pr-1">
-          <div className="bg-[#F3EFE9]/75 dark:bg-[#0F172A]/60 border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl p-3 transition-colors">
+          <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 transition-colors">
             <button
               type="button"
               onClick={() => toggleAccordion('summary')}
               aria-expanded={openAccordion === 'summary'}
-              className="w-full flex items-center justify-between text-left font-mono font-bold text-[10px] sm:text-[11px] text-[#5C5751] dark:text-[#CBD5E1] uppercase tracking-widest py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded-md"
+              className="w-full flex items-center justify-between text-left font-mono font-bold text-[10px] sm:text-[11px] text-[#4E536B] dark:text-[#A3A9C2] uppercase tracking-widest py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-md"
             >
               <span>Executive Summary</span>
               <ChevronDown
                 aria-hidden="true"
-                className={`w-4 h-4 text-[#6E6860] dark:text-[#94A3B8] transition-transform duration-200 ${
-                  openAccordion === 'summary' ? 'rotate-180 text-[#B25B3E] dark:text-[#E07A5F]' : ''
+                strokeWidth={1.75}
+                className={`w-4 h-4 text-[#6E748F] dark:text-[#7A819E] transition-transform duration-200 ${
+                  openAccordion === 'summary' ? 'rotate-180 text-[#2D295E] dark:text-[#8DB9F0]' : ''
                 }`}
               />
             </button>
@@ -955,17 +956,17 @@ const ResumeBuilder = () => {
                       onChange={(e) => setEditedSummary(e.target.value)}
                       placeholder="Write a concise executive summary..."
                       rows={4}
-                      className="w-full min-h-[110px] resize-y bg-[#FCFAF6] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-3 text-xs leading-relaxed text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8] focus:border-[#B25B3E] focus:ring-2 focus:ring-[#B25B3E]/20 outline-none transition-all font-sans"
+                      className="w-full min-h-[110px] resize-y bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 text-xs leading-relaxed text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25 outline-none transition-all font-sans"
                     />
                     <div className="flex items-center justify-between mt-1.5 px-0.5">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8]">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
                         {editedSummary.length} characters
                       </span>
                       {editedSummary !== originalSummary && (
                         <button
                           type="button"
                           onClick={() => setEditedSummary(originalSummary)}
-                          className="font-mono text-[10px] uppercase tracking-widest font-bold text-[#B25B3E] dark:text-[#E07A5F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded"
+                          className="font-mono text-[10px] uppercase tracking-widest font-bold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
                         >
                           Revert
                         </button>
@@ -977,22 +978,23 @@ const ResumeBuilder = () => {
             </AnimatePresence>
           </div>
 
-          <div className="bg-[#F3EFE9]/75 dark:bg-[#0F172A]/60 border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl p-3 transition-colors">
+          <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 transition-colors">
             <button
               type="button"
               onClick={() => toggleAccordion('highlights')}
               aria-expanded={openAccordion === 'highlights'}
-              className="w-full flex items-center justify-between text-left font-mono font-bold text-[10px] sm:text-[11px] text-[#5C5751] dark:text-[#CBD5E1] uppercase tracking-widest py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded-md"
+              className="w-full flex items-center justify-between text-left font-mono font-bold text-[10px] sm:text-[11px] text-[#4E536B] dark:text-[#A3A9C2] uppercase tracking-widest py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-md"
             >
               <span>Highlights &amp; Skills</span>
               <span className="flex items-center gap-1.5">
-                <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EDE8DF] dark:bg-[#334155] text-[#1D2B3A] dark:text-[#CBD5E1]">
+                <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB]">
                   {editedSkills.length}
                 </span>
                 <ChevronDown
                   aria-hidden="true"
-                  className={`w-4 h-4 text-[#6E6860] dark:text-[#94A3B8] transition-transform duration-200 ${
-                    openAccordion === 'highlights' ? 'rotate-180 text-[#B25B3E] dark:text-[#E07A5F]' : ''
+                  strokeWidth={1.75}
+                  className={`w-4 h-4 text-[#6E748F] dark:text-[#7A819E] transition-transform duration-200 ${
+                    openAccordion === 'highlights' ? 'rotate-180 text-[#2D295E] dark:text-[#8DB9F0]' : ''
                   }`}
                 />
               </span>
@@ -1017,28 +1019,28 @@ const ResumeBuilder = () => {
                         if (skillInputError) setSkillInputError('');
                       }}
                       onSubmit={handleAddSkill}
-                      surfaceClassName="bg-[#FCFAF6] dark:bg-[#0F172A]"
+                      surfaceClassName="bg-white dark:bg-[#131724]"
                     />
 
                     <div className="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto pr-1">
                       {editedSkills.map((skill, index) => (
                         <span
                           key={skill}
-                          className="bg-[#FCFAF6] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#CBD5E1] rounded-full px-3 py-1 text-xs font-sans inline-flex items-center gap-1.5"
+                          className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#A3A9C2] rounded-full px-3 py-1 text-xs font-sans inline-flex items-center gap-1.5"
                         >
                           <span className="truncate max-w-[130px]">{skill}</span>
                           <button
                             type="button"
                             onClick={() => handleRemoveSkill(index)}
                             aria-label={`Remove skill ${skill}`}
-                            className="text-[#6E6860] hover:text-[#B25B3E] dark:text-[#94A3B8] dark:hover:text-[#E07A5F] transition-colors min-w-[28px] min-h-[28px] inline-flex items-center justify-center -mr-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                            className="text-[#6E748F] hover:text-rose-700 dark:text-[#7A819E] dark:hover:text-rose-300 transition-colors min-w-[28px] min-h-[28px] inline-flex items-center justify-center -mr-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                           >
-                            <X className="w-3 h-3" aria-hidden="true" />
+                            <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                           </button>
                         </span>
                       ))}
                       {editedSkills.length === 0 && (
-                        <p className="text-xs text-[#6E6860] dark:text-[#94A3B8] italic py-1">
+                        <p className="text-xs text-[#6E748F] dark:text-[#7A819E] italic py-1">
                           No skills added yet. Add some above.
                         </p>
                       )}
@@ -1049,12 +1051,12 @@ const ResumeBuilder = () => {
             </AnimatePresence>
           </div>
 
-          <div className="bg-[#F3EFE9]/75 dark:bg-[#0F172A]/60 border border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-xl p-3 transition-colors">
+          <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 transition-colors">
             <button
               type="button"
               onClick={() => toggleAccordion('palette')}
               aria-expanded={openAccordion === 'palette'}
-              className="w-full flex items-center justify-between text-left font-mono font-bold text-[10px] sm:text-[11px] text-[#5C5751] dark:text-[#CBD5E1] uppercase tracking-widest py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded-md"
+              className="w-full flex items-center justify-between text-left font-mono font-bold text-[10px] sm:text-[11px] text-[#4E536B] dark:text-[#A3A9C2] uppercase tracking-widest py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-md"
             >
               <span>Accent Palette</span>
               <span className="flex items-center gap-1.5">
@@ -1066,8 +1068,9 @@ const ResumeBuilder = () => {
                 />
                 <ChevronDown
                   aria-hidden="true"
-                  className={`w-4 h-4 text-[#6E6860] dark:text-[#94A3B8] transition-transform duration-200 ${
-                    openAccordion === 'palette' ? 'rotate-180 text-[#B25B3E] dark:text-[#E07A5F]' : ''
+                  strokeWidth={1.75}
+                  className={`w-4 h-4 text-[#6E748F] dark:text-[#7A819E] transition-transform duration-200 ${
+                    openAccordion === 'palette' ? 'rotate-180 text-[#2D295E] dark:text-[#8DB9F0]' : ''
                   }`}
                 />
               </span>
@@ -1084,10 +1087,10 @@ const ResumeBuilder = () => {
                 >
                   <div className="pt-2.5 pb-0.5 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8]">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
                         Selected Palette
                       </span>
-                      <span className="text-xs font-sans font-semibold text-[#1D2B3A] dark:text-[#CBD5E1]">
+                      <span className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB]">
                         {ACCENT_PALETTES.find((p) => p.hex === accentColor)?.name || 'Custom'}
                       </span>
                     </div>
@@ -1102,17 +1105,17 @@ const ResumeBuilder = () => {
                             aria-label={`Select ${palette.name} accent color`}
                             title={palette.name}
                             aria-pressed={isSelected}
-                            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                           >
                             <span
                               style={{ backgroundColor: palette.hex }}
                               className={`w-6 h-6 rounded-full flex items-center justify-center relative ${
                                 isSelected
-                                  ? 'ring-2 ring-offset-2 ring-[#B25B3E] dark:ring-offset-[#1E293B] shadow-sm'
-                                  : 'opacity-90 hover:opacity-100 ring-1 ring-black/10 dark:ring-white/10'
+                                  ? 'ring-2 ring-offset-2 ring-[#2D295E] dark:ring-[#8DB9F0] dark:ring-offset-[#131724] shadow-sm'
+                                  : 'opacity-90 hover:opacity-100 ring-1 ring-black/10 dark:ring-white/15'
                               }`}
                             >
-                              {isSelected && <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" aria-hidden="true" />}
+                              {isSelected && <Check className="w-3.5 h-3.5 text-white" strokeWidth={2.25} aria-hidden="true" />}
                             </span>
                           </button>
                         );
@@ -1131,12 +1134,12 @@ const ResumeBuilder = () => {
               type="button"
               onClick={handleSaveToTwin}
               disabled={!hasEdits || isSaving}
-              className="w-full bg-[#1D2B3A] hover:bg-[#15202C] dark:bg-[#047857] dark:hover:bg-[#059669] text-[#FFFFFF] py-3 px-4 rounded-xl font-sans font-semibold text-xs shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+              className="w-full bg-[#059669] hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white py-3 px-4 rounded-xl font-sans font-semibold text-xs shadow-sm transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             >
               {isSaving ? (
-                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <CloudUpload className="w-4 h-4" aria-hidden="true" />
+                <CloudUpload className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               )}
               <span>{isSaving ? 'Saving...' : 'Save Changes to Twin'}</span>
             </button>
@@ -1147,14 +1150,14 @@ const ResumeBuilder = () => {
                 aria-live="polite"
                 className={`rounded-xl px-3 py-2 text-xs leading-snug border flex items-start gap-2 ${
                   saveFeedback.type === 'success'
-                    ? 'bg-[#047857]/10 dark:bg-emerald-500/15 border-[#047857]/20 dark:border-emerald-500/25 text-[#047857] dark:text-emerald-300'
-                    : 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300'
                 }`}
               >
                 {saveFeedback.type === 'success' ? (
-                  <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
                 )}
                 <span>{saveFeedback.message}</span>
               </div>
@@ -1165,31 +1168,31 @@ const ResumeBuilder = () => {
         <button
           type="button"
           onClick={onDownloadClick}
-          className="bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] py-3.5 px-4 rounded-xl font-sans font-semibold text-sm shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+          className="bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] py-3.5 px-4 rounded-xl font-sans font-semibold text-sm shadow-sm transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
         >
-          <Printer className="w-4 h-4" aria-hidden="true" />
+          <Printer className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Download PDF</span>
         </button>
 
-        <div className="mt-3 bg-[#F3EFE9]/80 dark:bg-[#0F172A]/75 rounded-xl p-3 flex items-start gap-2.5 text-xs text-[#5C5751] dark:text-[#CBD5E1] print:hidden border border-[#E5E1D8] dark:border-[#334155]">
-          <Printer className="w-4 h-4 shrink-0 text-[#B25B3E] dark:text-[#E07A5F] mt-0.5" aria-hidden="true" />
+        <div className="mt-3 bg-[#EEF0F8] dark:bg-[#1B2032] rounded-xl p-3 flex items-start gap-2.5 text-xs text-[#4E536B] dark:text-[#A3A9C2] print:hidden border border-[#E2E5F0] dark:border-[#23293D]">
+          <Printer className="w-4 h-4 shrink-0 text-[#2D295E] dark:text-[#8DB9F0] mt-0.5" strokeWidth={1.75} aria-hidden="true" />
           <span className="leading-relaxed">
             Recommended print setting: Margins: None &amp; Background Graphics: Enabled
           </span>
         </div>
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col bg-[#F7F4EF] dark:bg-[#0F172A] bg-[radial-gradient(rgba(29,43,58,0.08)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(148,163,184,0.12)_1px,transparent_1px)] bg-[length:20px_20px] p-3 sm:p-6 md:p-8 min-h-0 print:p-0 print:bg-none print:bg-white print:w-full">
+      <div className="flex-1 min-w-0 flex flex-col bg-[#F7F8FC] dark:bg-[#0B0E17] bg-[radial-gradient(#D5D9E8_1px,transparent_1px)] dark:bg-[radial-gradient(#23293D_1px,transparent_1px)] bg-[length:20px_20px] p-3 sm:p-6 md:p-8 min-h-0 print:p-0 print:bg-none print:bg-white print:w-full">
         <div className="w-full flex items-center justify-center gap-2.5 mb-2 sm:mb-4 print:hidden px-2 sm:px-4">
-          <div role="group" aria-label="Zoom level" className="hidden md:inline-flex bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-1 items-center gap-1 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+          <div role="group" aria-label="Zoom level" className="hidden md:inline-flex bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-1 items-center gap-1 shadow-xs">
             <button
               type="button"
               onClick={() => setZoomMode('fit')}
               aria-pressed={zoomMode === 'fit'}
-              className={`px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                 zoomMode === 'fit'
-                  ? 'bg-[#1D2B3A] text-[#FFFFFF] dark:bg-[#B25B3E] dark:text-[#FFFFFF] shadow-xs'
-                  : 'text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC]'
+                  ? 'bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-xs'
+                  : 'text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB]'
               }`}
             >
               Fit Page
@@ -1198,10 +1201,10 @@ const ResumeBuilder = () => {
               type="button"
               onClick={() => setZoomMode('75')}
               aria-pressed={zoomMode === '75'}
-              className={`px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                 zoomMode === '75'
-                  ? 'bg-[#1D2B3A] text-[#FFFFFF] dark:bg-[#B25B3E] dark:text-[#FFFFFF] shadow-xs'
-                  : 'text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC]'
+                  ? 'bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-xs'
+                  : 'text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB]'
               }`}
             >
               75%
@@ -1210,22 +1213,22 @@ const ResumeBuilder = () => {
               type="button"
               onClick={() => setZoomMode('100')}
               aria-pressed={zoomMode === '100'}
-              className={`px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                 zoomMode === '100'
-                  ? 'bg-[#1D2B3A] text-[#FFFFFF] dark:bg-[#B25B3E] dark:text-[#FFFFFF] shadow-xs'
-                  : 'text-[#5C5751] dark:text-[#CBD5E1] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC]'
+                  ? 'bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-xs'
+                  : 'text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB]'
               }`}
             >
               100%
             </button>
           </div>
 
-          <span className="hidden md:inline-block font-mono text-[11px] font-bold tracking-wider text-[#6E6860] dark:text-[#94A3B8] tabular-nums px-2.5 py-1.5 rounded-xl bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+          <span className="hidden md:inline-block font-mono text-[11px] font-bold tracking-wider text-[#6E748F] dark:text-[#7A819E] tabular-nums px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] shadow-xs">
             {Math.round(activeScale * 100)}%
           </span>
 
           <div className="flex md:hidden items-center gap-2">
-            <div role="group" aria-label="Accent palette colors" className="flex items-center gap-0.5 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] rounded-xl px-1 py-0.5 shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30">
+            <div role="group" aria-label="Accent palette colors" className="flex items-center gap-0.5 bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-1 py-0.5 shadow-xs">
               {ACCENT_PALETTES.map((palette) => {
                 const isSelected = accentColor === palette.hex;
                 return (
@@ -1236,15 +1239,15 @@ const ResumeBuilder = () => {
                     aria-label={`Select ${palette.name} accent color`}
                     title={palette.name}
                     aria-pressed={isSelected}
-                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#B25B3E]"
+                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                   >
                     <span
                       style={{ backgroundColor: palette.hex }}
                       className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                        isSelected ? 'ring-2 ring-offset-1 ring-[#B25B3E]' : 'opacity-85'
+                        isSelected ? 'ring-2 ring-offset-1 ring-[#2D295E] dark:ring-[#8DB9F0]' : 'opacity-85'
                       }`}
                     >
-                      {isSelected && <Check className="w-3 h-3 text-white stroke-[2.5]" aria-hidden="true" />}
+                      {isSelected && <Check className="w-3 h-3 text-white" strokeWidth={2.25} aria-hidden="true" />}
                     </span>
                   </button>
                 );
@@ -1257,12 +1260,12 @@ const ResumeBuilder = () => {
               aria-label="Edit Resume Content"
               aria-expanded={isEditDrawerOpen}
               aria-controls="quick-edit-drawer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FCFAF6]/90 dark:bg-[#1E293B]/90 backdrop-blur-md border border-[#E5E1D8] dark:border-[#334155] hover:border-[#D5CFC4] dark:hover:border-[#475569] rounded-xl text-xs font-sans font-semibold text-[#1D2B3A] dark:text-[#F8FAFC] shadow-sm shadow-[#1D2B3A]/5 dark:shadow-black/30 transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-xl text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] shadow-xs transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             >
-              <Pencil className="w-3.5 h-3.5 text-[#B25B3E] dark:text-[#E07A5F]" aria-hidden="true" />
+              <Pencil className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
               <span>Edit</span>
               {hasEdits && (
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F]" />
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E]" />
               )}
             </button>
           </div>
@@ -1280,7 +1283,7 @@ const ResumeBuilder = () => {
             }}
           >
             <div
-              className="origin-top-left transform-gpu transition-transform duration-200 print:!static print:!transform-none print:!w-auto shadow-[0_20px_50px_-15px_rgba(29,43,58,0.16)] dark:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.65)] ring-1 ring-[#E5E1D8] dark:ring-white/10 print:shadow-none print:ring-0 bg-white text-[#1D2B3A]"
+              className="origin-top-left transform-gpu transition-transform duration-200 print:!static print:!transform-none print:!w-auto shadow-[0_20px_50px_-15px_rgba(17,19,34,0.14)] dark:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.65)] ring-1 ring-[#E2E5F0] dark:ring-white/10 print:shadow-none print:ring-0 bg-white text-[#1D2B3A]"
               style={{
                 position: 'absolute',
                 top: 0,
@@ -1300,32 +1303,32 @@ const ResumeBuilder = () => {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#FCFAF6]/95 dark:bg-[#1E293B]/95 backdrop-blur-md border-t border-[#E5E1D8] dark:border-[#334155] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-between gap-2 sm:gap-3 md:hidden z-40 shadow-md shadow-[#1D2B3A]/10 dark:shadow-black/40 print:hidden">
-        <div role="group" aria-label="Select resume template" className="flex items-center gap-1 bg-[#F3EFE9] dark:bg-[#0F172A] p-1 rounded-xl border border-[#E5E1D8] dark:border-[#334155] shrink-0">
+      <div className="fixed bottom-0 left-0 right-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border-t border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-between gap-2 sm:gap-3 md:hidden z-40 shadow-md dark:shadow-black/40 print:hidden">
+        <div role="group" aria-label="Select resume template" className="flex items-center gap-1 bg-[#EEF0F8] dark:bg-[#1B2032] p-1 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shrink-0">
           <button
             type="button"
             onClick={() => setTemplate('modern')}
             aria-pressed={template === 'modern'}
-            className={`min-h-[44px] px-2.5 xs:px-3.5 py-2 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out active:scale-95 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${
+            className={`min-h-[44px] px-2.5 xs:px-3.5 py-2 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out active:scale-95 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
               template === 'modern'
-                ? 'bg-[#1D2B3A] text-[#FCFAF6] dark:bg-[#B25B3E] dark:text-[#FFFFFF] ring-1 ring-[#B25B3E]/40 dark:ring-[#E07A5F]/40 shadow-xs'
-                : 'text-[#5C5751] dark:text-[#94A3B8] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC]'
+                ? 'bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-xs'
+                : 'text-[#4E536B] dark:text-[#7A819E] hover:text-[#111322] dark:hover:text-[#F4F6FB]'
             }`}
           >
-            {template === 'modern' && <Check className="w-3.5 h-3.5 text-[#E07A5F] dark:text-[#FFFFFF] shrink-0" aria-hidden="true" />}
+            {template === 'modern' && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             <span>Modern</span>
           </button>
           <button
             type="button"
             onClick={() => setTemplate('classic')}
             aria-pressed={template === 'classic'}
-            className={`min-h-[44px] px-2.5 xs:px-3.5 py-2 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out active:scale-95 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E] ${
+            className={`min-h-[44px] px-2.5 xs:px-3.5 py-2 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out active:scale-95 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
               template === 'classic'
-                ? 'bg-[#1D2B3A] text-[#FCFAF6] dark:bg-[#B25B3E] dark:text-[#FFFFFF] ring-1 ring-[#B25B3E]/40 dark:ring-[#E07A5F]/40 shadow-xs'
-                : 'text-[#5C5751] dark:text-[#94A3B8] hover:text-[#1D2B3A] dark:hover:text-[#F8FAFC]'
+                ? 'bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-xs'
+                : 'text-[#4E536B] dark:text-[#7A819E] hover:text-[#111322] dark:hover:text-[#F4F6FB]'
             }`}
           >
-            {template === 'classic' && <Check className="w-3.5 h-3.5 text-[#E07A5F] dark:text-[#FFFFFF] shrink-0" aria-hidden="true" />}
+            {template === 'classic' && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             <span>Classic</span>
           </button>
         </div>
@@ -1336,12 +1339,12 @@ const ResumeBuilder = () => {
             onClick={handleSaveToTwin}
             disabled={isSaving}
             aria-label="Save changes to twin"
-            className="min-h-[44px] px-3 rounded-xl bg-[#1D2B3A] hover:bg-[#15202C] dark:bg-[#047857] dark:hover:bg-[#059669] text-[#FFFFFF] text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+            className="min-h-[44px] px-3 rounded-xl bg-[#059669] hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
           >
             {isSaving ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" aria-hidden="true" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <CloudUpload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <CloudUpload className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             )}
             <span>{isSaving ? 'Saving' : 'Save'}</span>
           </button>
@@ -1350,9 +1353,9 @@ const ResumeBuilder = () => {
         <button
           type="button"
           onClick={onDownloadClick}
-          className="flex-1 min-w-0 bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] py-2.5 px-3 xs:px-4 rounded-xl font-sans font-semibold text-xs shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+          className="flex-1 min-w-0 bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] py-2.5 px-3 xs:px-4 rounded-xl font-sans font-semibold text-xs shadow-sm transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
         >
-          <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <Printer className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span className="truncate">
             {Boolean(editToken) && hasEdits ? (
               <>
@@ -1375,7 +1378,7 @@ const ResumeBuilder = () => {
               transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
               onClick={() => setIsEditDrawerOpen(false)}
               aria-hidden="true"
-              className="fixed inset-0 bg-[#1D2B3A]/50 dark:bg-black/60 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#111322]/50 dark:bg-black/65 backdrop-blur-xs"
             />
 
             <motion.div
@@ -1389,22 +1392,22 @@ const ResumeBuilder = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="relative w-full max-w-md bg-[#FCFAF6] dark:bg-[#1E293B] h-full shadow-lg shadow-[#1D2B3A]/15 dark:shadow-black/50 dark:shadow-[inset_1px_0_0_0_rgba(255,255,255,0.06)] flex flex-col z-10 border-l border-[#E5E1D8] dark:border-[#334155] outline-none"
+              className="relative w-full max-w-md bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl h-full shadow-xl dark:shadow-black/50 flex flex-col z-10 border-l border-[#E2E5F0] dark:border-[#23293D] outline-none"
             >
-              <div className="p-4 sm:p-5 border-b border-[#E5E1D8] dark:border-[#334155] flex items-start justify-between gap-2">
+              <div className="p-4 sm:p-5 border-b border-[#E2E5F0] dark:border-[#23293D] flex items-start justify-between gap-2">
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Pencil className="w-4 h-4 text-[#B25B3E] dark:text-[#E07A5F] shrink-0" aria-hidden="true" />
+                    <Pencil className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <h2
                       id="quick-edit-drawer-title"
-                      className="font-serif font-bold text-lg text-[#1D2B3A] dark:text-[#F8FAFC] truncate"
+                      className="font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB] truncate"
                     >
                       Quick Edit Resume
                     </h2>
                   </div>
                   {hasEdits && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#B25B3E]/10 dark:bg-[#E07A5F]/15 text-[#B25B3E] dark:text-[#E07A5F] border border-[#B25B3E]/30 dark:border-[#E07A5F]/40">
-                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#B25B3E] dark:bg-[#E07A5F]" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E]" />
                       <span>Unsaved edits</span>
                     </span>
                   )}
@@ -1414,9 +1417,9 @@ const ResumeBuilder = () => {
                     <button
                       type="button"
                       onClick={handleResetEdits}
-                      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#B25B3E] hover:text-[#9E4D32] dark:text-[#E07A5F] dark:hover:text-[#F09A82] py-1 px-2 rounded-xl hover:bg-[#EDE8DF] dark:hover:bg-[#0F172A] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#6E2F1A] dark:text-[#F5B69E] dark:hover:text-[#F8CBB8] py-1 px-2 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>Reset</span>
                     </button>
                   )}
@@ -1424,9 +1427,9 @@ const ResumeBuilder = () => {
                     type="button"
                     onClick={() => setIsEditDrawerOpen(false)}
                     aria-label="Close quick edit panel"
-                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#5C5751] hover:text-[#1D2B3A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] hover:bg-[#EDE8DF] dark:hover:bg-[#334155] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#7A819E] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                   >
-                    <X className="w-5 h-5" aria-hidden="true" />
+                    <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -1435,7 +1438,7 @@ const ResumeBuilder = () => {
                 <div>
                   <label
                     htmlFor="drawer-summary-textarea"
-                    className="block font-mono text-[10px] sm:text-[11px] font-bold text-[#5C5751] dark:text-[#CBD5E1] uppercase tracking-widest mb-2"
+                    className="block font-mono text-[10px] sm:text-[11px] font-bold text-[#4E536B] dark:text-[#A3A9C2] uppercase tracking-widest mb-2"
                   >
                     Executive Summary
                   </label>
@@ -1446,17 +1449,17 @@ const ResumeBuilder = () => {
                     onChange={(e) => setEditedSummary(e.target.value)}
                     placeholder="Write a concise executive summary..."
                     rows={5}
-                    className="w-full resize-y bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] rounded-xl p-3 text-xs leading-relaxed text-[#1D2B3A] dark:text-[#F8FAFC] placeholder:text-[#6E6860] dark:placeholder:text-[#94A3B8] focus:border-[#B25B3E] focus:ring-2 focus:ring-[#B25B3E]/20 outline-none transition-all font-sans"
+                    className="w-full resize-y bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 text-xs leading-relaxed text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25 outline-none transition-all font-sans"
                   />
                   <div className="flex items-center justify-between mt-1.5 px-1">
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E6860] dark:text-[#94A3B8]">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
                       {editedSummary.length} characters
                     </span>
                     {editedSummary !== originalSummary && (
                       <button
                         type="button"
                         onClick={() => setEditedSummary(originalSummary)}
-                        className="font-mono text-[10px] uppercase tracking-widest font-bold text-[#B25B3E] dark:text-[#E07A5F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] rounded"
+                        className="font-mono text-[10px] uppercase tracking-widest font-bold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
                       >
                         Revert
                       </button>
@@ -1468,11 +1471,11 @@ const ResumeBuilder = () => {
                   <div className="flex items-center justify-between mb-2">
                     <label
                       htmlFor="drawer-skill-input"
-                      className="block font-mono text-[10px] sm:text-[11px] font-bold text-[#5C5751] dark:text-[#CBD5E1] uppercase tracking-widest"
+                      className="block font-mono text-[10px] sm:text-[11px] font-bold text-[#4E536B] dark:text-[#A3A9C2] uppercase tracking-widest"
                     >
                       Key Highlights &amp; Skills
                     </label>
-                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EDE8DF] dark:bg-[#334155] text-[#1D2B3A] dark:text-[#CBD5E1]">
+                    <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB]">
                       {editedSkills.length}
                     </span>
                   </div>
@@ -1486,7 +1489,7 @@ const ResumeBuilder = () => {
                       if (skillInputError) setSkillInputError('');
                     }}
                     onSubmit={handleAddSkill}
-                    surfaceClassName="bg-[#F3EFE9] dark:bg-[#0F172A]"
+                    surfaceClassName="bg-[#EEF0F8] dark:bg-[#1B2032]"
                     wrapperClassName="mb-3"
                   />
 
@@ -1494,21 +1497,21 @@ const ResumeBuilder = () => {
                     {editedSkills.map((skill, index) => (
                       <span
                         key={skill}
-                        className="bg-[#F3EFE9] dark:bg-[#0F172A] border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#CBD5E1] rounded-full px-3 py-1 text-xs font-sans inline-flex items-center gap-1.5"
+                        className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#A3A9C2] rounded-full px-3 py-1 text-xs font-sans inline-flex items-center gap-1.5"
                       >
                         <span className="truncate max-w-[150px]">{skill}</span>
                         <button
                           type="button"
                           onClick={() => handleRemoveSkill(index)}
                           aria-label={`Remove skill ${skill}`}
-                          className="text-[#6E6860] hover:text-[#B25B3E] dark:text-[#94A3B8] dark:hover:text-[#E07A5F] transition-colors min-w-[28px] min-h-[28px] inline-flex items-center justify-center -mr-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E]"
+                          className="text-[#6E748F] hover:text-rose-700 dark:text-[#7A819E] dark:hover:text-rose-300 transition-colors min-w-[28px] min-h-[28px] inline-flex items-center justify-center -mr-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                         >
-                          <X className="w-3 h-3" aria-hidden="true" />
+                          <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                       </span>
                     ))}
                     {editedSkills.length === 0 && (
-                      <p className="text-xs text-[#6E6860] dark:text-[#94A3B8] italic py-1">
+                      <p className="text-xs text-[#6E748F] dark:text-[#7A819E] italic py-1">
                         No skills added yet. Add some above.
                       </p>
                     )}
@@ -1516,7 +1519,7 @@ const ResumeBuilder = () => {
                 </div>
               </div>
 
-              <div className="p-4 border-t border-[#E5E1D8] dark:border-[#334155] bg-[#F3EFE9]/50 dark:bg-[#0F172A]/50 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2.5">
+              <div className="p-4 border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2.5">
                 {Boolean(editToken) && (
                   <>
                     {saveFeedback && (
@@ -1525,14 +1528,14 @@ const ResumeBuilder = () => {
                         aria-live="polite"
                         className={`rounded-xl px-3 py-2 text-xs leading-snug border flex items-start gap-2 ${
                           saveFeedback.type === 'success'
-                            ? 'bg-[#047857]/10 dark:bg-emerald-500/15 border-[#047857]/20 dark:border-emerald-500/25 text-[#047857] dark:text-emerald-300'
-                            : 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300'
                         }`}
                       >
                         {saveFeedback.type === 'success' ? (
-                          <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                          <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
                         ) : (
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
                         )}
                         <span>{saveFeedback.message}</span>
                       </div>
@@ -1541,12 +1544,12 @@ const ResumeBuilder = () => {
                       type="button"
                       onClick={handleSaveToTwin}
                       disabled={!hasEdits || isSaving}
-                      className="w-full bg-[#1D2B3A] hover:bg-[#15202C] dark:bg-[#047857] dark:hover:bg-[#059669] text-[#FFFFFF] py-3 rounded-xl font-sans font-semibold text-xs shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                      className="w-full bg-[#059669] hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white py-3 rounded-xl font-sans font-semibold text-xs shadow-sm transition-all active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                     >
                       {isSaving ? (
-                        <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
                       ) : (
-                        <CloudUpload className="w-4 h-4" aria-hidden="true" />
+                        <CloudUpload className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                       )}
                       <span>{isSaving ? 'Saving...' : 'Save Changes to Twin'}</span>
                     </button>
@@ -1555,7 +1558,7 @@ const ResumeBuilder = () => {
                 <button
                   type="button"
                   onClick={() => setIsEditDrawerOpen(false)}
-                  className="w-full bg-[#B25B3E] hover:bg-[#9E4D32] dark:hover:bg-[#C46546] text-[#FFFFFF] py-3 rounded-xl font-sans font-semibold text-xs shadow-sm shadow-[#1D2B3A]/10 dark:shadow-black/30 transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B25B3E]"
+                  className="w-full bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] py-3 rounded-xl font-sans font-semibold text-xs shadow-sm transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                 >
                   Apply &amp; View Resume
                 </button>

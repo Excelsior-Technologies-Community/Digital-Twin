@@ -12,7 +12,7 @@ export default function OtpInputGrid({
   value = '',
   onChange,
   disabled = false,
-  hasError = false,
+  hasError = false, 
   expiresInSeconds,
   resendCooldownSeconds = 0,
   onResend,
@@ -125,12 +125,12 @@ export default function OtpInputGrid({
 
   const getTileClassName = () => {
     if (hasError) {
-      return 'bg-rose-50/90 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-100 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20';
+      return 'bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 focus:border-rose-600 focus:ring-2 focus:ring-rose-500/20';
     }
     if (isComplete) {
-      return 'bg-[#FCFAF6] dark:bg-[#0F172A]/85 border border-[#047857] dark:border-[#10B981] text-[#1D2B3A] dark:text-[#F8FAFC] focus:border-[#B25B3E] dark:focus:border-[#E07A5F] focus:ring-2 focus:ring-[#B25B3E]/20';
+      return 'bg-white dark:bg-[#131724] border border-[#059669] dark:border-[#34D399] text-[#111322] dark:text-[#F4F6FB] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25';
     }
-    return 'bg-[#FCFAF6] dark:bg-[#0F172A]/85 border border-[#E5E1D8] dark:border-[#334155] text-[#1D2B3A] dark:text-[#F8FAFC] focus:border-[#B25B3E] dark:focus:border-[#E07A5F] focus:ring-2 focus:ring-[#B25B3E]/20';
+    return 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25';
   };
 
   const cooldownActive = Number(resendCooldownSeconds) > 0;
@@ -167,7 +167,7 @@ export default function OtpInputGrid({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
-        <div className="font-mono text-[#5C5751] dark:text-[#CBD5E1]">
+        <div className="font-mono text-[#4E536B] dark:text-[#A3A9C2]">
           {typeof expiresInSeconds === 'number' ? (
             expiresInSeconds > 0 ? (
               <span>Code expires in {formatSecondsToClock(expiresInSeconds)}</span>
@@ -185,13 +185,14 @@ export default function OtpInputGrid({
           type="button"
           onClick={onResend}
           disabled={isResendDisabled}
-          className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg font-sans font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B25B3E] ${
+          className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg font-sans font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
             isResendDisabled
-              ? 'text-[#6E6860] dark:text-[#94A3B8] cursor-not-allowed opacity-75'
-              : 'text-[#B25B3E] dark:text-[#E07A5F] hover:bg-[#EDE8DF]/80 dark:hover:bg-[#1E293B] cursor-pointer'
+              ? 'text-[#6E748F] dark:text-[#7A819E] cursor-not-allowed opacity-75'
+              : 'text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] cursor-pointer'
           }`}
         >
           <RefreshCw
+            strokeWidth={1.75}
             className={`w-3.5 h-3.5 shrink-0 ${isResending ? 'animate-spin motion-reduce:animate-none' : ''}`}
             aria-hidden="true"
           />
