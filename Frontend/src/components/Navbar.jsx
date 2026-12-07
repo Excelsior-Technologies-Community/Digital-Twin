@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, ChevronDown, User, Layers, History, Camera, LogOut } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
+import BrandLogo from './BrandLogo';
 import UserAvatar from './auth/UserAvatar';
 import ProfileAvatarModal from './auth/ProfileAvatarModal';
 import { useAuth } from '../hooks/useAuth';
@@ -196,7 +197,7 @@ export default function Navbar() {
     <>
       {isStudioActive && (
         <span
-          className={`w-1.5 h-1.5 rounded-full bg-[#34D399] dark:bg-[#059669] shrink-0 ${
+          className={`w-1.5 h-1.5 rounded-full bg-[#F5B69E] dark:bg-[#2D295E] shrink-0 ${
             shouldReduceMotion ? '' : 'animate-pulse motion-reduce:animate-none'
           }`}
           aria-hidden="true"
@@ -240,12 +241,7 @@ export default function Navbar() {
             aria-label="Digital Twin Home"
             className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-xl p-1 -m-1"
           >
-            <div
-              aria-hidden="true"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-xs sm:text-sm tracking-tight shadow-xs shrink-0 select-none"
-            >
-              DT
-            </div>
+            <BrandLogo className="w-8 h-8 sm:w-9 sm:h-9" />
             <span className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
               Digital Twin
             </span>
@@ -431,7 +427,7 @@ export default function Navbar() {
                         >
                           <span
                             aria-hidden="true"
-                            className="w-1.5 h-1.5 rounded-full bg-[#059669] dark:bg-[#34D399] shrink-0"
+                            className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] shrink-0"
                           />
                           <span className="font-mono text-[11px] font-medium text-[#111322] dark:text-[#F4F6FB] truncate">
                             {effectiveActiveTwinSlug}
@@ -652,7 +648,7 @@ export default function Navbar() {
                           aria-hidden="true"
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                             effectiveActiveTwinSlug
-                              ? 'bg-[#059669] dark:bg-[#34D399]'
+                              ? 'bg-[#2D295E] dark:bg-[#8DB9F0]'
                               : 'bg-[#6E748F]/50 dark:bg-[#7A819E]/50'
                           }`}
                         />

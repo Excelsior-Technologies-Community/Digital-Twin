@@ -619,7 +619,7 @@ export default function PublicTwinChat() {
           : 'none';
 
   return (
-    <div className="min-h-[100dvh] h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] font-sans flex flex-col selection:bg-[#7EAFF0]/30 selection:text-[#111322] dark:selection:bg-[#7EAFF0]/30 dark:selection:text-[#F4F6FB] overflow-hidden transition-colors">
+    <div className="min-h-[100dvh] h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] font-sans flex flex-col selection:bg-[#8DB9F0]/30 selection:text-[#111322] dark:selection:bg-[#8DB9F0]/30 dark:selection:text-[#F4F6FB] overflow-hidden transition-colors">
       <header className="flex-none border-b border-[#E2E5F0] dark:border-[#23293D] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-3.5 transition-colors">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">

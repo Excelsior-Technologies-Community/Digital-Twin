@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Box, FileText } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -29,12 +30,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div
-                aria-hidden="true"
-                className="w-8 h-8 rounded-xl bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-xs tracking-tight shadow-xs select-none shrink-0"
-              >
-                DT
-              </div>
+              <BrandLogo className="w-8 h-8" />
               <span className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 Digital Twin Studio
               </span>

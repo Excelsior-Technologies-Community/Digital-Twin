@@ -2,15 +2,17 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Cpu,
-  Box,
-  MessageSquare,
-  ShieldCheck,
-  ChevronDown,
-  FileText,
-  Network,
-  Layers,
   CheckCircle2,
+  ChevronDown,
+  FileCheck2,
+  Layers,
+  MessageSquare,
+  Network,
+  Printer,
+  QrCode,
+  ShieldCheck,
+  SlidersHorizontal,
+  UploadCloud,
   X
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -19,30 +21,115 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MarketingLayout from '../components/MarketingLayout';
 import HeroScene3D from '../components/HeroScene3D';
-import ResumeStage3D from '../components/ResumeStage3D';
+import HomeToneSandbox from '../components/HomeToneSandbox';
+import HomeTransformStage3D from '../components/HomeTransformStage3D';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-export default function Home() {
-  const trackRef = useRef(null);
-  const stageRef = useRef(null);
-  const scrollProgressRef = useRef(0);
-  const resumeCarrierRef = useRef(null);
-  const resumeStageRef = useRef(null);
+const MONOLITH_BEATS = [
+  {
+    id: '01',
+    isHero: true,
+    badge: 'NEXT-GEN CANDIDATE REPRESENTATION',
+    badgeVariant: 'peach',
+    icon: Layers,
+    title: 'Your Resume, Engineered to Speak.',
+    body: 'Static PDFs sit silent in recruiter inboxes. Upload your resume once to build a verified 3D career identity and a 24/7 digital twin grounded in your real work.',
+    hasHeroCtas: true
+  },
+  {
+    id: '02',
+    badge: '02 · SEMANTIC EXTRACTION',
+    badgeVariant: 'indigo',
+    icon: UploadCloud,
+    title: 'Every Metric Read. Zero Fabrication.',
+    body: 'Upload any PDF up to 5 MB. Structured ingestion reads your experience, education, and measurable impact into a STAR-grounded knowledge base.',
+    calloutIcon: ShieldCheck,
+    calloutLabel: '100% PDF Grounded ·',
+    calloutText: 'Answers cite verified lines from your document.'
+  },
+  {
+    id: '03',
+    badge: '03 · LIVE DIGITAL TWIN',
+    badgeVariant: 'peach',
+    icon: MessageSquare,
+    title: 'Static Paper Flips Into a 24/7 Proxy.',
+    body: 'Your resume turns into an interactive conversational twin that explains technical architecture, project tradeoffs, and career outcomes in your chosen voice.',
+    calloutIcon: SlidersHorizontal,
+    calloutLabel: '4 Speaking Tones ·',
+    calloutText: 'Professional, Technical, Executive, or Friendly.'
+  },
+  {
+    id: '04',
+    isTabletopTop: true,
+    badge: '04 · 3D SKILL CONSTELLATION',
+    badgeVariant: 'indigo',
+    icon: Network,
+    title: 'Skills Projected in Interactive Depth.',
+    body: 'Up to 36 verified competencies cluster across 9 technical and leadership domains — filterable and clickable in WebGL 3D.'
+  }
+];
 
-  const beat1Ref = useRef(null);
-  const beat2Ref = useRef(null);
-  const beat3Ref = useRef(null);
-  const beat4Ref = useRef(null);
+const GALLERY_TONES = [
+  { label: 'Professional', active: false },
+  { label: 'Direct & Technical', active: true },
+  { label: 'Confident & Executive', active: false },
+  { label: 'Friendly & Conversational', active: false }
+];
+
+const INGESTION_PIPELINE = ['Buffer', 'Extract', 'Calibrate', 'Deploy'];
+
+const A4_ACCENT_SWATCHES = ['#1D2B3A', '#B25B3E', '#047857', '#334155'];
+
+const COMPARISON_LEFT_FRICTION = [
+  'Passive two-page document that cannot answer follow-up questions',
+  'Flat bullet lists that bury cross-domain engineering depth',
+  'Zero visibility into what recruiters read or care about',
+  'Manual layout edits every time you tailor a summary or skill list'
+];
+
+const COMPARISON_RIGHT_ADVANTAGE = [
+  '24/7 STAR-grounded AI persona answering recruiter questions on demand',
+  'Interactive 3D WebGL skill constellation with domain filtering',
+  'Real-time Recruiter Activity Feed tracking every inquiry',
+  'Live A4 Resume Studio with 4 executive palettes and instant print export'
+];
+
+export default function Home() {
+  const scrollProgressRef = useRef(0);
+  const monolithTrackRef = useRef(null);
+  const monolithStageRef = useRef(null);
+  const carrierRef = useRef(null);
+  const stage3DRef = useRef(null);
+  const beatRefs = useRef([]);
+  const beatInnerRefs = useRef([]);
+
+  const galleryOuterRef = useRef(null);
+  const galleryViewportRef = useRef(null);
+  const galleryTrackRef = useRef(null);
+  const galleryProgressRef = useRef(null);
 
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const stage = resumeStageRef.current;
-    const trackEl = trackRef.current;
-    const stageEl = stageRef.current;
-    if (!stage || !trackEl) return;
+    const stage3D = stage3DRef.current;
+    const monolithTrack = monolithTrackRef.current;
+    const monolithStage = monolithStageRef.current;
+    const galleryOuterEl = galleryOuterRef.current;
+    const carrier = carrierRef.current;
+    const beats = MONOLITH_BEATS.map((_, idx) => beatRefs.current[idx]).filter(Boolean);
+    const beatInners = MONOLITH_BEATS.map((_, idx) => beatInnerRefs.current[idx]).filter(Boolean);
+
+    if (
+      !stage3D ||
+      !monolithTrack ||
+      !carrier ||
+      beats.length !== MONOLITH_BEATS.length ||
+      beatInners.length !== MONOLITH_BEATS.length
+    ) {
+      return undefined;
+    }
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lenis = null;
@@ -50,10 +137,11 @@ export default function Home() {
 
     if (!prefersReduced) {
       lenis = new Lenis({
-        duration: 1.15,
+        duration: 1.55,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
-        wheelMultiplier: 0.9
+        wheelMultiplier: 0.62,
+        touchMultiplier: 1.05
       });
 
       lenis.on('scroll', ScrollTrigger.update);
@@ -68,158 +156,128 @@ export default function Home() {
 
     const mm = gsap.matchMedia();
 
-    const assembly = stage.assembly;
-    const scanner = stage.scanner;
-    const card1 = stage.card1;
-    const card2 = stage.card2;
-    const card3 = stage.card3;
-    const card4 = stage.card4;
+    const {
+      assembly,
+      flipShell,
+      frontFace,
+      scanner,
+      hologramLayer,
+      holoGrid,
+      holoNodes,
+      getScanTargets,
+      getScanBars,
+      getScanDots
+    } = stage3D;
 
-    const summaryTarget = stage.container?.querySelector('[data-scan-target="summary"]');
-    const metric1Target = stage.container?.querySelector('[data-scan-target="metric-1"]');
-    const metric2Target = stage.container?.querySelector('[data-scan-target="metric-2"]');
-    const skillsTarget = stage.container?.querySelector('[data-scan-target="skills"]');
+    const scanTargets = Array.from(typeof getScanTargets === 'function' ? getScanTargets() : []);
+    const scanBars = Array.from(typeof getScanBars === 'function' ? getScanBars() : []);
+    const scanDots = Array.from(typeof getScanDots === 'function' ? getScanDots() : []);
 
-    const b1 = beat1Ref.current;
-    const b2 = beat2Ref.current;
-    const b3 = beat3Ref.current;
-    const b4 = beat4Ref.current;
-    const carrier = resumeCarrierRef.current;
+    const findByDataset = (elements, attrKey, value) =>
+      elements.find((el) => el.dataset[attrKey] === value);
 
-    mm.add('(min-width: 1024px)', () => {
+    const scanSections = [
+      { key: 'summary', at: 0.233, tint: 'rgba(141, 185, 240, 0.22)' },
+      { key: 'metric-1', at: 0.281, tint: 'rgba(141, 185, 240, 0.22)' },
+      { key: 'metric-2', at: 0.321, tint: 'rgba(217, 130, 99, 0.22)' },
+      { key: 'skills', at: 0.36, tint: 'rgba(141, 185, 240, 0.16)' }
+    ].map((section) => ({
+      ...section,
+      target: findByDataset(scanTargets, 'scanTarget', section.key),
+      bar: findByDataset(scanBars, 'scanBar', section.key),
+      dot: findByDataset(scanDots, 'scanDot', section.key)
+    }));
+
+    const validHoloNodes = Array.isArray(holoNodes) ? holoNodes.filter(Boolean) : [];
+
+    const getDesktopOffsetX = () => {
+      const stageWidth = monolithStageRef.current?.clientWidth || window.innerWidth || 1200;
+      return Math.min(stageWidth * 0.23, 280);
+    };
+
+    const getDesktopMetrics = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const isCompactDesktop = vw < 1200 || vh < 820;
-      const desktopBaseScale = isCompactDesktop
-        ? Math.min(vw < 1200 ? 0.86 : 0.92, Math.max(0.76, (vh - 150) / 620))
+      const isCompact = vw < 1200 || vh < 780;
+      const desktopBaseScale = isCompact
+        ? Math.min(vw < 1200 ? 0.88 : 0.94, Math.max(0.72, (vh - 150) / 510))
         : 1;
-      const desktopY = isCompactDesktop ? 18 : 0;
+      const desktopY = isCompact ? 24 : 32;
+      const stageHeight = monolithStageRef.current?.clientHeight || vh || 800;
+      const tabletopY = Math.min(stageHeight * 0.19, 155);
+      return { desktopBaseScale, desktopY, tabletopY };
+    };
 
-      const getOffsetX = () => {
-        const stageWidth = stageRef.current?.clientWidth || vw || 1200;
-        if (vw < 1200) {
-          return Math.min(stageWidth * 0.21, 215);
-        }
-        return Math.min(stageWidth * 0.24, 295);
-      };
-
-      gsap.set(carrier, { x: () => getOffsetX(), y: desktopY, invalidateOnRefresh: true });
-      gsap.set(b1, { autoAlpha: 1, x: 0, y: 0, pointerEvents: 'auto' });
-      gsap.set(b2, { autoAlpha: 0, x: 44, y: 24, pointerEvents: 'none' });
-      gsap.set(b3, { autoAlpha: 0, x: -44, y: 24, pointerEvents: 'none' });
-      gsap.set(b4, { autoAlpha: 0, x: 44, y: 24, pointerEvents: 'none' });
-
-      gsap.set(assembly, {
-        rotateY: -16,
-        rotateX: 7,
-        rotateZ: -1.5,
-        scale: desktopBaseScale,
-        transformOrigin: 'center center'
-      });
-
-      gsap.set(scanner, { autoAlpha: 0, yPercent: 0 });
-      gsap.set([card1, card2, card3, card4], {
-        autoAlpha: 0,
-        z: 0,
-        scale: 0.92
-      });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: trackRef.current,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.9,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            scrollProgressRef.current = self.progress;
-          }
-        }
-      });
-
-      tl.to(carrier, { x: () => -getOffsetX(), ease: 'power2.inOut', duration: 0.28 }, 0.08)
-        .to(
-          assembly,
-          { rotateY: 10, rotateX: 2, rotateZ: 0, scale: desktopBaseScale * 1.04, ease: 'power2.out', duration: 0.24 },
-          0.08
-        )
-        .to(b1, { y: -36, x: -28, autoAlpha: 0, pointerEvents: 'none', duration: 0.14 }, 0.08)
-        .to(b2, { x: 0, y: 0, autoAlpha: 1, pointerEvents: 'auto', duration: 0.16 }, 0.16)
-        .to(scanner, { autoAlpha: 1, duration: 0.04 }, 0.10)
-        .to(scanner, { yPercent: 480, ease: 'none', duration: 0.22 }, 0.10);
-
-      if (summaryTarget) {
-        tl.to(summaryTarget, { backgroundColor: 'rgba(141, 185, 240, 0.24)', duration: 0.05 }, 0.14);
-      }
-      if (metric1Target) {
-        tl.to(metric1Target, { backgroundColor: 'rgba(141, 185, 240, 0.24)', duration: 0.05 }, 0.18);
-      }
-      if (metric2Target) {
-        tl.to(metric2Target, { backgroundColor: 'rgba(5, 150, 105, 0.22)', duration: 0.05 }, 0.23);
-      }
-      if (skillsTarget) {
-        tl.to(skillsTarget, { backgroundColor: 'rgba(45, 41, 94, 0.14)', duration: 0.06 }, 0.26);
-      }
-
-      tl.to(scanner, { autoAlpha: 0, duration: 0.04 }, 0.28)
-        .to(carrier, { x: () => getOffsetX(), ease: 'power2.inOut', duration: 0.30 }, 0.38)
-        .to(b2, { y: -36, x: 28, autoAlpha: 0, pointerEvents: 'none', duration: 0.14 }, 0.38)
-        .to(b3, { x: 0, y: 0, autoAlpha: 1, pointerEvents: 'auto', duration: 0.16 }, 0.46)
-        .to(
-          assembly,
-          { rotateX: 28, rotateY: -24, rotateZ: 7, scale: desktopBaseScale * 0.94, ease: 'power2.inOut', duration: 0.28 },
-          0.38
-        )
-        .to(card1, { autoAlpha: 1, z: 95, scale: 1, ease: 'back.out(1.4)', duration: 0.18 }, 0.44)
-        .to(card2, { autoAlpha: 1, z: 135, scale: 1, ease: 'back.out(1.4)', duration: 0.18 }, 0.48)
-        .to(card3, { autoAlpha: 1, z: 115, scale: 1, ease: 'back.out(1.4)', duration: 0.18 }, 0.52)
-        .to(card4, { autoAlpha: 1, z: 150, scale: 1, ease: 'back.out(1.4)', duration: 0.18 }, 0.56)
-        .to(carrier, { x: () => -getOffsetX(), ease: 'power2.inOut', duration: 0.26 }, 0.72)
-        .to(b3, { y: -36, x: -28, autoAlpha: 0, pointerEvents: 'none', duration: 0.14 }, 0.72)
-        .to(b4, { x: 0, y: 0, autoAlpha: 1, pointerEvents: 'auto', duration: 0.16 }, 0.80)
-        .to(
-          assembly,
-          { rotateX: 10, rotateY: 8, rotateZ: 0, scale: desktopBaseScale * 0.98, ease: 'power2.out', duration: 0.24 },
-          0.74
-        )
-        .to([card1, card2, card3, card4], { z: 45, autoAlpha: 0.75, scale: 0.95, duration: 0.20 }, 0.78);
-    });
-
-    mm.add('(max-width: 1023px)', () => {
-      const vh = window.innerHeight;
+    const getMobileMetrics = () => {
       const vw = window.innerWidth;
-      const baseCardHeight = vw < 400 ? 359 : vw < 640 ? 393 : 448;
+      const vh = window.innerHeight;
+      const baseHeight = vw < 640 ? 400 : 445;
       const mobileScale = Math.min(
-        vw < 640 ? 0.68 : 0.78,
-        Math.max(0.46, (vh * 0.39) / baseCardHeight)
+        vw < 640 ? 0.58 : 0.72,
+        Math.max(0.44, (vh * 0.34) / baseHeight)
       );
-      const carrierY = vw < 640 ? -(vh * 0.21) : -(vh * 0.19);
+      const carrierY = vw < 640 ? -(vh * 0.18) : -(vh * 0.16);
+      const tabletopY = vw < 640 ? -(vh * 0.15) : -(vh * 0.13);
+      return { mobileScale, carrierY, tabletopY };
+    };
 
-      gsap.set(carrier, { x: 0, y: carrierY });
-      gsap.set(b1, { autoAlpha: 1, y: 0, pointerEvents: 'auto' });
-      gsap.set([b2, b3, b4], { autoAlpha: 0, y: 24, pointerEvents: 'none' });
+    const buildMonolithTimeline = (isDesktop) => {
+      const { desktopBaseScale, desktopY, tabletopY } = getDesktopMetrics();
+      const { mobileScale, carrierY, tabletopY: mobileTabletopY } = getMobileMetrics();
+      const baseScale = isDesktop ? desktopBaseScale : mobileScale;
+
+      if (isDesktop) {
+        gsap.set(carrier, { x: getDesktopOffsetX(), y: desktopY });
+      } else {
+        gsap.set(carrier, { x: 0, y: carrierY });
+      }
+
+      beats.forEach((beatEl, idx) => {
+        gsap.set(beatEl, {
+          autoAlpha: idx === 0 ? 1 : 0,
+          pointerEvents: idx === 0 ? 'auto' : 'none'
+        });
+      });
+
+      beatInners.forEach((beatInnerEl, idx) => {
+        gsap.set(beatInnerEl, {
+          y: idx === 0 ? 0 : 16
+        });
+      });
 
       gsap.set(assembly, {
-        rotateY: -14,
-        rotateX: 6,
-        rotateZ: -1.5,
-        scale: mobileScale,
+        rotateY: isDesktop ? -14 : -10,
+        rotateX: isDesktop ? 6 : 5,
+        rotateZ: isDesktop ? -1 : 0,
+        scale: baseScale,
         transformOrigin: 'center center'
       });
 
-      gsap.set(scanner, { autoAlpha: 0, yPercent: 0 });
-      gsap.set([card1, card2, card3, card4], {
-        autoAlpha: 0,
-        z: 0,
-        scale: 0.9
-      });
+      gsap.set(flipShell, { rotateY: 0, transformOrigin: 'center center' });
+      gsap.set(scanner, { autoAlpha: 0, y: 12 });
+      if (scanTargets.length > 0) {
+        gsap.set(scanTargets, { backgroundColor: 'transparent' });
+      }
+      if (scanBars.length > 0) {
+        gsap.set(scanBars, { scaleY: 0, transformOrigin: 'top center' });
+      }
+      if (scanDots.length > 0) {
+        gsap.set(scanDots, { scale: 0, autoAlpha: 0, transformOrigin: 'center center' });
+      }
+      gsap.set(hologramLayer, { autoAlpha: 0 });
+      if (holoGrid) {
+        gsap.set(holoGrid, { autoAlpha: 0, scale: 0.96 });
+      }
+      if (validHoloNodes.length > 0) {
+        gsap.set(validHoloNodes, { autoAlpha: 0, z: 0, scale: 0.88 });
+      }
 
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: trackRef.current,
+          trigger: monolithTrack,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.9,
+          scrub: isDesktop ? 1.45 : 1.15,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             scrollProgressRef.current = self.progress;
@@ -227,57 +285,275 @@ export default function Home() {
         }
       });
 
-      tl.to(b1, { autoAlpha: 0, y: -24, pointerEvents: 'none', duration: 0.12 }, 0.08)
-        .to(b2, { autoAlpha: 1, y: 0, pointerEvents: 'auto', duration: 0.14 }, 0.16)
+      tl.to(beats[0], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.14)
+        .to(beatInners[0], { y: -16, ease: 'sine.inOut', duration: 0.06 }, 0.14)
+        .to(beats[1], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.075 }, 0.175)
+        .to(beatInners[1], { y: 0, ease: 'power2.out', duration: 0.075 }, 0.175)
         .to(
           assembly,
-          { rotateY: -4, rotateX: 2, rotateZ: 0, scale: mobileScale * 1.03, ease: 'power2.out', duration: 0.22 },
-          0.08
+          {
+            rotateY: isDesktop ? -4 : -2,
+            rotateX: 2,
+            rotateZ: 0,
+            scale: baseScale * 1.07,
+            ease: 'power2.inOut',
+            duration: 0.13
+          },
+          0.14
         )
-        .to(scanner, { autoAlpha: 1, duration: 0.04 }, 0.10)
-        .to(scanner, { yPercent: 480, ease: 'none', duration: 0.22 }, 0.10);
-
-      if (summaryTarget) {
-        tl.to(summaryTarget, { backgroundColor: 'rgba(141, 185, 240, 0.24)', duration: 0.05 }, 0.14);
-      }
-      if (metric1Target) {
-        tl.to(metric1Target, { backgroundColor: 'rgba(141, 185, 240, 0.24)', duration: 0.05 }, 0.18);
-      }
-      if (metric2Target) {
-        tl.to(metric2Target, { backgroundColor: 'rgba(5, 150, 105, 0.22)', duration: 0.05 }, 0.23);
-      }
-      if (skillsTarget) {
-        tl.to(skillsTarget, { backgroundColor: 'rgba(45, 41, 94, 0.14)', duration: 0.06 }, 0.26);
-      }
-
-      tl.to(scanner, { autoAlpha: 0, duration: 0.04 }, 0.28)
-        .to(b2, { autoAlpha: 0, y: -24, pointerEvents: 'none', duration: 0.12 }, 0.38)
-        .to(b3, { autoAlpha: 1, y: 0, pointerEvents: 'auto', duration: 0.14 }, 0.46)
-        .to(
-          assembly,
-          { rotateX: 14, rotateY: -14, rotateZ: 4, scale: mobileScale * 0.96, ease: 'power2.inOut', duration: 0.28 },
-          0.38
+        .to(scanner, { autoAlpha: 1, duration: 0.025 }, 0.18)
+        .fromTo(
+          scanner,
+          { y: 12 },
+          {
+            y: () => Math.max(340, (frontFace?.clientHeight || 460) - 22),
+            ease: 'none',
+            duration: 0.22
+          },
+          0.18
         )
-        .to(card1, { autoAlpha: 1, z: 36, scale: 0.92, ease: 'back.out(1.4)', duration: 0.18 }, 0.44)
-        .to(card2, { autoAlpha: 1, z: 48, scale: 0.92, ease: 'back.out(1.4)', duration: 0.18 }, 0.48)
-        .to(card3, { autoAlpha: 1, z: 42, scale: 0.92, ease: 'back.out(1.4)', duration: 0.18 }, 0.52)
-        .to(card4, { autoAlpha: 1, z: 54, scale: 0.92, ease: 'back.out(1.4)', duration: 0.18 }, 0.56)
-        .to(b3, { autoAlpha: 0, y: -24, pointerEvents: 'none', duration: 0.12 }, 0.72)
-        .to(b4, { autoAlpha: 1, y: 0, pointerEvents: 'auto', duration: 0.14 }, 0.80)
+        .to(scanner, { autoAlpha: 0, duration: 0.025 }, 0.39);
+
+      scanSections.forEach(({ dot, bar, target, at, tint }) => {
+        if (dot) {
+          tl.to(dot, { scale: 1, autoAlpha: 1, ease: 'back.out(2)', duration: 0.035 }, at);
+        }
+        if (bar) {
+          tl.to(bar, { scaleY: 1, ease: 'power2.out', duration: 0.065 }, at);
+        }
+        if (target) {
+          tl.to(target, { backgroundColor: tint, ease: 'sine.out', duration: 0.05 }, at + 0.005);
+        }
+      });
+
+      tl.to(beats[1], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.46)
+        .to(beatInners[1], { y: -16, ease: 'sine.inOut', duration: 0.06 }, 0.46)
+        .to(beats[2], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.08 }, 0.51)
+        .to(beatInners[2], { y: 0, ease: 'power2.out', duration: 0.08 }, 0.51)
         .to(
           assembly,
-          { rotateX: 6, rotateY: 0, rotateZ: 0, scale: mobileScale, ease: 'power2.out', duration: 0.24 },
+          {
+            rotateY: isDesktop ? 12 : 6,
+            rotateX: 6,
+            rotateZ: 0,
+            scale: baseScale,
+            ease: 'sine.inOut',
+            duration: 0.19
+          },
+          0.46
+        )
+        .to(
+          flipShell,
+          {
+            rotateY: 180,
+            ease: 'power2.inOut',
+            duration: 0.21
+          },
+          0.46
+        );
+
+      tl.to(beats[2], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.74)
+        .to(beatInners[2], { y: -16, ease: 'sine.inOut', duration: 0.06 }, 0.74)
+        .to(beats[3], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.08 }, 0.79)
+        .to(beatInners[3], { y: 0, ease: 'power2.out', duration: 0.08 }, 0.79)
+        .to(
+          carrier,
+          {
+            x: 0,
+            y: isDesktop ? tabletopY : mobileTabletopY,
+            ease: 'sine.inOut',
+            duration: 0.16
+          },
           0.74
         )
-        .to([card1, card2, card3, card4], { z: 24, autoAlpha: 0.75, scale: 0.88, duration: 0.20 }, 0.78);
+        .to(
+          assembly,
+          {
+            rotateX: isDesktop ? 56 : 44,
+            rotateY: 0,
+            rotateZ: isDesktop ? -6 : -4,
+            scale: baseScale * (isDesktop ? 0.85 : 0.92),
+            ease: 'power2.inOut',
+            duration: 0.16
+          },
+          0.74
+        )
+        .to(hologramLayer, { autoAlpha: 1, duration: 0.09 }, 0.79);
+
+      if (holoGrid) {
+        tl.to(holoGrid, { autoAlpha: 1, scale: 1, ease: 'power2.out', duration: 0.09 }, 0.79);
+      }
+
+      const targetZ = isDesktop ? [48, 76, 70, 62] : [30, 50, 44, 38];
+      validHoloNodes.forEach((nodeEl, idx) => {
+        tl.to(
+          nodeEl,
+          {
+            autoAlpha: 1,
+            z: targetZ[idx] ?? 75,
+            scale: 1,
+            ease: 'power3.out',
+            duration: 0.09
+          },
+          0.81 + idx * 0.025
+        );
+      });
+
+      tl.to(assembly, { duration: 0.04 }, 0.96);
+    };
+
+    const buildGalleryTimeline = () => {
+      const outerEl = galleryOuterEl;
+      const viewportEl = galleryViewportRef.current;
+      const trackEl = galleryTrackRef.current;
+      const progressEl = galleryProgressRef.current;
+      if (!outerEl || !viewportEl || !trackEl) return;
+
+      gsap.set(trackEl, { x: 0 });
+      if (progressEl) {
+        gsap.set(progressEl, { scaleX: 0, transformOrigin: 'left center' });
+      }
+
+      const galleryTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: outerEl,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1.4,
+          invalidateOnRefresh: true
+        }
+      });
+
+      galleryTl.to(
+        trackEl,
+        {
+          x: () => -Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth),
+          ease: 'none',
+          duration: 1
+        },
+        0
+      );
+
+      if (progressEl) {
+        galleryTl.to(
+          progressEl,
+          {
+            scaleX: 1,
+            ease: 'none',
+            duration: 1
+          },
+          0
+        );
+      }
+    };
+
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      buildMonolithTimeline(true);
+      buildGalleryTimeline();
     });
+
+    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+      buildMonolithTimeline(false);
+    });
+
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      const isDesktop = window.innerWidth >= 1024;
+      const { desktopBaseScale, desktopY } = getDesktopMetrics();
+      const { mobileScale, carrierY } = getMobileMetrics();
+
+      if (isDesktop) {
+        gsap.set(carrier, { x: getDesktopOffsetX(), y: desktopY });
+      } else {
+        gsap.set(carrier, { x: 0, y: carrierY });
+      }
+
+      beats.forEach((beatEl, idx) => {
+        gsap.set(beatEl, {
+          autoAlpha: idx === 0 ? 1 : 0,
+          pointerEvents: idx === 0 ? 'auto' : 'none'
+        });
+      });
+
+      beatInners.forEach((beatInnerEl) => {
+        gsap.set(beatInnerEl, { y: 0 });
+      });
+
+      gsap.set(assembly, {
+        rotateY: 0,
+        rotateX: 0,
+        rotateZ: 0,
+        scale: isDesktop ? desktopBaseScale : mobileScale,
+        transformOrigin: 'center center'
+      });
+
+      gsap.set(flipShell, { rotateY: 0 });
+      gsap.set(scanner, { autoAlpha: 0, y: 12 });
+      if (scanTargets.length > 0) {
+        gsap.set(scanTargets, { backgroundColor: 'transparent' });
+      }
+      if (scanBars.length > 0) {
+        gsap.set(scanBars, { scaleY: 1, transformOrigin: 'top center' });
+      }
+      if (scanDots.length > 0) {
+        gsap.set(scanDots, { scale: 1, autoAlpha: 1 });
+      }
+      gsap.set(hologramLayer, { autoAlpha: 0 });
+
+      const reducedTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: monolithTrack,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            scrollProgressRef.current = self.progress;
+          }
+        }
+      });
+
+      reducedTl
+        .to(beats[0], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.16)
+        .to(beats[1], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.06 }, 0.22)
+        .to(beats[1], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.44)
+        .to(beats[2], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.06 }, 0.5)
+        .to(beats[2], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.72)
+        .to(beats[3], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.06 }, 0.78)
+        .to(assembly, { duration: 0.16 }, 0.84);
+    });
+
+    let isCleanedUp = false;
+    let refreshFrameId = null;
 
     ScrollTrigger.refresh();
+    refreshFrameId = requestAnimationFrame(() => {
+      if (!isCleanedUp) {
+        ScrollTrigger.refresh();
+      }
+    });
+
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+      document.fonts.ready
+        .then(() => {
+          if (!isCleanedUp) {
+            ScrollTrigger.refresh();
+          }
+        })
+        .catch(() => {});
+    }
 
     return () => {
+      isCleanedUp = true;
+      if (refreshFrameId !== null) {
+        cancelAnimationFrame(refreshFrameId);
+      }
       mm.revert();
       ScrollTrigger.getAll().forEach((t) => {
-        if (t.trigger === trackEl || t.trigger === stageEl) {
+        if (
+          t.trigger === monolithTrack ||
+          t.trigger === monolithStage ||
+          t.trigger === galleryOuterEl
+        ) {
           t.kill(true);
         } else {
           t.kill();
@@ -293,244 +569,416 @@ export default function Home() {
     };
   }, []);
 
-  const bentoPillars = [
-    {
-      icon: FileText,
-      eyebrow: 'INGESTION ENGINE',
-      title: 'Semantic Vector Ingestion',
-      description:
-        'Zero-hallucination semantic extraction parsing achievements, skills, and STAR metrics directly from your PDF with 4 customizable speaking personas.'
-    },
-    {
-      icon: Network,
-      eyebrow: 'SPATIAL GRAPH',
-      title: 'Interactive 3D Skill Constellation',
-      description:
-        'Navigate dynamic competency clusters in a 3D WebGL career galaxy featuring click-to-focus camera interpolation and contextual resume citations.'
-    },
-    {
-      icon: Layers,
-      eyebrow: 'AUTONOMOUS PROXY',
-      title: '24/7 Recruiter Twin & A4 Studio',
-      description:
-        'Deploy your public candidate twin with conversational recruiter analytics, paired with live customizable Modern and Classic A4 document export.'
-    }
-  ];
-
-  const comparisonLeftFriction = [
-    'Passive two-page document that cannot answer follow-up questions',
-    'Flat bullet lists that bury cross-domain engineering depth',
-    'Zero visibility into what recruiters read or care about',
-    'Manual layout edits every time you tailor a summary or skill list'
-  ];
-
-  const comparisonRightAdvantage = [
-    '24/7 STAR-grounded AI persona answering recruiter questions on demand',
-    'Interactive 3D WebGL skill constellation with domain filtering',
-    'Real-time Recruiter Activity Feed tracking every inquiry',
-    'Live A4 Resume Studio with 4 executive palettes and instant print export'
-  ];
-
   return (
     <MarketingLayout>
       <HeroScene3D scrollProgressRef={scrollProgressRef} />
 
-      <div ref={trackRef} className="relative z-10 h-[340vh] lg:h-[440vh]">
-        <div ref={stageRef} className="sticky top-0 h-[100dvh] w-full overflow-hidden flex items-center justify-center">
+      <section ref={monolithTrackRef} aria-label="Digital Twin 3D transformation showcase" className="relative z-10 h-[370vh] lg:h-[450vh]">
+        <div
+          ref={monolithStageRef}
+          className="sticky top-0 h-[100dvh] w-full overflow-hidden flex items-center justify-center"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full relative flex items-center justify-center">
             <div
-              ref={resumeCarrierRef}
+              ref={carrierRef}
               className="will-change-transform z-10 flex justify-center items-center pointer-events-auto"
             >
-              <ResumeStage3D ref={resumeStageRef} />
+              <HomeTransformStage3D ref={stage3DRef} />
             </div>
 
-            <div
-              ref={beat1Ref}
-              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-8 flex flex-col justify-center text-center lg:text-left pointer-events-auto rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-white/92 dark:bg-[#131724]/92 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border border-[#E2E5F0] dark:border-[#23293D] lg:border-0"
-            >
-              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 mb-2.5 sm:mb-4 lg:mb-5 w-fit mx-auto lg:mx-0">
-                <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>Next-Gen Candidate Representation</span>
-              </div>
+            {MONOLITH_BEATS.map((beat, idx) => {
+              const BadgeIcon = beat.icon;
+              const CalloutIcon = beat.calloutIcon;
+              const badgeClasses =
+                beat.badgeVariant === 'peach'
+                  ? 'bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30'
+                  : 'bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30';
 
-              <h1 className="text-2xl min-[390px]:text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-[1.12]">
-                Your Resume, Engineered to Speak.
-              </h1>
+              const isTabletopTop = Boolean(beat.isTabletopTop && !shouldReduceMotion);
+              const desktopPositionClass = isTabletopTop
+                ? 'lg:top-[92px] lg:bottom-auto lg:left-1/2 lg:-translate-x-1/2 lg:w-full lg:max-w-[680px] z-30'
+                : 'lg:inset-y-0 lg:h-full lg:left-10 xl:left-16 lg:translate-x-0 lg:w-[42%] lg:max-w-[460px] lg:flex lg:flex-row lg:items-center lg:pt-16 z-20';
 
-              <p className="font-sans text-xs min-[390px]:text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
-                Transform your static PDF into an interactive 3D skill architecture and an executive digital twin that interviews recruiters 24/7.
-              </p>
+              const badgeAlignClass = isTabletopTop ? 'mx-auto' : 'mx-auto lg:mx-0';
+              const copyAlignClass = isTabletopTop ? 'mx-auto max-w-xl' : 'mx-auto lg:mx-0 max-w-md';
+              const innerAlignClass = isTabletopTop ? 'lg:text-center' : 'lg:text-left';
 
-              <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4 mt-4 sm:mt-6 lg:mt-7 w-full sm:w-auto justify-center lg:justify-start">
-                <Link
-                  to="/studio"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-xs sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
-                >
-                  <span>Launch Ingestion Studio</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/how-it-works"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3.5 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] font-sans font-semibold text-xs sm:text-sm rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                >
-                  <span>Explore Architecture</span>
-                </Link>
-              </div>
-
-              <div className="mt-3 sm:mt-6 lg:mt-8 flex items-center justify-center lg:justify-start gap-2 text-[11px] sm:text-xs text-[#6E748F] dark:text-[#7A819E] font-mono tracking-wider uppercase select-none">
-                <ChevronDown className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] animate-bounce motion-reduce:animate-none shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>Scroll to inspect semantic extraction</span>
-              </div>
-            </div>
-
-            <div
-              ref={beat2Ref}
-              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-white/92 dark:bg-[#131724]/92 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border border-[#E2E5F0] dark:border-[#23293D] lg:border-0"
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <Cpu className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>02 &middot; Semantic Extraction</span>
-              </div>
-
-              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-tight">
-                Every Metric Read. Zero Hallucination.
-              </h2>
-
-              <p className="font-sans text-xs min-[390px]:text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
-                As the semantic laser sweeps across your document, achievements, metrics, and technical competencies are parsed directly into high-dimensional vector embeddings.
-              </p>
-
-              <div className="mt-3.5 sm:mt-6 flex items-start gap-3 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 max-w-md mx-auto lg:mx-0 text-left shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-                <ShieldCheck className="w-4 h-4 text-[#059669] dark:text-[#34D399] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-                <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                  <strong className="text-[#111322] dark:text-[#F4F6FB] font-semibold">100% PDF Grounded:</strong> Answers cite specific lines and metrics from your original resume.
-                </p>
-              </div>
-            </div>
-
-            <div
-              ref={beat3Ref}
-              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-white/92 dark:bg-[#131724]/92 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border border-[#E2E5F0] dark:border-[#23293D] lg:border-0"
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <Box className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>03 &middot; Layered Intelligence</span>
-              </div>
-
-              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-tight">
-                Highlights That Lift Off the Page.
-              </h2>
-
-              <p className="font-sans text-xs min-[390px]:text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
-                Volumetric 3D decomposition pulls key proof points forward along the Z-axis, connecting verified achievements directly to recruiter interview answers.
-              </p>
-
-              <div className="mt-3.5 sm:mt-6 flex items-start gap-3 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 max-w-md mx-auto lg:mx-0 text-left shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-                <Layers className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-                <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                  <strong className="text-[#111322] dark:text-[#F4F6FB] font-semibold">Multi-Layer Depth:</strong> Proxy identities, STAR metrics, and skill matrices float in true perspective.
-                </p>
-              </div>
-            </div>
-
-            <div
-              ref={beat4Ref}
-              className="absolute z-20 w-[92%] sm:w-[86%] lg:w-[42%] max-w-xl bottom-3 sm:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:left-auto lg:right-8 flex flex-col justify-center text-center lg:text-left pointer-events-none opacity-0 rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-white/92 dark:bg-[#131724]/92 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border border-[#E2E5F0] dark:border-[#23293D] lg:border-0"
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] border border-[#E2E5F0] dark:border-[#23293D] mb-2.5 sm:mb-4 w-fit mx-auto lg:mx-0">
-                <MessageSquare className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>04 &middot; Ready for Recruiters</span>
-              </div>
-
-              <h2 className="text-xl min-[390px]:text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-tight">
-                3D Skill Graph, Live Chat &amp; A4 Studio.
-              </h2>
-
-              <p className="font-sans text-xs min-[390px]:text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-2 sm:mt-4 max-w-md mx-auto lg:mx-0">
-                Your twin is synthesized and ready to represent your technical philosophy and leadership impact 24/7.
-              </p>
-
-              <div className="mt-4 sm:mt-7 w-full sm:w-auto">
-                <Link
-                  to="/studio"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 sm:py-3.5 bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-xs sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
-                >
-                  <span>Ingest Resume &amp; Synthesize Twin</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center max-w-2xl mx-auto"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 mb-4">
-              <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>UNIFIED WORKSPACE</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-              One Upload. Three Executive Surfaces.
-            </h2>
-            <p className="font-sans text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-3.5">
-              A single verified PDF document powers interactive 3D exploration, 24/7 AI recruiter interviews, and customizable print-ready executive resumes.
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12 sm:mt-16">
-            {bentoPillars.map((pillar, idx) => {
-              const Icon = pillar.icon;
               return (
-                <motion.div
-                  key={pillar.title}
-                  initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className={`bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-2xl p-6 sm:p-7 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] flex flex-col justify-between transition-colors ${
-                    idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
+                <div
+                  key={beat.id}
+                  ref={(el) => {
+                    beatRefs.current[idx] = el;
+                  }}
+                  className={`absolute w-[92%] sm:w-[86%] bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 ${desktopPositionClass} ${
+                    idx === 0 ? 'pointer-events-auto' : 'pointer-events-none opacity-0'
                   }`}
                 >
-                  <div>
+                  <div
+                    ref={(el) => {
+                      beatInnerRefs.current[idx] = el;
+                    }}
+                    className={`w-full flex flex-col justify-center text-center ${innerAlignClass} rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-white/92 dark:bg-[#131724]/92 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border border-[#E2E5F0] dark:border-[#23293D] lg:border-0 will-change-transform`}
+                  >
                     <div
-                      aria-hidden="true"
-                      className="w-10 h-10 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center border border-[#E2E5F0] dark:border-[#23293D] mb-5"
+                      className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold tracking-wider uppercase ${badgeClasses} mb-2 sm:mb-4 w-fit ${badgeAlignClass}`}
                     >
-                      <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+                      <BadgeIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{beat.badge}</span>
                     </div>
-                    <span className="text-[10px] font-mono font-bold tracking-widest text-[#6E748F] dark:text-[#7A819E] uppercase block mb-1.5">
-                      {pillar.eyebrow}
-                    </span>
-                    <h3 className="font-display font-bold text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                      {pillar.title}
-                    </h3>
-                    <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-2.5">
-                      {pillar.description}
+
+                    {beat.isHero ? (
+                      <h1 className="text-[22px] min-[390px]:text-2xl sm:text-4xl lg:text-5xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-[1.12]">
+                        {beat.title}
+                      </h1>
+                    ) : (
+                      <h2 className="text-lg min-[390px]:text-xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-tight">
+                        {beat.title}
+                      </h2>
+                    )}
+
+                    <p className={`font-sans text-xs min-[390px]:text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-1.5 sm:mt-4 ${copyAlignClass}`}>
+                      {beat.body}
                     </p>
+
+                    {beat.hasHeroCtas && (
+                      <>
+                        <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4 mt-3.5 sm:mt-6 lg:mt-7 w-full sm:w-auto justify-center lg:justify-start">
+                          <Link
+                            to="/studio"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5 bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-[11px] sm:text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+                          >
+                            <span className="sm:hidden truncate">Launch Studio</span>
+                            <span className="hidden sm:inline">Launch Ingestion Studio</span>
+                            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          </Link>
+                          <Link
+                            to="/how-it-works"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] font-sans font-semibold text-[11px] sm:text-sm rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                          >
+                            <span className="sm:hidden truncate">Architecture</span>
+                            <span className="hidden sm:inline">Explore Architecture</span>
+                          </Link>
+                        </div>
+
+                        <div className="mt-2.5 sm:mt-6 lg:mt-8 flex items-center justify-center lg:justify-start gap-2 text-[10px] sm:text-xs text-[#6E748F] dark:text-[#7A819E] font-mono tracking-wider uppercase select-none">
+                          <ChevronDown
+                            className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span>Scroll to watch the transformation</span>
+                        </div>
+                      </>
+                    )}
+
+                    {CalloutIcon && beat.calloutText && (
+                      <div className="mt-3 sm:mt-5 flex items-start gap-2.5 sm:gap-3 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-2.5 sm:p-3 max-w-md mx-auto lg:mx-0 text-left shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+                        <CalloutIcon
+                          className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-0.5"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <p className="font-sans text-[11px] sm:text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-snug sm:leading-relaxed">
+                          <strong className="text-[#111322] dark:text-[#F4F6FB] font-semibold">
+                            {beat.calloutLabel}
+                          </strong>{' '}
+                          {beat.calloutText}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
+        </div>
+      </section>
 
-          <section className="mt-24 sm:mt-32 overflow-x-clip">
+      <div className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200">
+        <section
+          ref={galleryOuterRef}
+          aria-label="Platform architecture gallery"
+          className={shouldReduceMotion ? 'py-16 sm:py-24' : 'lg:h-[420vh]'}
+        >
+          <div
+            ref={galleryViewportRef}
+            className={
+              shouldReduceMotion
+                ? 'flex flex-col justify-center'
+                : 'lg:sticky lg:top-0 lg:h-[100dvh] lg:overflow-hidden flex flex-col justify-center py-16 lg:py-0'
+            }
+          >
+            <div className="max-w-7xl mx-auto px-6 lg:px-10 w-full flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 mb-3">
+                  <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>THE PLATFORM ARCHITECTURE</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                  Four Surfaces. One Grounded Identity.
+                </h2>
+              </div>
+
+              {!shouldReduceMotion && (
+                <div className="hidden lg:flex items-center gap-3 shrink-0 pb-1">
+                  <div className="w-40 h-[3px] rounded-full bg-[#E2E5F0] dark:bg-[#23293D] overflow-hidden">
+                    <div
+                      ref={galleryProgressRef}
+                      className="h-full w-full bg-[#2D295E] dark:bg-[#8DB9F0] origin-left"
+                      style={{ transform: 'scaleX(0)' }}
+                    />
+                  </div>
+                  <span className="font-mono text-xs font-semibold text-[#6E748F] dark:text-[#7A819E] tabular-nums">
+                    01 &mdash; 04
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div
+              ref={galleryTrackRef}
+              className={
+                shouldReduceMotion
+                  ? 'max-w-4xl mx-auto w-full px-6 lg:px-10 mt-8 flex flex-col gap-6'
+                  : 'flex flex-col lg:flex-row gap-6 lg:gap-8 px-6 lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:pr-10 mt-8 lg:mt-10 lg:w-max will-change-transform'
+              }
+            >
+              <article className="w-full lg:w-[600px] xl:w-[660px] shrink-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                      <UploadCloud className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>01 &middot; INGESTION STUDIO</span>
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-[#6E748F] dark:text-[#7A819E]">
+                      PDF &middot; 5 MB LIMIT
+                    </span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                    Upload PDF. Calibrate Your Voice.
+                  </h3>
+                  <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                    Strict 5 MB PDF upload, structured schema extraction, and 4 selectable speaking tones &mdash; Professional, Direct &amp; Technical, Confident &amp; Executive, or Friendly &amp; Conversational.
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-4 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] font-mono text-[11px] font-medium text-[#111322] dark:text-[#F4F6FB]">
+                      <UploadCloud className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>resume_2026.pdf &middot; 1.4 MB</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#8C3F24] dark:text-[#F5B69E]">
+                      <SlidersHorizontal className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>VOICE CALIBRATION</span>
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {GALLERY_TONES.map((tone) => (
+                      <span
+                        key={tone.label}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-sans font-medium border ${
+                          tone.active
+                            ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0]'
+                            : 'bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] border-[#E2E5F0] dark:border-[#23293D]'
+                        }`}
+                      >
+                        {tone.label}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-[#E2E5F0] dark:border-[#23293D]">
+                    {INGESTION_PIPELINE.map((stageLabel, stageIdx) => (
+                      <div key={stageLabel} className="space-y-1">
+                        <div className="h-1 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0]" />
+                        <span className="block font-mono text-[10px] font-medium text-[#4E536B] dark:text-[#A3A9C2] truncate">
+                          0{stageIdx + 1} {stageLabel}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </article>
+
+              <article className="w-full lg:w-[600px] xl:w-[660px] shrink-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
+                      <MessageSquare className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>02 &middot; PUBLIC RECRUITER CHAT</span>
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-[#6E748F] dark:text-[#7A819E]">
+                      NO LOGIN REQUIRED
+                    </span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                    24/7 Interviews on <span className="font-mono text-lg sm:text-xl text-[#2D295E] dark:text-[#8DB9F0]">/twin/:slug</span>.
+                  </h3>
+                  <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                    Zero-login public recruiter Q&amp;A, dynamic suggested inquiries tailored directly to the resume, and a focus-trapped Verified Credentials slide-over drawer.
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-4 space-y-3">
+                  <div className="space-y-2">
+                    <div className="rounded-xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] px-3 py-2 text-xs font-sans text-[#4E536B] dark:text-[#A3A9C2]">
+                      &ldquo;How did you handle multi-tenant API scaling?&rdquo;
+                    </div>
+                    <div className="rounded-xl bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] px-3 py-2 text-xs font-sans font-medium">
+                      &ldquo;Indexed MySQL hot paths and isolated worker queues, cutting p95 latency by 64%.&rdquo;
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E5F0] dark:border-[#23293D]">
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[10px] font-sans text-[#4E536B] dark:text-[#A3A9C2]">
+                        System Design Depth
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[10px] font-sans text-[#4E536B] dark:text-[#A3A9C2]">
+                        Leadership Scope
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 font-mono text-[10px] font-semibold">
+                      <FileCheck2 className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Verified Credentials</span>
+                    </span>
+                  </div>
+                </div>
+              </article>
+
+              <article className="w-full lg:w-[600px] xl:w-[660px] shrink-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                      <QrCode className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>03 &middot; RECRUITER ACCESS PASS</span>
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-[#6E748F] dark:text-[#7A819E]">
+                      PRINT &amp; DIGITAL PASS
+                    </span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                    One Link. One Scannable QR Pass.
+                  </h3>
+                  <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                    One-click <span className="font-mono text-[#111322] dark:text-[#F4F6FB]">/twin/your-name</span> URL copy paired with a downloadable high-contrast QR PNG pass for portfolios, resumes, and interview decks.
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-4 flex items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <div className="px-3 py-2 rounded-lg bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] font-mono text-xs font-medium text-[#111322] dark:text-[#F4F6FB] truncate">
+                      /twin/manav-patel
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] font-sans text-[11px] font-semibold">
+                        <QrCode className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Download QR PNG</span>
+                      </span>
+                      <span className="font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E]">
+                        High-Contrast 184px Canvas
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="w-20 h-20 rounded-xl bg-white border border-[#E2E5F0] p-2 shrink-0 flex items-center justify-center">
+                    <svg viewBox="0 0 36 36" shapeRendering="crispEdges" aria-hidden="true" className="w-full h-full">
+                      <rect x="2" y="2" width="10" height="10" fill="none" stroke="#111322" strokeWidth="2" />
+                      <rect x="5" y="5" width="4" height="4" fill="#111322" />
+                      <rect x="24" y="2" width="10" height="10" fill="none" stroke="#111322" strokeWidth="2" />
+                      <rect x="27" y="5" width="4" height="4" fill="#111322" />
+                      <rect x="2" y="24" width="10" height="10" fill="none" stroke="#111322" strokeWidth="2" />
+                      <rect x="5" y="27" width="4" height="4" fill="#111322" />
+                      <rect x="16" y="3" width="3" height="3" fill="#111322" />
+                      <rect x="16" y="9" width="3" height="3" fill="#111322" />
+                      <rect x="4" y="16" width="3" height="3" fill="#111322" />
+                      <rect x="10" y="16" width="4" height="3" fill="#111322" />
+                      <rect x="16" y="15" width="4" height="4" fill="#111322" />
+                      <rect x="22" y="16" width="3" height="3" fill="#111322" />
+                      <rect x="28" y="16" width="5" height="3" fill="#111322" />
+                      <rect x="16" y="22" width="3" height="4" fill="#111322" />
+                      <rect x="22" y="22" width="4" height="4" fill="#111322" />
+                      <rect x="29" y="23" width="4" height="4" fill="#111322" />
+                      <rect x="16" y="29" width="4" height="4" fill="#111322" />
+                      <rect x="24" y="29" width="3" height="4" fill="#111322" />
+                      <rect x="30" y="30" width="3" height="3" fill="#111322" />
+                    </svg>
+                  </div>
+                </div>
+              </article>
+
+              <article className="w-full lg:w-[600px] xl:w-[660px] shrink-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
+                      <Printer className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>04 &middot; COMMAND CENTER &amp; A4 STUDIO</span>
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-[#6E748F] dark:text-[#7A819E]">
+                      SYNCED ARCHIVE
+                    </span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                    Track Inquiries. Export Clean A4 PDF.
+                  </h3>
+                  <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                    Synchronized Recruiter Feed inside an OTP-verified workspace, multi-resume archive with one-click Active Twin switching, and Live A4 Resume Builder with Classic &amp; Modern templates.
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-4 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0]" />
+                      <span>ACTIVE TWIN</span>
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] tabular-nums">
+                      24 Inquiries &middot; 3 Stored Twins
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E5F0] dark:border-[#23293D]">
+                    <div className="inline-flex items-center p-1 rounded-lg bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[11px] font-sans font-semibold">
+                      <span className="px-2.5 py-1 rounded-md text-[#6E748F] dark:text-[#7A819E]">Classic</span>
+                      <span className="px-2.5 py-1 rounded-md bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17]">Modern</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {A4_ACCENT_SWATCHES.map((swatchHex, swatchIdx) => (
+                        <span
+                          key={swatchHex}
+                          aria-hidden="true"
+                          style={{ backgroundColor: swatchHex }}
+                          className={`w-5 h-5 rounded-full ${
+                            swatchIdx === 0
+                              ? 'ring-2 ring-offset-2 ring-[#2D295E] dark:ring-[#8DB9F0] ring-offset-[#EEF0F8] dark:ring-offset-[#1B2032]'
+                              : 'border border-black/15 dark:border-white/20'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <HomeToneSandbox />
+
+        <div className="border-t border-[#E2E5F0] dark:border-[#23293D]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 lg:py-28">
+            <section className="overflow-x-clip">
             <motion.div
               initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="text-center max-w-2xl mx-auto"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 mb-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] border border-[#E2E5F0] dark:border-[#23293D] mb-4">
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>THE PARADIGM SHIFT</span>
               </div>
@@ -547,7 +995,7 @@ export default function Home() {
                 initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                 className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
               >
                 <div>
@@ -566,7 +1014,7 @@ export default function Home() {
                   </div>
 
                   <ul className="mt-6 space-y-4">
-                    {comparisonLeftFriction.map((text, idx) => (
+                    {COMPARISON_LEFT_FRICTION.map((text, idx) => (
                       <li key={idx} className="flex items-start gap-3">
                         <div
                           aria-hidden="true"
@@ -587,7 +1035,7 @@ export default function Home() {
                 initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                 className="bg-white dark:bg-[#131724] border-2 border-[#2D295E]/40 dark:border-[#8DB9F0]/45 rounded-2xl p-6 sm:p-8 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] flex flex-col justify-between relative overflow-hidden"
               >
                 <div>
@@ -600,19 +1048,19 @@ export default function Home() {
                         Autonomous interactive representation
                       </p>
                     </div>
-                    <span className="text-[10px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 shrink-0">
+                    <span className="text-[10px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 shrink-0">
                       RECOMMENDED
                     </span>
                   </div>
 
                   <ul className="mt-6 space-y-4">
-                    {comparisonRightAdvantage.map((text, idx) => (
+                    {COMPARISON_RIGHT_ADVANTAGE.map((text, idx) => (
                       <li key={idx} className="flex items-start gap-3">
                         <div
                           aria-hidden="true"
-                          className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5"
+                          className="w-5 h-5 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 flex items-center justify-center shrink-0 mt-0.5"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] dark:text-[#34D399]" strokeWidth={1.75} aria-hidden="true" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                         </div>
                         <span className="font-sans text-xs sm:text-sm text-[#111322] dark:text-[#F4F6FB] leading-snug font-medium">
                           {text}
@@ -629,7 +1077,7 @@ export default function Home() {
             initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="mt-20 sm:mt-28 mb-4 rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
           >
             <div className="max-w-xl">
@@ -660,6 +1108,7 @@ export default function Home() {
               </Link>
             </div>
           </motion.div>
+          </div>
         </div>
       </div>
     </MarketingLayout>

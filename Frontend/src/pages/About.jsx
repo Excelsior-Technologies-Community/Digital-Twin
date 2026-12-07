@@ -94,7 +94,7 @@ export default function About() {
       badge: 'STAGE 01 · IN-MEMORY PARSING',
       icon: FileText,
       description:
-        'Multer handles multipart PDF uploads with a strict 10MB file limit directly in Node.js memory buffers. pdf-parse extracts clean raw text streams without temporary disk clutter or external file storage leaks.',
+        'Multer handles multipart PDF uploads with a strict 5 MB file limit directly in Node.js memory buffers. pdf-parse extracts clean raw text streams without temporary disk clutter or external file storage leaks.',
       stack: ['Multer v1.4', 'pdf-parse', 'MemoryBuffer'],
       logHeader: 'INGESTION ENGINE // RAW TEXT BUFFER',
       logLines: [

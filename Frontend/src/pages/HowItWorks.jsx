@@ -26,7 +26,7 @@ export default function HowItWorks() {
       num: '01',
       icon: UploadCloud,
       title: 'Upload & Configure',
-      description: 'Drop any standard PDF resume up to 10MB. Select your speaking persona tone (Professional, Direct & Technical, Confident & Executive, or Friendly & Conversational) to calibrate dialogue posture.'
+      description: 'Drop any standard PDF resume up to 5 MB. Select your speaking persona tone (Professional, Direct & Technical, Confident & Executive, or Friendly & Conversational) to calibrate dialogue posture.'
     },
     {
       num: '02',

@@ -867,7 +867,7 @@ const ResumeBuilder = () => {
                 onClick={handleResetEdits}
                 title="Reset to Original"
                 aria-label="Reset to Original"
-                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#6E2F1A] dark:text-[#F5B69E] dark:hover:text-[#F8CBB8] transition-colors py-1 px-2 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] shrink-0"
+                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#111322] dark:text-[#F5B69E] dark:hover:text-[#FFF1EB] transition-colors py-1 px-2 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Reset</span>
@@ -1134,7 +1134,7 @@ const ResumeBuilder = () => {
               type="button"
               onClick={handleSaveToTwin}
               disabled={!hasEdits || isSaving}
-              className="w-full bg-[#059669] hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white py-3 px-4 rounded-xl font-sans font-semibold text-xs shadow-sm transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+              className="w-full bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] py-3 px-4 rounded-xl font-sans font-semibold text-xs shadow-sm transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             >
               {isSaving ? (
                 <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
@@ -1339,7 +1339,7 @@ const ResumeBuilder = () => {
             onClick={handleSaveToTwin}
             disabled={isSaving}
             aria-label="Save changes to twin"
-            className="min-h-[44px] px-3 rounded-xl bg-[#059669] hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+            className="min-h-[44px] px-3 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
           >
             {isSaving ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -1417,7 +1417,7 @@ const ResumeBuilder = () => {
                     <button
                       type="button"
                       onClick={handleResetEdits}
-                      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#6E2F1A] dark:text-[#F5B69E] dark:hover:text-[#F8CBB8] py-1 px-2 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#111322] dark:text-[#F5B69E] dark:hover:text-[#FFF1EB] py-1 px-2 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                     >
                       <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>Reset</span>
@@ -1544,7 +1544,7 @@ const ResumeBuilder = () => {
                       type="button"
                       onClick={handleSaveToTwin}
                       disabled={!hasEdits || isSaving}
-                      className="w-full bg-[#059669] hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white py-3 rounded-xl font-sans font-semibold text-xs shadow-sm transition-all active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                      className="w-full bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] py-3 rounded-xl font-sans font-semibold text-xs shadow-sm transition-all active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                     >
                       {isSaving ? (
                         <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />

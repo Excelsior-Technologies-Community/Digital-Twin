@@ -554,7 +554,7 @@ export default function History() {
                 <div className="mt-1.5 flex items-center gap-2 min-w-0">
                   <span
                     aria-hidden="true"
-                    className="w-2 h-2 rounded-full bg-[#059669] dark:bg-[#34D399] shrink-0"
+                    className="w-2 h-2 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] shrink-0"
                   />
                   <span
                     title={activeTwinSlug || undefined}
@@ -790,10 +790,10 @@ export default function History() {
                         </span>
 
                         {isActiveTwin && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
                             <span
                               aria-hidden="true"
-                              className="w-1.5 h-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]"
+                              className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0]"
                             />
                             Active Twin
                           </span>
@@ -816,7 +816,7 @@ export default function History() {
                         <span
                           className={`inline-flex items-center gap-1 font-semibold tabular-nums ${
                             conversationCount > 0
-                              ? 'text-[#059669] dark:text-[#34D399]'
+                              ? 'text-[#2D295E] dark:text-[#8DB9F0]'
                               : 'text-[#6E748F] dark:text-[#7A819E]'
                           }`}
                         >

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import ThemeToggle from '../ThemeToggle';
+import BrandLogo from '../BrandLogo';
 
 export default function AuthEditorialShell({
   eyebrow,
@@ -38,7 +39,7 @@ export default function AuthEditorialShell({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] flex flex-col font-sans transition-colors duration-300 selection:bg-[#7EAFF0]/30 selection:text-[#111322] dark:selection:bg-[#7EAFF0]/30 dark:selection:text-[#F4F6FB]">
+    <div className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] flex flex-col font-sans transition-colors duration-300 selection:bg-[#8DB9F0]/30 selection:text-[#111322] dark:selection:bg-[#8DB9F0]/30 dark:selection:text-[#F4F6FB]">
       <a
         href="#auth-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#2D295E] focus:text-white dark:focus:bg-[#8DB9F0] dark:focus:text-[#0B0E17] focus:text-sm focus:font-medium focus:shadow-md"
@@ -53,12 +54,7 @@ export default function AuthEditorialShell({
             aria-label="Digital Twin Home"
             className="inline-flex items-center gap-2.5 min-h-[44px] px-1 -ml-1 rounded-xl shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
           >
-            <div
-              aria-hidden="true"
-              className="w-8 h-8 rounded-xl bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-xs tracking-tight shadow-xs shrink-0 select-none"
-            >
-              DT
-            </div>
+            <BrandLogo className="w-8 h-8" />
             <span className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
               Digital Twin
             </span>

@@ -42,7 +42,7 @@ export default function PasswordField({
       return 'bg-[#E2E5F0] dark:bg-[#23293D]';
     }
     if (metCount === 3) {
-      return 'bg-[#059669] dark:bg-[#34D399]';
+      return 'bg-emerald-600 dark:bg-emerald-400';
     }
     if (metCount === 2) {
       return 'bg-amber-500 dark:bg-amber-400';

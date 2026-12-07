@@ -44,10 +44,10 @@ const applyThemeToScene = (isDark, sceneRefs) => {
         ? isDark
           ? '#F5B69E'
           : '#D98263'
-        : node.isEmerald
+        : node.isNeutral
           ? isDark
-            ? '#34D399'
-            : '#059669'
+            ? '#A3A9C2'
+            : '#6E748F'
           : isDark
             ? '#8DB9F0'
             : '#2D295E';
@@ -167,11 +167,11 @@ export default function HeroScene3D({ scrollProgressRef }) {
       const z = radius * Math.cos(phi);
 
       const isWarmAccent = i % 3 === 0;
-      const isEmerald = i % 3 === 1;
+      const isNeutral = i % 3 === 1;
       const nodeColor = isWarmAccent
         ? (isDarkRef.current ? '#F5B69E' : '#D98263')
-        : isEmerald
-          ? (isDarkRef.current ? '#34D399' : '#059669')
+        : isNeutral
+          ? (isDarkRef.current ? '#A3A9C2' : '#6E748F')
           : (isDarkRef.current ? '#8DB9F0' : '#2D295E');
 
       const mat = new THREE.MeshBasicMaterial({
@@ -188,7 +188,7 @@ export default function HeroScene3D({ scrollProgressRef }) {
         mesh,
         material: mat,
         isWarmAccent,
-        isEmerald
+        isNeutral
       });
     }
 
@@ -273,6 +273,7 @@ export default function HeroScene3D({ scrollProgressRef }) {
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     let rafId = null;
+    let smoothedProgress = Math.max(0, Math.min(1, scrollProgressRef?.current ?? 0));
 
     const animate = () => {
       if (sceneRefs.current.isDisposed) return;
@@ -282,7 +283,8 @@ export default function HeroScene3D({ scrollProgressRef }) {
       mouseX = THREE.MathUtils.lerp(mouseX, targetMouseX, 0.04);
       mouseY = THREE.MathUtils.lerp(mouseY, targetMouseY, 0.04);
 
-      const p = Math.max(0, Math.min(1, scrollProgressRef?.current ?? 0));
+      const targetProgress = Math.max(0, Math.min(1, scrollProgressRef?.current ?? 0));
+      smoothedProgress += (targetProgress - smoothedProgress) * 0.055;
 
       dustPoints.rotation.y += 0.0003;
       dustPoints.rotation.x += 0.0001;
@@ -291,8 +293,9 @@ export default function HeroScene3D({ scrollProgressRef }) {
       constellationGroup.rotation.z += 0.0004;
 
       rootGroup.rotation.x = mouseY * 0.12;
-      rootGroup.rotation.y = mouseX * 0.15;
-      rootGroup.position.y = -p * 2.5;
+      rootGroup.rotation.y = mouseX * 0.15 + smoothedProgress * 0.35;
+      rootGroup.position.y = -smoothedProgress * 2.8;
+      rootGroup.position.z = Math.sin(smoothedProgress * Math.PI) * 0.85;
 
       renderer.render(scene, camera);
     };

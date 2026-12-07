@@ -678,8 +678,8 @@ export default function DigitalTwin() {
                     <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
                       DIGITAL TWIN COMMAND CENTER
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 shrink-0">
-                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#059669] dark:bg-[#34D399] animate-pulse motion-reduce:animate-none" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] dark:bg-[#8DB9F0]/15 text-[#2D295E] dark:text-[#8DB9F0] border border-[#CFD4E6] dark:border-[#8DB9F0]/30 shrink-0">
+                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none" />
                       <span>LIVE PROXY</span>
                     </span>
                   </div>
@@ -1139,8 +1139,8 @@ export default function DigitalTwin() {
                     </div>
                     <div className="flex items-center justify-between gap-3 text-xs">
                       <span className="text-[#6E748F] dark:text-[#7A819E] shrink-0">Status</span>
-                      <span className="text-[#059669] dark:text-[#34D399] font-semibold flex items-center justify-end gap-1.5 text-right min-w-0 break-words">
-                        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#059669] dark:bg-[#34D399] animate-pulse motion-reduce:animate-none shrink-0" />
+                      <span className="text-[#2D295E] dark:text-[#8DB9F0] font-semibold flex items-center justify-end gap-1.5 text-right min-w-0 break-words">
+                        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none shrink-0" />
                         <span>Active &amp; Live</span>
                       </span>
                     </div>
@@ -1306,7 +1306,7 @@ export default function DigitalTwin() {
                     )}
 
                     <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
-                      <Radio className="w-4 h-4 text-[#059669] dark:text-[#34D399] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <Radio className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span className="font-mono text-xs text-[#2D295E] dark:text-[#8DB9F0] break-all">
                         {resolvedSlug ? `/twin/${resolvedSlug}` : 'Pending public slug'}
                       </span>
@@ -1372,7 +1372,7 @@ export default function DigitalTwin() {
 
               <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm dark:shadow-black/30">
                 <div className="space-y-1">
-                  <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#34D399] block">
+                  <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#F5B69E] block">
                     NEXT STEP
                   </span>
                   <p className="font-display font-semibold tracking-tight text-base sm:text-lg text-white dark:text-[#F4F6FB]">
