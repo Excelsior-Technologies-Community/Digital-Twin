@@ -67,7 +67,7 @@ export default function NotFound() {
                 to="/digital-twin"
                 className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white dark:bg-[#1B2032] hover:bg-[#EEF0F8] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] text-xs sm:text-sm font-sans font-semibold rounded-xl shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
               >
-                <UserCheck className="w-4 h-4 text-[#059669] dark:text-[#34D399] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <UserCheck className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Go to My Digital Twin</span>
               </Link>
             )}

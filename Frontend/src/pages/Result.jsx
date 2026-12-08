@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
 import HeroScene3D from '../components/HeroScene3D';
-import StudioPersonaCard3D from '../components/StudioPersonaCard3D';
+import StudioPersonaCard3D, { StudioScannerBeam } from '../components/StudioPersonaCard3D';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import {
@@ -33,6 +33,36 @@ const INGESTION_STAGES = [
   'Extracting career history & core skills',
   'Calibrating AI recruiter voice & grounding',
   'Building 3D Skill Graph & Digital Twin'
+];
+
+const PARSING_PREVIEW_SECTIONS = [
+  {
+    key: 'summary',
+    label: 'Summary',
+    detail: 'Role context & core trajectory',
+    barClass: 'bg-[#2D295E] dark:bg-[#8DB9F0]',
+    times: [0, 0.14, 0.34, 0.72, 0.88, 1],
+    scaleFrames: [0.25, 1, 0.85, 0.85, 1, 0.25],
+    opacityFrames: [0.35, 1, 0.8, 0.8, 1, 0.35]
+  },
+  {
+    key: 'metrics',
+    label: 'Impact Metrics',
+    detail: 'STAR outcomes & benchmarks',
+    barClass: 'bg-[#D98263] dark:bg-[#F5B69E]',
+    times: [0, 0.22, 0.42, 0.62, 0.78, 1],
+    scaleFrames: [0.25, 1, 0.9, 0.9, 1, 0.25],
+    opacityFrames: [0.35, 1, 0.85, 0.85, 1, 0.35]
+  },
+  {
+    key: 'skills',
+    label: 'Core Skills',
+    detail: 'Verified domains & tooling',
+    barClass: 'bg-[#2D295E] dark:bg-[#8DB9F0]',
+    times: [0, 0.32, 0.5, 0.58, 0.7, 1],
+    scaleFrames: [0.25, 1, 1, 1, 0.9, 0.25],
+    opacityFrames: [0.35, 1, 1, 1, 0.85, 0.35]
+  }
 ];
 
 function IngestionProgressCard({ activeStage, shouldReduceMotion, className = '' }) {
@@ -201,6 +231,7 @@ const formatCreateTwinError = (error) => {
 export default function Result() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const vaultScanCardRef = useRef(null);
   const staticScrollRef = useRef(0);
   const isSubmittingRef = useRef(false);
   const isMountedRef = useRef(true);
@@ -645,6 +676,7 @@ export default function Result() {
                     ) : (
                       <motion.div
                         key="vault-locked"
+                        ref={vaultScanCardRef}
                         initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.985 }}
                         animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.985 }}
@@ -652,22 +684,11 @@ export default function Result() {
                         className="relative flex-1 flex flex-col justify-center bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.1)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.55)] overflow-hidden min-h-[220px]"
                         style={{ transform: 'translateZ(0px)' }}
                       >
-                        <AnimatePresence>
-                          {isSubmitting && !shouldReduceMotion && (
-                            <motion.div
-                              key="vault-laser-scan"
-                              initial={{ y: '0%', opacity: 0 }}
-                              animate={{ y: ['0%', '88%', '0%'], opacity: [0.95, 0.95, 0.95] }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
-                              className="pointer-events-none absolute inset-0 z-20 will-change-transform"
-                              aria-hidden="true"
-                            >
-                              <div className="h-[2px] w-full bg-[#2D295E] dark:bg-[#8DB9F0]" />
-                              <div className="h-6 w-full bg-[#2D295E]/8 dark:bg-[#8DB9F0]/10" />
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                        <StudioScannerBeam
+                          isActive={isSubmitting}
+                          containerRef={vaultScanCardRef}
+                          shouldReduceMotion={shouldReduceMotion}
+                        />
 
                         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
@@ -713,6 +734,64 @@ export default function Result() {
                             </button>
                           </div>
                         </div>
+
+                        <AnimatePresence>
+                          {isSubmitting && (
+                            <motion.div
+                              key="parsing-preview-tracks"
+                              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+                              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                              transition={{ duration: shouldReduceMotion ? 0.1 : 0.25, ease: 'easeOut' }}
+                              className="relative z-10 overflow-hidden"
+                            >
+                              <div className="mt-4 pt-3.5 border-t border-[#E2E5F0] dark:border-[#23293D] space-y-2">
+                                {PARSING_PREVIEW_SECTIONS.map((section) => (
+                                  <div
+                                    key={section.key}
+                                    className="flex items-stretch gap-2.5 rounded-lg bg-[#EEF0F8]/75 dark:bg-[#1B2032]/75 px-2.5 py-1.5"
+                                  >
+                                    <div
+                                      aria-hidden="true"
+                                      className="relative w-[2.5px] shrink-0 rounded-full bg-[#E2E5F0] dark:bg-[#23293D] overflow-hidden my-0.5"
+                                    >
+                                      <motion.div
+                                        initial={{ scaleY: shouldReduceMotion ? 1 : 0.25, opacity: shouldReduceMotion ? 0.95 : 0.35 }}
+                                        animate={
+                                          shouldReduceMotion
+                                            ? { scaleY: 1, opacity: 0.95 }
+                                            : {
+                                                scaleY: section.scaleFrames,
+                                                opacity: section.opacityFrames
+                                              }
+                                        }
+                                        transition={
+                                          shouldReduceMotion
+                                            ? { duration: 0.1 }
+                                            : {
+                                                duration: 3.1,
+                                                repeat: Infinity,
+                                                ease: 'easeInOut',
+                                                times: section.times
+                                              }
+                                        }
+                                        className={`w-full h-full rounded-full origin-top ${section.barClass}`}
+                                      />
+                                    </div>
+                                    <div className="min-w-0 flex-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#111322] dark:text-[#F4F6FB]">
+                                        {section.label}
+                                      </span>
+                                      <span className="font-sans text-[11px] text-[#4E536B] dark:text-[#A3A9C2] max-w-full truncate">
+                                        {section.detail}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </motion.div>
                     )}
                   </AnimatePresence>

@@ -1,543 +1,521 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Compass,
   ArrowRight,
-  ShieldCheck,
-  Box,
-  Palette,
-  Code,
   Cpu,
-  Database,
+  FileCheck2,
   FileText,
   Network,
-  Mail,
-  Terminal
+  ShieldCheck,
+  UploadCloud
 } from 'lucide-react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import MarketingLayout from '../components/MarketingLayout';
 
-function GithubIcon({ className = 'w-4 h-4' }) {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-      <path d="M9 18c-4.51 2-5-2-7-2" />
-    </svg>
-  );
-}
+const SPEC_LEDGER_ROWS = [
+  {
+    key: 'GROUNDING GUARANTEE',
+    value: '100% PDF-sourced · Zero hallucinated metrics'
+  },
+  {
+    key: 'SUPPORTED SCHEMA',
+    value: '5 MB PDF · 36 3D skill nodes · STAR dossier'
+  },
+  {
+    key: 'DELIVERY MODEL',
+    value: 'Zero-login /twin/:slug · SSE chat · A4 export'
+  }
+];
 
-function LinkedinIcon({ className = 'w-4 h-4' }) {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-      <rect width="4" height="12" x="2" y="9" />
-      <circle cx="4" cy="4" r="2" />
-    </svg>
-  );
-}
+const PHILOSOPHY_PRINCIPLES = [
+  {
+    code: '01 / GROUNDED INTEGRITY',
+    icon: FileCheck2,
+    title: 'Verified Document Boundaries',
+    summary:
+      'Every response cites verified milestones, roles, and outcomes extracted strictly from the uploaded 5 MB resume PDF—declining unlisted claims rather than fabricating metrics.'
+  },
+  {
+    code: '02 / SPATIAL SKILLS',
+    icon: Network,
+    title: 'Interactive Depth Beyond Bullets',
+    summary:
+      'Technical and leadership competencies are structured into an interactive 3D constellation so recruiters inspect real skill depth and domain clusters at a glance.'
+  },
+  {
+    code: '03 / PRINT DISCIPLINE',
+    icon: FileText,
+    title: 'Unified Digital & A4 Fidelity',
+    summary:
+      'Digital interactivity never compromises physical hiring standards—live edits sync directly to crisp Classic and Modern A4 PDF templates across four accent palettes.'
+  }
+];
 
-const CREATOR_LINKS = {
-  github: 'https://github.com',
-  linkedin: 'https://linkedin.com',
-  email: 'mailto:hello@digitaltwin.studio'
-};
+const CONTRACT_STAGES = [
+  {
+    id: '01',
+    icon: UploadCloud,
+    title: 'PDF Ingestion',
+    subtitle: 'In-memory multipart validation up to 5 MB',
+    scopeLabel: 'IN-MEMORY VALIDATION',
+    boundaryInput:
+      'Multipart upload accepts application/pdf files up to 5 MB inside Multer memory buffers, extracting selectable text without persisting raw binaries to disk.',
+    fields: [
+      { key: 'max_payload_bytes', value: '5 MB PDF' },
+      { key: 'storage_mode', value: 'multer.memoryStorage (in-memory only)' },
+      { key: 'parser_engine', value: 'pdf-parse selectable text stream' },
+      { key: 'disk_persistence', value: 'None — temporary raw files disabled' }
+    ],
+    blockedRule:
+      'Explicitly blocked: files exceeding 5 MB, non-PDF MIME payloads, empty byte streams, and persistent raw binary file storage.'
+  },
+  {
+    id: '02',
+    icon: Cpu,
+    title: 'Strict Schema Extraction',
+    subtitle: 'Normalized bio, STAR experience, and skills',
+    scopeLabel: 'STRICT JSON CONTRACT',
+    boundaryInput:
+      'Extracted resume prose passes into Gemini structured JSON normalization to map executive summary, chronological roles, academic credentials, and clustered capabilities.',
+    fields: [
+      { key: 'schema_mode', value: 'strict_json' },
+      { key: 'skill_cap', value: '36_verified_nodes across domain clusters' },
+      {
+        key: 'tone_profiles',
+        value: 'Professional, Direct & Technical, Executive, Friendly'
+      },
+      { key: 'slug_allocation', value: 'collision_free_public_id (/twin/:slug)' }
+    ],
+    blockedRule:
+      'Explicitly blocked: unparsed freeform blobs, duplicate slug collisions, and invented competencies absent from the document.'
+  },
+  {
+    id: '03',
+    icon: FileCheck2,
+    title: 'STAR Grounding Guard',
+    subtitle: 'Context-locked inference bounded to resume text',
+    scopeLabel: 'CITATION BOUNDARY',
+    boundaryInput:
+      'Every recruiter inquiry evaluates strictly against the candidate dossier and rawResumeText context before phrasing a Situation-Task-Action-Result answer.',
+    fields: [
+      { key: 'source_anchor', value: 'Verified rawResumeText & parsed dossier' },
+      { key: 'answer_cadence', value: 'STAR-method structured in selected tone' },
+      { key: 'fallback_policy', value: 'decline_unverified_claims candidly' },
+      { key: 'metric_fabrication', value: 'Zero invented numbers or unverified skills' }
+    ],
+    blockedRule:
+      'Explicitly blocked: extrapolating unlisted technologies, fabricating performance benchmarks, or drifting from factual candidate history.'
+  },
+  {
+    id: '04',
+    icon: Network,
+    title: 'Live Proxy & Sync',
+    subtitle: 'Public /twin/:slug chat, 3D constellation & A4 studio',
+    scopeLabel: 'PUBLIC PROXY ROUTE',
+    boundaryInput:
+      'Activated personas hydrate the zero-login interview route, SkillGraph3D WebGL explorer, Command Center feed, and printable A4 builder simultaneously.',
+    fields: [
+      { key: 'route_pattern', value: '/twin/:slug (SSE streaming Q&A)' },
+      { key: 'spatial_view', value: 'SkillGraph3D interactive WebGL nodes' },
+      { key: 'print_templates', value: 'Classic & Modern A4 PDF studio' },
+      { key: 'telemetry_sync', value: 'Recruiter Feed inquiry logging' }
+    ],
+    blockedRule:
+      'Explicitly blocked: unauthenticated mutation of candidate resumes and unsynchronized divergence between chat context and A4 export.'
+  }
+];
+
+const STACK_LAYERS = [
+  {
+    index: '01 / CLIENT INTERFACE',
+    title: 'React 19 · Tailwind',
+    description:
+      'Solid design-system workspace, responsive Ingestion Studio, Recruiter Feed, and printable A4 Resume Builder.'
+  },
+  {
+    index: '02 / SPATIAL ENGINE',
+    title: 'Three.js · WebGL',
+    description:
+      'Interactive 3D Skill Constellation (SkillGraph3D) with domain clustering, category filters, and click-to-inspect proof nodes.'
+  },
+  {
+    index: '03 / EXTRACTION MODEL',
+    title: 'Gemini Strict JSON',
+    description:
+      'Schema-constrained resume parsing, STAR-grounded Q&A synthesis, and four calibrated speaking voice profiles.'
+  },
+  {
+    index: '04 / PERSISTENCE API',
+    title: 'Express 5 · MySQL',
+    description:
+      'OTP-verified session authentication, multi-twin archive management, and synchronized recruiter inquiry telemetry.'
+  }
+];
+
+const WORKSPACE_DESTINATIONS = [
+  { label: 'Launch Ingestion Studio', to: '/studio' },
+  { label: 'Inspect Pipeline Architecture', to: '/how-it-works' },
+  { label: 'Open Digital Twin Workspace', to: '/digital-twin' }
+];
 
 export default function About() {
   const [activeStage, setActiveStage] = useState(0);
   const shouldReduceMotion = useReducedMotion();
 
-  const principles = [
-    {
-      icon: ShieldCheck,
-      title: 'Grounded Truth Over Hype',
-      summary:
-        'Conversational responses are strictly bound to uploaded resume facts through deterministic STAR-method framing. If an achievement or capability is not present in the candidate dossier, the digital twin candidly clarifies boundaries rather than hallucinating.'
-    },
-    {
-      icon: Box,
-      title: 'Spatial Clarity Over Bullet Fatigue',
-      summary:
-        'Flat resume bullet points fail to convey engineering interconnectivity. Transforming skills into an interactive 3D WebGL graph allows hiring managers to immediately understand domain relationships across Frontend, Backend, AI/Data, Cloud, and System Design.'
-    },
-    {
-      icon: Palette,
-      title: 'Architectural Craft Over Generic Templates',
-      summary:
-        'Designed with crisp executive surfaces, Plus Jakarta Sans typography, deliberate dark and light elevations, and responsive A4 print tooling that respects millimeter dimensions and real-world review standards.'
-    }
-  ];
-
-  const pipelineStages = [
-    {
-      id: '01',
-      title: 'PDF Buffer Extraction',
-      badge: 'STAGE 01 · IN-MEMORY PARSING',
-      icon: FileText,
-      description:
-        'Multer handles multipart PDF uploads with a strict 5 MB file limit directly in Node.js memory buffers. pdf-parse extracts clean raw text streams without temporary disk clutter or external file storage leaks.',
-      stack: ['Multer v1.4', 'pdf-parse', 'MemoryBuffer'],
-      logHeader: 'INGESTION ENGINE // RAW TEXT BUFFER',
-      logLines: [
-        '[BUFFER: INGESTION]',
-        'Size: 1.42 MB | MimeType: application/pdf',
-        'Parser: pdf-parse v1.1.1 (In-Memory Stream)',
-        'Status: 200 OK | Extracted: 4,820 Characters',
-        'Sanitization: Stripped unprintable control chars',
-        'Integrity: SHA-256 buffer hash verified'
-      ]
-    },
-    {
-      id: '02',
-      title: 'Semantic Synthesis',
-      badge: 'STAGE 02 · SCHEMA GENERATION',
-      icon: Cpu,
-      description:
-        'Google Gemini parses unstructured resume text into a deterministic candidate schema: bio summary, skills matrix, experience STAR points, and education. Generates a collision-resistant public slug.',
-      stack: ['Gemini 2.5 Flash', 'Structured JSON', 'Slug Generator'],
-      logHeader: 'SYNTHESIS CORE // JSON NORMALIZATION',
-      logLines: [
-        '[SYNTHESIS: SCHEMA EXTRACTION]',
-        'Model: gemini-2.5-flash | Temp: 0.2 (Low Variance)',
-        'Payload: { candidateName, skills: 18, roles: 3 }',
-        'Slug: "manav-patel" | UniqueHash: 0x9f4a',
-        'Format: Strict JSON validation passed',
-        'Store: Sequelize models populated'
-      ]
-    },
-    {
-      id: '03',
-      title: 'Grounding Boundary',
-      badge: 'STAGE 03 · ZERO-HALLUCINATION GUARD',
-      icon: ShieldCheck,
-      description:
-        'Every conversational query is bounded by the candidate’s exact rawResumeText. Gemini is instructed to decline fabricating unverified skills or unlisted metrics, maintaining strict factual truth.',
-      stack: ['System Prompts', 'rawResumeText', 'STAR Bounds'],
-      logHeader: 'GUARDRAIL // FACTUAL VERIFICATION TRACE',
-      logLines: [
-        '[GUARDRAIL: TRUTH BOUNDARY CHECK]',
-        'Prompt: "Tell me about your Kubernetes experience."',
-        'Search rawResumeText: [Not Found]',
-        'Boundary Guardrail: Triggered',
-        'Output: "Candidate has not listed Kubernetes;',
-        'primary orchestration is Docker & microservices."'
-      ]
-    },
-    {
-      id: '04',
-      title: 'STAR Delivery & Spatial Map',
-      badge: 'STAGE 04 · MULTI-SURFACE DISPATCH',
-      icon: Network,
-      description:
-        'Recruiter chats are served in structured Situation-Task-Action-Result format at /twin/:slug. Simultaneously, extracted competencies project onto the 3D WebGL graph and sync to the A4 Resume Studio.',
-      stack: ['Three.js WebGL', 'STAR Formatter', 'A4 PDF Studio'],
-      logHeader: 'DISCOVERY // REAL-TIME DISPATCH',
-      logLines: [
-        '[DISCOVERY: MULTI-SURFACE DISPATCH]',
-        'Surface A: /twin/manav-patel (STAR Recruiter Chat)',
-        'Surface B: SkillGraph3D (18 Nodes · 4 Clusters)',
-        'Surface C: A4 Resume Studio (Vector Print Engine)',
-        'Analytics: Logged query to recruiter activity feed',
-        'Latency: 284ms end-to-end'
-      ]
-    }
-  ];
-
-  const techStack = [
-    {
-      icon: Code,
-      category: 'Frontend & Motion',
-      title: 'React 19 & Framer Motion',
-      description:
-        'Component architecture built on React 19, Vite, and Tailwind CSS. Smooth spring physics, layout animations, and accessible reduced-motion support.'
-    },
-    {
-      icon: Box,
-      category: '3D Spatial Engine',
-      title: 'Three.js & WebGL Graph',
-      description:
-        'Spatial competency clustering using force-directed graph physics, in-memory sprite caching, smooth camera focus interpolation, and touch scroll guards.'
-    },
-    {
-      icon: Cpu,
-      category: 'AI Synthesis Core',
-      title: 'Google Gemini Generative AI',
-      description:
-        'Structured JSON ATS extraction from PDF text buffers and tone-adaptive STAR interviewing with multi-turn conversation memory.'
-    },
-    {
-      icon: Database,
-      category: 'Backend & Persistence',
-      title: 'Express 5 & MySQL Store',
-      description:
-        'REST API routing, in-memory Multer PDF parsing, Sequelize ORM models, collision-free slug generation, and recruiter Q&A interaction logging.'
-    }
-  ];
-
-  const currentStage = pipelineStages[activeStage];
+  const currentStage = CONTRACT_STAGES[activeStage];
 
   return (
     <MarketingLayout>
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-16 sm:space-y-24">
-        <section className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 select-none">
-            <Compass className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>ABOUT DIGITAL TWIN</span>
+      <div className="max-w-7xl mx-auto px-6 lg:px-10">
+        <section
+          aria-label="Engineering manifesto"
+          className="pt-10 lg:pt-16 pb-16 lg:pb-24"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C3F24] dark:text-[#F5B69E]">
+                ABOUT DIGITAL TWIN &middot; ENGINEERING MANIFESTO
+              </p>
+
+              <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-[46px] leading-[1.08] tracking-tight text-[#111322] dark:text-[#F4F6FB]">
+                Built to Represent Real Work Without Fabrication.
+              </h1>
+
+              <p className="font-sans text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed max-w-2xl">
+                Static two-page resumes compress complex engineering decisions into silent bullet lists. Digital Twin replaces passive files with a document-grounded career identity engineered for technical depth, spatial inspection, and crisp A4 print discipline.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <dl className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+                {SPEC_LEDGER_ROWS.map((row) => (
+                  <div
+                    key={row.key}
+                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
+                  >
+                    <dt className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                      {row.key}
+                    </dt>
+                    <dd className="font-mono text-xs font-medium text-[#111322] dark:text-[#F4F6FB] sm:text-right">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-tight">
-            Resumes Shouldn’t Be Silent Documents
-          </h1>
-
-          <p className="font-sans text-base sm:text-lg text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-            Traditional two-page PDFs flatten years of complex problem-solving into passive bullet points. Digital Twin transforms career history into an interactive spatial architecture and an always-available conversational representative.
-          </p>
         </section>
 
-        <section className="space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
+        <section
+          aria-label="Core engineering principles"
+          className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
+        >
+          <div>
+            <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
               CORE PHILOSOPHY
             </span>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-              Principles Guiding Our Architecture
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-2">
+              Three Engineering Principles.
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {principles.map((item) => {
+          <div className="mt-10 border-y border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E5F0] dark:divide-[#23293D]">
+            {PHILOSOPHY_PRINCIPLES.map((item) => {
               const Icon = item.icon;
               return (
                 <div
-                  key={item.title}
-                  className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-2xl p-6 sm:p-7 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5"
+                  key={item.code}
+                  className="py-7 md:py-8 md:px-7 first:md:pl-0 last:md:pr-0 space-y-3"
                 >
-                  <div>
-                    <div
-                      aria-hidden="true"
-                      className="w-10 h-10 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center mb-4 border border-[#E2E5F0] dark:border-[#23293D]"
-                    >
-                      <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                    </div>
-                    <h3 className="text-base sm:text-lg font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                      {item.title}
-                    </h3>
-                    <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-3">
-                      {item.summary}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
-              GROUNDING ARCHITECTURE
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-              How Every Answer Stays 100% Verifiable
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-              Explore the deterministic pipeline that extracts, normalizes, and bounds candidate intelligence.
-            </p>
-          </div>
-
-          <div role="group" aria-label="Verification pipeline stages" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {pipelineStages.map((stage, idx) => {
-              const Icon = stage.icon;
-              const isActive = activeStage === idx;
-              return (
-                <button
-                  key={stage.id}
-                  type="button"
-                  onClick={() => setActiveStage(idx)}
-                  aria-pressed={isActive}
-                  className={`text-left p-4 rounded-xl border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] cursor-pointer ${
-                    isActive
-                      ? 'bg-white dark:bg-[#131724] border-[#2D295E] dark:border-[#8DB9F0] shadow-sm'
-                      : 'bg-[#EEF0F8]/60 dark:bg-[#1B2032]/60 border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54]'
-                  }`}
-                >
-                  <span className="flex items-center justify-between mb-2">
-                    <span
-                      className={`text-xs font-mono font-bold ${
-                        isActive
-                          ? 'text-[#2D295E] dark:text-[#8DB9F0]'
-                          : 'text-[#6E748F] dark:text-[#7A819E]'
-                      }`}
-                    >
-                      {stage.id}
-                    </span>
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
                     <Icon
+                      className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0"
                       strokeWidth={1.75}
                       aria-hidden="true"
-                      className={`w-4 h-4 ${
-                        isActive
-                          ? 'text-[#2D295E] dark:text-[#8DB9F0]'
-                          : 'text-[#6E748F] dark:text-[#7A819E]'
-                      }`}
                     />
-                  </span>
-                  <span className="block font-display font-bold text-sm text-[#111322] dark:text-[#F4F6FB] tracking-tight truncate">
-                    {stage.title}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 sm:p-8 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentStage.id}
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -8 }}
-                transition={{ duration: 0.2 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
-              >
-                <div className="lg:col-span-6 space-y-4 min-w-0">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 max-w-full flex-wrap">
-                    <span className="break-words">{currentStage.badge}</span>
+                    <span>{item.code}</span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                    {currentStage.title}
+                  <h3 className="font-display text-lg font-semibold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                    {item.title}
                   </h3>
 
                   <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                    {currentStage.description}
+                    {item.summary}
                   </p>
-
-                  <div className="pt-2">
-                    <span className="text-[10px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-2">
-                      Verified Architecture
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {currentStage.stack.map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-xs font-mono px-2.5 py-1 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6 min-w-0">
-                  <div className="rounded-xl bg-[#111322] dark:bg-[#0B0E17] text-[#F4F6FB] p-4 sm:p-5 font-mono text-xs border border-[#23293D] min-w-0">
-                    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10 min-w-0">
-                      <div aria-hidden="true" className="flex items-center gap-1.5 shrink-0">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#F5B69E]" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#8DB9F0]" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#34D399]" />
-                      </div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-[#A3A9C2] min-w-0">
-                        <Terminal className="w-3 h-3 text-[#F5B69E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                        <span className="truncate">{currentStage.logHeader}</span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5 text-[11px] leading-relaxed overflow-x-auto">
-                      {currentStage.logLines.map((line, i) => (
-                        <p
-                          key={i}
-                          className={`break-words [overflow-wrap:anywhere] ${
-                            line.includes('Status:') || line.includes('passed') || line.includes('Active')
-                              ? 'text-[#34D399] font-semibold'
-                              : line.includes('Prompt:') || line.includes('Output:')
-                                ? 'text-[#F5B69E]'
-                                : 'text-[#A3A9C2]'
-                          }`}
-                        >
-                          {line}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </section>
-
-        <section className="space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
-              ENGINEERING BENTO
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-              Technologies Powering the Platform
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-            {techStack.map((tech) => {
-              const Icon = tech.icon;
-              return (
-                <div
-                  key={tech.title}
-                  className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-2xl p-6 sm:p-7 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] transition-all duration-200 hover:-translate-y-0.5 flex items-start gap-4"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="w-10 h-10 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center shrink-0 border border-[#E2E5F0] dark:border-[#23293D]"
-                  >
-                    <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-wider block mb-1">
-                      {tech.category}
-                    </span>
-                    <h3 className="text-base font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                      {tech.title}
-                    </h3>
-                    <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-2">
-                      {tech.description}
-                    </p>
-                  </div>
                 </div>
               );
             })}
           </div>
         </section>
 
-        <section className="space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
-              CREATOR SPOTLIGHT
+        <section
+          aria-label="Grounding architecture contract inspector"
+          className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
+        >
+          <div>
+            <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
+              GROUNDING ARCHITECTURE
             </span>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-              Architect Behind Digital Twin
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-2">
+              How Verification Is Enforced at Every Stage.
             </h2>
           </div>
 
-          <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] transition-colors">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-5 flex flex-col items-start border-b lg:border-b-0 lg:border-r border-[#E2E5F0] dark:border-[#23293D] pb-8 lg:pb-0 lg:pr-8">
-                <div
-                  aria-hidden="true"
-                  className="w-14 h-14 rounded-2xl bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-xl tracking-tight shadow-xs ring-4 ring-[#EEF0F8] dark:ring-[#1B2032] mb-4 select-none"
-                >
-                  MP
-                </div>
-
-                <h3 className="font-display font-bold text-2xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                  Manav Patel
-                </h3>
-
-                <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#2D295E] dark:text-[#8DB9F0] mt-1">
-                  Full-Stack Developer &amp; Creator
-                </p>
-
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-sans font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 mt-3.5 max-w-full">
-                  <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#059669] dark:bg-[#34D399]" />
-                  </span>
-                  <span>Open to Engineering Roles</span>
-                </div>
-
-                <div className="flex items-center gap-2.5 mt-5">
-                  <a
-                    href={CREATOR_LINKS.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Manav Patel GitHub"
-                    className="w-10 h-10 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] hover:border-[#CFD4E6] dark:hover:border-[#323A54] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                  >
-                    <GithubIcon className="w-4 h-4" />
-                  </a>
-                  <a
-                    href={CREATOR_LINKS.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Manav Patel LinkedIn"
-                    className="w-10 h-10 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] hover:border-[#CFD4E6] dark:hover:border-[#323A54] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                  >
-                    <LinkedinIcon className="w-4 h-4" />
-                  </a>
-                  <a
-                    href={CREATOR_LINKS.email}
-                    aria-label="Contact Manav Patel"
-                    className="w-10 h-10 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] hover:border-[#CFD4E6] dark:hover:border-[#323A54] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                  >
-                    <Mail className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                  </a>
-                </div>
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            <div className="lg:col-span-5 flex flex-col">
+              <div
+                role="tablist"
+                aria-label="Grounding pipeline stages"
+                className="flex-1 flex flex-col rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
+              >
+                {CONTRACT_STAGES.map((stage, idx) => {
+                  const Icon = stage.icon;
+                  const isActive = activeStage === idx;
+                  return (
+                    <button
+                      key={stage.id}
+                      id={`contract-tab-${stage.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls="contract-inspector-panel"
+                      onClick={() => setActiveStage(idx)}
+                      className={`flex-1 w-full text-left p-5 flex flex-col justify-center transition-colors border-l-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                        isActive
+                          ? 'border-l-[#2D295E] dark:border-l-[#8DB9F0] bg-[#EEF0F8]/70 dark:bg-[#1B2032]'
+                          : 'border-l-transparent bg-white dark:bg-[#131724] hover:bg-[#F7F8FC] dark:hover:bg-[#1B2032]/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={`font-mono text-xs font-bold tabular-nums shrink-0 ${
+                            isActive
+                              ? 'text-[#8C3F24] dark:text-[#F5B69E]'
+                              : 'text-[#6E748F] dark:text-[#7A819E]'
+                          }`}
+                        >
+                          {stage.id}
+                        </span>
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive
+                              ? 'text-[#2D295E] dark:text-[#8DB9F0]'
+                              : 'text-[#4E536B] dark:text-[#A3A9C2]'
+                          }`}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span className="font-display font-semibold text-sm sm:text-base text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                          {stage.title}
+                        </span>
+                      </div>
+                      <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] mt-1.5 leading-relaxed">
+                        {stage.subtitle}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
+            </div>
 
-              <div className="lg:col-span-7 space-y-4">
-                <span className="text-[10px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
-                  CREATOR NOTE
-                </span>
-
-                <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                  I built Digital Twin to solve the core limitation of modern technical hiring: static PDF resumes fail to convey how engineers think, build, and solve problems under pressure. By synthesizing raw resume facts into an interactive 3D spatial graph, an always-on conversational proxy, and a millimeter-perfect executive document studio, candidates can finally be evaluated with depth, precision, and zero friction.
-                </p>
-
-                <div className="pt-2">
-                  <div className="flex flex-wrap gap-2">
-                    <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D]">
-                      Full-Stack Systems
-                    </span>
-                    <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D]">
-                      3D WebGL &amp; Motion
-                    </span>
-                    <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D]">
-                      Applied AI Grounding
-                    </span>
-                  </div>
+            <div className="lg:col-span-7 min-w-0 flex flex-col">
+              <div
+                id="contract-inspector-panel"
+                role="tabpanel"
+                aria-labelledby={`contract-tab-${currentStage.id}`}
+                className="flex-1 flex flex-col rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] overflow-hidden shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]"
+              >
+                <div className="px-5 py-3.5 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/60 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
+                    CONTRACT SPECIFICATION &middot; STAGE {currentStage.id}
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md font-mono text-[10px] font-semibold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
+                    {currentStage.scopeLabel}
+                  </span>
                 </div>
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentStage.id}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                    animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: shouldReduceMotion ? 0.1 : 0.18, ease: 'easeOut' }}
+                    className="p-5 sm:p-6 space-y-5 flex-1 flex flex-col justify-between"
+                  >
+                    <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-4 space-y-1.5">
+                      <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
+                        BOUNDARY INPUT
+                      </span>
+                      <p className="font-sans text-xs sm:text-sm text-[#111322] dark:text-[#F4F6FB] leading-relaxed">
+                        {currentStage.boundaryInput}
+                      </p>
+                    </div>
+
+                    <dl className="rounded-xl border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D]">
+                      {currentStage.fields.map((field) => (
+                        <div
+                          key={field.key}
+                          className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
+                        >
+                          <dt className="font-mono text-xs font-semibold text-[#8C3F24] dark:text-[#F5B69E] shrink-0">
+                            {field.key}
+                          </dt>
+                          <dd className="font-mono text-xs text-[#111322] dark:text-[#F4F6FB] sm:text-right break-words">
+                            {field.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    <div className="pt-3 border-t border-[#E2E5F0] dark:border-[#23293D] flex items-start gap-2.5 text-xs text-[#4E536B] dark:text-[#A3A9C2]">
+                      <ShieldCheck
+                        className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-0.5"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <p className="leading-relaxed">{currentStage.blockedRule}</p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           </div>
         </section>
 
-        <section>
-          <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-2xl p-6 sm:p-8 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
-            <div className="space-y-1 min-w-0">
-              <span className="text-[10px] font-mono font-bold text-[#8C3F24] dark:text-[#F5B69E] uppercase tracking-wider block">
-                CONTINUE READING
+        <section
+          aria-label="System architecture layers"
+          className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
+        >
+          <div>
+            <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
+              SYSTEM ARCHITECTURE
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-2">
+              Four-Layer Technical Stack.
+            </h2>
+          </div>
+
+          <div className="mt-10 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+            {STACK_LAYERS.map((layer, idx) => {
+              const borderClasses = [
+                idx > 0 ? 'border-t sm:border-t-0' : '',
+                idx % 2 === 0 ? 'sm:border-r' : '',
+                idx < 2 ? 'sm:border-b lg:border-b-0' : '',
+                idx < 3 ? 'lg:border-r' : 'lg:border-r-0'
+              ]
+                .filter(Boolean)
+                .join(' ');
+
+              return (
+                <div
+                  key={layer.index}
+                  className={`p-6 flex flex-col justify-between gap-4 border-[#E2E5F0] dark:border-[#23293D] ${borderClasses}`}
+                >
+                  <div className="space-y-2.5">
+                    <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
+                      {layer.index}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                      {layer.title}
+                    </h3>
+                  </div>
+
+                  <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                    {layer.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section
+          aria-label="Creator studio note"
+          className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
+        >
+          <div className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+            <div className="lg:col-span-8 space-y-4">
+              <span className="block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
+                ARCHITECTURAL BUILD &middot; CREATOR STUDIO
               </span>
-              <h2 className="text-lg font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                Understand the 3-Step Ingestion &amp; Chat Lifecycle
-              </h2>
-              <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] leading-relaxed">
-                See how candidate PDFs transition into live WebGL competency graphs and recruiter intelligence.
+
+              <div className="flex items-center gap-4">
+                <div
+                  aria-hidden="true"
+                  className="w-12 h-12 rounded-xl bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] font-display font-bold text-base flex items-center justify-center shrink-0 select-none"
+                >
+                  MP
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-display font-bold text-2xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                    Manav Patel
+                  </h2>
+                  <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] mt-0.5">
+                    Full-Stack Systems &amp; Interactive Product Engineering
+                  </p>
+                </div>
+              </div>
+
+              <p className="font-sans text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed max-w-2xl">
+                I designed Digital Twin to bridge static technical resumes with verifiable, recruiter-ready interactive systems. From deterministic PDF extraction to real-time 3D skill exploration and print-exact A4 layout export, every layer keeps candidate evidence transparent and verifiable.
               </p>
             </div>
-            <Link
-              to="/how-it-works"
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold rounded-xl shadow-xs transition-all active:scale-[0.98] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
-            >
-              <span>Explore the Workflow</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            </Link>
+
+            <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#E2E5F0] dark:border-[#23293D] pt-6 lg:pt-0 lg:pl-8">
+              <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-3">
+                WORKSPACE DESTINATIONS
+              </span>
+              <div className="divide-y divide-[#E2E5F0] dark:divide-[#23293D] border-y border-[#E2E5F0] dark:border-[#23293D]">
+                {WORKSPACE_DESTINATIONS.map((dest) => (
+                  <Link
+                    key={dest.to}
+                    to={dest.to}
+                    className="group min-h-[44px] py-2.5 flex items-center justify-between gap-3 text-sm font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                  >
+                    <span>{dest.label}</span>
+                    <ArrowRight
+                      className="w-4 h-4 text-[#4E536B] dark:text-[#A3A9C2] group-hover:text-[#2D295E] dark:group-hover:text-[#8DB9F0] group-hover:translate-x-0.5 transition-all shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Start building your Digital Twin" className="pb-16 lg:pb-24">
+          <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#201C47] dark:border-[#23293D] p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]">
+            <div className="max-w-xl">
+              <span className="font-mono text-xs font-bold tracking-widest text-[#F5B69E] uppercase mb-2.5 block">
+                START BUILDING
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white dark:text-[#F4F6FB] font-bold tracking-tight leading-tight">
+                Turn Your Resume Into a Verifiable Digital Twin.
+              </h2>
+              <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed mt-3">
+                Upload a 5 MB resume PDF to generate your 3D skill architecture, grounded chat proxy, and A4 Studio.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto shrink-0">
+              <Link
+                to="/studio"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
+              >
+                <span>Launch Ingestion Studio</span>
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+              <Link
+                to="/how-it-works"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl border border-white/25 dark:border-[#323A54] text-sm font-sans font-semibold text-white hover:bg-white/10 dark:text-[#F4F6FB] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0]"
+              >
+                <span>View How It Works</span>
+              </Link>
+            </div>
           </div>
         </section>
       </div>

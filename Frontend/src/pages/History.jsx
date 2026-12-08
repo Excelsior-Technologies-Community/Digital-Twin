@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
+import InteractiveGridPattern from '../components/InteractiveGridPattern';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -466,24 +467,7 @@ export default function History() {
           className="rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] overflow-hidden"
         >
           <div className="relative px-5 py-6 sm:px-8 sm:py-8 overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 dark:hidden"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(17, 19, 34, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17, 19, 34, 0.04) 1px, transparent 1px)',
-                backgroundSize: '32px 32px',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none hidden dark:block absolute inset-0"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(244, 246, 251, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 246, 251, 0.045) 1px, transparent 1px)',
-                backgroundSize: '32px 32px',
-              }}
-            />
+            <InteractiveGridPattern cellSize={32} />
 
             <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5">
               <div className="min-w-0 max-w-2xl">

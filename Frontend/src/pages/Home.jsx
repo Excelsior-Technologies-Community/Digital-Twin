@@ -21,7 +21,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MarketingLayout from '../components/MarketingLayout';
 import HeroScene3D from '../components/HeroScene3D';
-import HomeToneSandbox from '../components/HomeToneSandbox';
 import HomeTransformStage3D from '../components/HomeTransformStage3D';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -105,10 +104,12 @@ export default function Home() {
   const beatRefs = useRef([]);
   const beatInnerRefs = useRef([]);
 
-  const galleryOuterRef = useRef(null);
-  const galleryViewportRef = useRef(null);
-  const galleryTrackRef = useRef(null);
-  const galleryProgressRef = useRef(null);
+  const row1Ref = useRef(null);
+  const row2Ref = useRef(null);
+  const card01Ref = useRef(null);
+  const card02Ref = useRef(null);
+  const card03Ref = useRef(null);
+  const card04Ref = useRef(null);
 
   const shouldReduceMotion = useReducedMotion();
 
@@ -116,7 +117,13 @@ export default function Home() {
     const stage3D = stage3DRef.current;
     const monolithTrack = monolithTrackRef.current;
     const monolithStage = monolithStageRef.current;
-    const galleryOuterEl = galleryOuterRef.current;
+    const row1El = row1Ref.current;
+    const row2El = row2Ref.current;
+    const card01El = card01Ref.current;
+    const card02El = card02Ref.current;
+    const card03El = card03Ref.current;
+    const card04El = card04Ref.current;
+    const surfaceCards = [card01El, card02El, card03El, card04El].filter(Boolean);
     const carrier = carrierRef.current;
     const beats = MONOLITH_BEATS.map((_, idx) => beatRefs.current[idx]).filter(Boolean);
     const beatInners = MONOLITH_BEATS.map((_, idx) => beatInnerRefs.current[idx]).filter(Boolean);
@@ -402,58 +409,80 @@ export default function Home() {
       tl.to(assembly, { duration: 0.04 }, 0.96);
     };
 
-    const buildGalleryTimeline = () => {
-      const outerEl = galleryOuterEl;
-      const viewportEl = galleryViewportRef.current;
-      const trackEl = galleryTrackRef.current;
-      const progressEl = galleryProgressRef.current;
-      if (!outerEl || !viewportEl || !trackEl) return;
+    const buildConvergingGridDesktop = () => {
+      const rows = [
+        { triggerEl: row1El, leftEl: card01El, rightEl: card02El },
+        { triggerEl: row2El, leftEl: card03El, rightEl: card04El }
+      ];
 
-      gsap.set(trackEl, { x: 0 });
-      if (progressEl) {
-        gsap.set(progressEl, { scaleX: 0, transformOrigin: 'left center' });
-      }
+      rows.forEach(({ triggerEl, leftEl, rightEl }) => {
+        if (!triggerEl || !leftEl || !rightEl) return;
 
-      const galleryTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: outerEl,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 1.4,
-          invalidateOnRefresh: true
-        }
+        const rowTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: triggerEl,
+            start: 'top 90%',
+            end: 'center 56%',
+            scrub: 1.15,
+            invalidateOnRefresh: true
+          }
+        });
+
+        rowTl
+          .fromTo(
+            leftEl,
+            { x: -120, opacity: 0.12, scale: 0.97 },
+            { x: 0, opacity: 1, scale: 1, ease: 'power2.out', duration: 1 },
+            0
+          )
+          .fromTo(
+            rightEl,
+            { x: 120, opacity: 0.12, scale: 0.97 },
+            { x: 0, opacity: 1, scale: 1, ease: 'power2.out', duration: 1 },
+            0
+          );
       });
+    };
 
-      galleryTl.to(
-        trackEl,
-        {
-          x: () => -Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth),
-          ease: 'none',
-          duration: 1
-        },
-        0
-      );
+    const buildConvergingGridMobile = () => {
+      const mobileCards = [
+        { el: card01El, offsetX: -36 },
+        { el: card02El, offsetX: 36 },
+        { el: card03El, offsetX: -36 },
+        { el: card04El, offsetX: 36 }
+      ];
 
-      if (progressEl) {
-        galleryTl.to(
-          progressEl,
+      mobileCards.forEach(({ el, offsetX }) => {
+        if (!el) return;
+
+        gsap.fromTo(
+          el,
+          { x: offsetX, opacity: 0.15, scale: 1 },
           {
-            scaleX: 1,
-            ease: 'none',
-            duration: 1
-          },
-          0
+            x: 0,
+            opacity: 1,
+            scale: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 92%',
+              end: 'top 62%',
+              scrub: 0.9,
+              invalidateOnRefresh: true
+            }
+          }
         );
-      }
+      });
     };
 
     mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
       buildMonolithTimeline(true);
-      buildGalleryTimeline();
+      buildConvergingGridDesktop();
     });
 
     mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
       buildMonolithTimeline(false);
+      buildConvergingGridMobile();
     });
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -465,6 +494,10 @@ export default function Home() {
         gsap.set(carrier, { x: getDesktopOffsetX(), y: desktopY });
       } else {
         gsap.set(carrier, { x: 0, y: carrierY });
+      }
+
+      if (surfaceCards.length > 0) {
+        gsap.set(surfaceCards, { x: 0, opacity: 1, scale: 1 });
       }
 
       beats.forEach((beatEl, idx) => {
@@ -548,12 +581,11 @@ export default function Home() {
         cancelAnimationFrame(refreshFrameId);
       }
       mm.revert();
+      const ownTriggers = new Set(
+        [monolithTrack, monolithStage, row1El, row2El, ...surfaceCards].filter(Boolean)
+      );
       ScrollTrigger.getAll().forEach((t) => {
-        if (
-          t.trigger === monolithTrack ||
-          t.trigger === monolithStage ||
-          t.trigger === galleryOuterEl
-        ) {
+        if (ownTriggers.has(t.trigger)) {
           t.kill(true);
         } else {
           t.kill();
@@ -694,56 +726,27 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200">
-        <section
-          ref={galleryOuterRef}
-          aria-label="Platform architecture gallery"
-          className={shouldReduceMotion ? 'py-16 sm:py-24' : 'lg:h-[420vh]'}
-        >
-          <div
-            ref={galleryViewportRef}
-            className={
-              shouldReduceMotion
-                ? 'flex flex-col justify-center'
-                : 'lg:sticky lg:top-0 lg:h-[100dvh] lg:overflow-hidden flex flex-col justify-center py-16 lg:py-0'
-            }
-          >
-            <div className="max-w-7xl mx-auto px-6 lg:px-10 w-full flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 mb-3">
-                  <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>THE PLATFORM ARCHITECTURE</span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                  Four Surfaces. One Grounded Identity.
-                </h2>
-              </div>
-
-              {!shouldReduceMotion && (
-                <div className="hidden lg:flex items-center gap-3 shrink-0 pb-1">
-                  <div className="w-40 h-[3px] rounded-full bg-[#E2E5F0] dark:bg-[#23293D] overflow-hidden">
-                    <div
-                      ref={galleryProgressRef}
-                      className="h-full w-full bg-[#2D295E] dark:bg-[#8DB9F0] origin-left"
-                      style={{ transform: 'scaleX(0)' }}
-                    />
-                  </div>
-                  <span className="font-mono text-xs font-semibold text-[#6E748F] dark:text-[#7A819E] tabular-nums">
-                    01 &mdash; 04
-                  </span>
-                </div>
-              )}
+      <section
+        aria-label="Platform architecture"
+        className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] py-20 lg:py-28 overflow-x-clip transition-colors duration-200"
+      >
+        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 mb-3">
+              <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>THE PLATFORM ARCHITECTURE</span>
             </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+              Four Surfaces. One Grounded Identity.
+            </h2>
+          </div>
 
-            <div
-              ref={galleryTrackRef}
-              className={
-                shouldReduceMotion
-                  ? 'max-w-4xl mx-auto w-full px-6 lg:px-10 mt-8 flex flex-col gap-6'
-                  : 'flex flex-col lg:flex-row gap-6 lg:gap-8 px-6 lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:pr-10 mt-8 lg:mt-10 lg:w-max will-change-transform'
-              }
-            >
-              <article className="w-full lg:w-[600px] xl:w-[660px] shrink-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+          <div className="space-y-6 lg:space-y-8 mt-10 lg:mt-12">
+            <div ref={row1Ref} className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+              <article
+                ref={card01Ref}
+                className="w-full h-full will-change-transform rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]"
+              >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
@@ -802,7 +805,10 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="w-full lg:w-[600px] xl:w-[660px] shrink-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+              <article
+                ref={card02Ref}
+                className="w-full h-full will-change-transform rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]"
+              >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
@@ -847,8 +853,13 @@ export default function Home() {
                   </div>
                 </div>
               </article>
+            </div>
 
-              <article className="w-full lg:w-[600px] xl:w-[660px] shrink-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+            <div ref={row2Ref} className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+              <article
+                ref={card03Ref}
+                className="w-full h-full will-change-transform rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]"
+              >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
@@ -909,7 +920,10 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="w-full lg:w-[600px] xl:w-[660px] shrink-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+              <article
+                ref={card04Ref}
+                className="w-full h-full will-change-transform rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]"
+              >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
@@ -964,13 +978,12 @@ export default function Home() {
               </article>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <HomeToneSandbox />
-
-        <div className="border-t border-[#E2E5F0] dark:border-[#23293D]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 lg:py-28">
-            <section className="overflow-x-clip">
+      <div className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 lg:py-28">
+          <section className="overflow-x-clip">
             <motion.div
               initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1108,7 +1121,6 @@ export default function Home() {
               </Link>
             </div>
           </motion.div>
-          </div>
         </div>
       </div>
     </MarketingLayout>

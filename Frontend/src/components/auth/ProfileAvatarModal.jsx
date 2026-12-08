@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../context/ToastContext';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import UserAvatar from './UserAvatar';
+import InteractiveGridPattern from '../InteractiveGridPattern';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
@@ -241,24 +242,7 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
             className="max-w-md w-full rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl shadow-[0_24px_56px_-16px_rgba(17,19,34,0.22)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.75)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto outline-none font-sans"
           >
             <div className="relative px-5 py-4 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8]/70 dark:bg-[#1B2032]/70 overflow-hidden">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 dark:hidden"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(to right, rgba(17, 19, 34, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17, 19, 34, 0.04) 1px, transparent 1px)',
-                  backgroundSize: '24px 24px',
-                }}
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none hidden dark:block absolute inset-0"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(to right, rgba(244, 246, 251, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 246, 251, 0.045) 1px, transparent 1px)',
-                  backgroundSize: '24px 24px',
-                }}
-              />
+              <InteractiveGridPattern cellSize={24} />
 
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <div className="min-w-0">

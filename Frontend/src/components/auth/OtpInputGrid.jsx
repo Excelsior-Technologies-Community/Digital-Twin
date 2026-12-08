@@ -137,11 +137,11 @@ export default function OtpInputGrid({
   const isResendDisabled = disabled || isResending || cooldownActive || typeof onResend !== 'function';
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div
         role="group"
         aria-label={email ? `6-digit verification code for ${email}` : '6-digit verification code'}
-        className="grid grid-cols-6 gap-2 sm:gap-3"
+        className="grid grid-cols-6 gap-2 sm:gap-2.5"
       >
         {slots.map((digit, index) => (
           <input
@@ -161,12 +161,12 @@ export default function OtpInputGrid({
             onPaste={(e) => handlePaste(index, e)}
             aria-label={`Verification code digit ${index + 1} of 6`}
             aria-invalid={hasError}
-            className={`min-h-[52px] sm:min-h-[58px] w-full rounded-xl font-mono text-xl sm:text-2xl font-semibold text-center tabular-nums transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${getTileClassName()}`}
+            className={`h-10 sm:h-11 w-full rounded-xl font-mono text-lg sm:text-xl font-semibold text-center tabular-nums transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${getTileClassName()}`}
           />
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="font-mono text-[#4E536B] dark:text-[#A3A9C2]">
           {typeof expiresInSeconds === 'number' ? (
             expiresInSeconds > 0 ? (
@@ -185,7 +185,7 @@ export default function OtpInputGrid({
           type="button"
           onClick={onResend}
           disabled={isResendDisabled}
-          className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg font-sans font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+          className={`inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-lg font-sans font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
             isResendDisabled
               ? 'text-[#6E748F] dark:text-[#7A819E] cursor-not-allowed opacity-75'
               : 'text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] cursor-pointer'

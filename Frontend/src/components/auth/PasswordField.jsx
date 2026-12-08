@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Eye, EyeOff, Check } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function PasswordField({
   id,
@@ -24,12 +24,16 @@ export default function PasswordField({
   const hasDigit = /\d/.test(value);
 
   const rules = [
-    { key: 'length', label: '8+ characters', met: hasLength },
-    { key: 'case', label: 'Upper & lowercase', met: hasMixedCase },
-    { key: 'digit', label: 'At least 1 number', met: hasDigit },
+    { key: 'length', label: '8+ chars', met: hasLength },
+    { key: 'case', label: 'Upper & lower', met: hasMixedCase },
+    { key: 'digit', label: '1 number', met: hasDigit },
   ];
 
   const metCount = rules.filter((rule) => rule.met).length;
+  const missingRulesText = rules
+    .filter((rule) => !rule.met)
+    .map((rule) => rule.label)
+    .join(' · ');
   const shouldShowRules = Boolean(showRules && (value.length > 0 || error));
 
   const describedByIds = [];
@@ -50,11 +54,32 @@ export default function PasswordField({
     return 'bg-rose-600 dark:bg-rose-400';
   };
 
+  const getStrengthMeta = () => {
+    if (metCount === 3) {
+      return {
+        label: 'Strong key',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+      };
+    }
+    if (metCount === 2) {
+      return {
+        label: 'Almost ready',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+      };
+    }
+    return {
+      label: 'Weak key',
+      colorClass: 'text-rose-700 dark:text-rose-300',
+    };
+  };
+
+  const strengthMeta = getStrengthMeta();
+
   return (
     <div>
       <label
         htmlFor={inputId}
-        className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
+        className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
       >
         {label}
         {required && <span className="text-[#8C3F24] dark:text-[#F5B69E] ml-1">*</span>}
@@ -73,7 +98,7 @@ export default function PasswordField({
           required={required}
           aria-invalid={Boolean(error)}
           aria-describedby={describedByIds.length > 0 ? describedByIds.join(' ') : undefined}
-          className={`w-full rounded-xl px-4 py-3 pr-12 text-sm sm:text-base font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+          className={`w-full h-10 rounded-xl px-3.5 pr-11 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
             error
               ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 dark:placeholder:text-rose-300/70 focus:ring-2 focus:ring-rose-500/25'
               : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
@@ -86,7 +111,7 @@ export default function PasswordField({
           disabled={disabled}
           aria-label={isVisible ? 'Hide password' : 'Show password'}
           aria-pressed={isVisible}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+          className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
         >
           {isVisible ? (
             <EyeOff className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
@@ -97,7 +122,7 @@ export default function PasswordField({
       </div>
 
       {shouldShowRules && (
-        <div id={`${inputId}-rules`} className="mt-2.5 space-y-2">
+        <div id={`${inputId}-rules`} className="mt-1.5 space-y-1">
           <div className="grid grid-cols-3 gap-1.5" aria-hidden="true">
             {[0, 1, 2].map((segmentIndex) => (
               <div
@@ -107,28 +132,14 @@ export default function PasswordField({
             ))}
           </div>
 
-          <ul className="grid grid-cols-1 xs:grid-cols-3 gap-1.5 text-[11px] font-sans">
-            {rules.map((rule) => (
-              <li
-                key={rule.key}
-                className={`flex items-center gap-1.5 transition-colors duration-150 ${
-                  rule.met
-                    ? 'text-[#059669] dark:text-[#34D399] font-medium'
-                    : 'text-[#6E748F] dark:text-[#7A819E]'
-                }`}
-              >
-                {rule.met ? (
-                  <Check className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full bg-[#CFD4E6] dark:bg-[#323A54] shrink-0 mx-0.5"
-                  />
-                )}
-                <span>{rule.label}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="flex items-center justify-between gap-2 text-[11px] font-sans leading-tight">
+            <span className={`font-semibold shrink-0 ${strengthMeta.colorClass}`}>
+              {strengthMeta.label}
+            </span>
+            <span className="text-[#6E748F] dark:text-[#7A819E] truncate">
+              {metCount === 3 ? '8+ chars · upper & lower · 1 number' : `Needs: ${missingRulesText}`}
+            </span>
+          </div>
         </div>
       )}
 
@@ -137,13 +148,13 @@ export default function PasswordField({
           id={`${inputId}-error`}
           role="alert"
           aria-live="assertive"
-          className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300"
+          className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300"
         >
           {error}
         </p>
       ) : (
         hint && (
-          <p id={`${inputId}-hint`} className="mt-1.5 text-xs text-[#6E748F] dark:text-[#7A819E]">
+          <p id={`${inputId}-hint`} className="mt-1 text-xs text-[#6E748F] dark:text-[#7A819E]">
             {hint}
           </p>
         )

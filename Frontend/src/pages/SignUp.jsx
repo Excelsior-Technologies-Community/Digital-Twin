@@ -318,9 +318,9 @@ export default function SignUp() {
   ];
 
   const leftPanel = (
-    <div className="flex flex-col justify-between gap-8 h-full">
-      <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-        <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
+    <div className="flex flex-col justify-between gap-4 h-full">
+      <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E2E5F0] dark:border-[#23293D]">
           <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
             CANDIDATE CREDENTIAL
           </span>
@@ -331,24 +331,24 @@ export default function SignUp() {
           </span>
         </div>
 
-        <div className="py-5 flex items-center gap-4">
+        <div className="py-3.5 flex items-center gap-3.5">
           <div
             aria-hidden="true"
-            className="w-14 h-14 rounded-2xl bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-lg tracking-tight shrink-0 select-none"
+            className="w-12 h-12 rounded-2xl bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-base tracking-tight shrink-0 select-none"
           >
             {monogram}
           </div>
           <div className="min-w-0">
-            <p className="font-display font-bold text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight truncate">
+            <p className="font-display font-bold text-base text-[#111322] dark:text-[#F4F6FB] tracking-tight truncate">
               {normalizedName || 'Your Full Name'}
             </p>
-            <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] break-all mt-0.5">
+            <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] break-all mt-0.5">
               {normalizedEmail || 'name@domain.com'}
             </p>
           </div>
         </div>
 
-        <div className="space-y-3 pt-4 border-t border-[#E2E5F0] dark:border-[#23293D] text-xs">
+        <div className="space-y-2 pt-3 border-t border-[#E2E5F0] dark:border-[#23293D] text-xs">
           <div className="flex items-center justify-between gap-4">
             <span className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] shrink-0">
               PHONE
@@ -374,11 +374,11 @@ export default function SignUp() {
         </div>
       </div>
 
-      <div className="hidden lg:block space-y-2.5 pt-2">
-        <p className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-3">
+      <div className="hidden lg:block space-y-2 pt-1">
+        <p className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-2">
           ENROLLMENT SEQUENCE
         </p>
-        <ol className="space-y-2.5 border-l border-[#E2E5F0] dark:border-[#23293D] pl-4">
+        <ol className="space-y-1.5 border-l border-[#E2E5F0] dark:border-[#23293D] pl-3.5">
           {progressionSteps.map((step, index) => {
             const isComplete = index < stageIndex || stage === 'confirmed';
             const isCurrent = index === stageIndex && stage !== 'confirmed';
@@ -505,10 +505,10 @@ export default function SignUp() {
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs sm:text-sm text-rose-700 dark:text-rose-300"
+          className="mb-3.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" strokeWidth={1.75} aria-hidden="true" />
-          <p className="font-medium leading-relaxed">{formError}</p>
+          <p className="font-medium leading-snug">{formError}</p>
         </div>
       )}
 
@@ -519,76 +519,78 @@ export default function SignUp() {
             onSubmit={handleRegisterSubmit}
             noValidate
             {...stageMotion}
-            className="space-y-4"
+            className="space-y-3"
           >
-            <div>
-              <label
-                htmlFor="signup-name"
-                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
-              >
-                Full Name <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
-              </label>
-              <input
-                id="signup-name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                disabled={isSubmitting}
-                value={formData.name}
-                onChange={handleFieldChange}
-                placeholder="e.g. Manav Patel"
-                aria-invalid={Boolean(fieldErrors.name)}
-                aria-describedby={fieldErrors.name ? 'signup-name-error' : undefined}
-                className={`w-full rounded-xl px-4 py-3 text-sm sm:text-base font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
-                  fieldErrors.name
-                    ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                    : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
-                }`}
-              />
-              {fieldErrors.name && (
-                <p id="signup-name-error" role="alert" className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
-                  {fieldErrors.name}
-                </p>
-              )}
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="signup-name"
+                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
+                >
+                  Full Name <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
+                </label>
+                <input
+                  id="signup-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  disabled={isSubmitting}
+                  value={formData.name}
+                  onChange={handleFieldChange}
+                  placeholder="e.g. Manav Patel"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'signup-name-error' : undefined}
+                  className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                    fieldErrors.name
+                      ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
+                      : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+                  }`}
+                />
+                {fieldErrors.name && (
+                  <p id="signup-name-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+                    {fieldErrors.name}
+                  </p>
+                )}
+              </div>
 
-            <div>
-              <label
-                htmlFor="signup-phone"
-                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
-              >
-                Phone Number <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
-              </label>
-              <input
-                id="signup-phone"
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                required
-                disabled={isSubmitting}
-                value={formData.phone}
-                onChange={handleFieldChange}
-                placeholder="e.g. +91 98765 43210"
-                aria-invalid={Boolean(fieldErrors.phone)}
-                aria-describedby={fieldErrors.phone ? 'signup-phone-error' : undefined}
-                className={`w-full rounded-xl px-4 py-3 text-sm sm:text-base font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
-                  fieldErrors.phone
-                    ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                    : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
-                }`}
-              />
-              {fieldErrors.phone && (
-                <p id="signup-phone-error" role="alert" className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
-                  {fieldErrors.phone}
-                </p>
-              )}
+              <div>
+                <label
+                  htmlFor="signup-phone"
+                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
+                >
+                  Phone Number <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
+                </label>
+                <input
+                  id="signup-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  disabled={isSubmitting}
+                  value={formData.phone}
+                  onChange={handleFieldChange}
+                  placeholder="e.g. +91 98765 43210"
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  aria-describedby={fieldErrors.phone ? 'signup-phone-error' : undefined}
+                  className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                    fieldErrors.phone
+                      ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
+                      : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+                  }`}
+                />
+                {fieldErrors.phone && (
+                  <p id="signup-phone-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+                    {fieldErrors.phone}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div>
               <label
                 htmlFor="signup-email"
-                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
+                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
               >
                 Email Address <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
               </label>
@@ -604,14 +606,14 @@ export default function SignUp() {
                 placeholder="you@domain.com"
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? 'signup-email-error' : undefined}
-                className={`w-full rounded-xl px-4 py-3 text-sm sm:text-base font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
                   fieldErrors.email
                     ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
                     : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
                 }`}
               />
               {fieldErrors.email && (
-                <p id="signup-email-error" role="alert" className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                <p id="signup-email-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
                   {fieldErrors.email}
                 </p>
               )}
@@ -634,7 +636,7 @@ export default function SignUp() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+              className="w-full min-h-[42px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
               <span>{isSubmitting ? 'Sending Verification Code...' : 'Send Verification Code'}</span>
               {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
@@ -648,9 +650,9 @@ export default function SignUp() {
             onSubmit={handleVerifyOtpSubmit}
             noValidate
             {...stageMotion}
-            className="space-y-5"
+            className="space-y-3.5"
           >
-            <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] px-4 py-3 flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] px-3.5 py-2.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <Mail className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span className="font-mono text-xs text-[#111322] dark:text-[#F4F6FB] truncate">
@@ -665,7 +667,7 @@ export default function SignUp() {
                   setFieldErrors({});
                   setStage('details');
                 }}
-                className="shrink-0 min-h-[36px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                className="shrink-0 min-h-[32px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
                 Change details
               </button>
@@ -688,7 +690,7 @@ export default function SignUp() {
                 email={normalizedEmail}
               />
               {fieldErrors.otp && (
-                <p role="alert" className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-300">
+                <p role="alert" className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
                   {fieldErrors.otp}
                 </p>
               )}
@@ -697,7 +699,7 @@ export default function SignUp() {
             <button
               type="submit"
               disabled={isSubmitting || normalizedOtp.length !== 6}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
               <span>{isSubmitting ? 'Verifying Credential...' : 'Verify & Create Account'}</span>
               {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
@@ -709,15 +711,15 @@ export default function SignUp() {
           <motion.div
             key="signup-stage-confirmed"
             {...stageMotion}
-            className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 space-y-5 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
+            className="space-y-4 pt-1"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono font-bold text-[10px] uppercase tracking-widest">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>EMAIL VERIFIED &amp; REGISTERED</span>
             </div>
 
-            <div className="space-y-2">
-              <h2 className="font-display font-bold text-xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+            <div className="space-y-1.5">
+              <h2 className="font-display font-bold text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 Welcome, {normalizedName || 'Candidate'}
               </h2>
               <p className="font-sans text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
@@ -734,7 +736,7 @@ export default function SignUp() {
                   state: { verifiedEmail: normalizedEmail },
                 })
               }
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
               <span>Proceed to Sign In</span>
               <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />

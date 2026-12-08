@@ -39,14 +39,6 @@ export default function Footer() {
             <p className="text-sm font-sans text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed max-w-sm">
               Transform static PDF resumes into interactive 3D skill architectures and 24/7 AI recruiter personas.
             </p>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D]">
-              <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#059669] dark:bg-[#34D399]" />
-              </span>
-              <span>Powered by Gemini AI &amp; WebGL</span>
-            </div>
           </div>
 
           <nav aria-label="Footer navigation" className="md:col-span-3">
@@ -93,17 +85,16 @@ export default function Footer() {
             <span className="text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-3.5">
               Architecture &amp; Standards
             </span>
-            <div className="space-y-3">
+            <div className="divide-y divide-[#E2E5F0] dark:divide-[#23293D]">
               {standards.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="flex items-start gap-3">
-                    <div
+                  <div key={item.title} className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0">
+                    <Icon
+                      className="w-4 h-4 text-[#4E536B] dark:text-[#A3A9C2] shrink-0 mt-0.5"
+                      strokeWidth={1.75}
                       aria-hidden="true"
-                      className="w-8 h-8 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center shrink-0 mt-0.5 border border-[#E2E5F0] dark:border-[#23293D]"
-                    >
-                      <Icon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                    </div>
+                    />
                     <div>
                       <span className="font-display text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] block tracking-tight">
                         {item.title}

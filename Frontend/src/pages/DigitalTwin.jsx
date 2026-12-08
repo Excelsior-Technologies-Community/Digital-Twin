@@ -24,7 +24,6 @@ import {
   UserCheck,
   FileText,
   Sliders,
-  CheckCircle2,
   RefreshCw,
   AlertCircle,
   MessageSquare,
@@ -674,15 +673,9 @@ export default function DigitalTwin() {
                   {getInitials(twinProfile?.name)}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
-                      DIGITAL TWIN COMMAND CENTER
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] dark:bg-[#8DB9F0]/15 text-[#2D295E] dark:text-[#8DB9F0] border border-[#CFD4E6] dark:border-[#8DB9F0]/30 shrink-0">
-                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none" />
-                      <span>LIVE PROXY</span>
-                    </span>
-                  </div>
+                  <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
+                    DIGITAL TWIN COMMAND CENTER
+                  </span>
 
                   <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] leading-tight truncate">
                     {twinProfile?.name || 'Digital Twin'}
@@ -809,9 +802,6 @@ export default function DigitalTwin() {
                       <h3 className="text-sm font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate">
                         Recruiter Feed
                       </h3>
-                      <span className="text-[10px] font-mono font-bold bg-[#FFF1EB] dark:bg-[#F5B69E]/15 text-[#8C3F24] dark:text-[#F5B69E] border border-[#F5B69E] dark:border-[#F5B69E]/30 px-2 py-0.5 rounded-full shrink-0">
-                        {chatHistory.length}
-                      </span>
                     </div>
 
                     <button
@@ -952,7 +942,7 @@ export default function DigitalTwin() {
                     ) : (
                       <>
                         <div className="mb-3 space-y-1.5 shrink-0">
-                          <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-3 py-1.5 min-h-[44px] flex items-center gap-2 focus-within:border-[#2D295E] dark:focus-within:border-[#8DB9F0] transition-colors">
+                          <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-3 py-1.5 min-h-[44px] flex items-center gap-2 focus-within:border-[#2D295E] dark:focus-within:border-[#8DB9F0] focus-within:ring-2 focus-within:ring-[#2D295E]/15 dark:focus-within:ring-[#8DB9F0]/20 transition-colors">
                             <Search className="w-3.5 h-3.5 text-[#6E748F] dark:text-[#7A819E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             <input
                               type="text"
@@ -960,7 +950,7 @@ export default function DigitalTwin() {
                               onChange={(e) => setActivitySearch(e.target.value)}
                               aria-label="Search recruiter inquiries"
                               placeholder="Search questions, replies, visitors..."
-                              className="flex-1 min-w-0 bg-transparent border-0 outline-none text-xs text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]"
+                              className="composer-input flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 shadow-none text-xs text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]"
                             />
                             {activitySearch && (
                               <button
@@ -1051,24 +1041,18 @@ export default function DigitalTwin() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               <div className="lg:col-span-7 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-sm dark:shadow-black/25 h-full flex flex-col justify-between">
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-[#E2E5F0] dark:border-[#23293D] pb-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div aria-hidden="true" className="w-10 h-10 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-sm shadow-xs shrink-0 select-none">
-                        {getInitials(twinProfile?.name)}
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="text-base font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate">
-                          {twinProfile?.name}
-                        </h3>
-                        <p className="text-xs font-mono text-[#6E748F] dark:text-[#7A819E] truncate">
-                          Resume ID: {twinProfile?.resumeId}
-                        </p>
-                      </div>
+                  <div className="flex items-center gap-3 min-w-0 border-b border-[#E2E5F0] dark:border-[#23293D] pb-4">
+                    <div aria-hidden="true" className="w-10 h-10 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-sm shadow-xs shrink-0 select-none">
+                      {getInitials(twinProfile?.name)}
                     </div>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] dark:text-[#34D399]" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Persona Synced</span>
-                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate">
+                        {twinProfile?.name}
+                      </h3>
+                      <p className="text-xs font-mono text-[#6E748F] dark:text-[#7A819E] truncate">
+                        Resume ID: {twinProfile?.resumeId}
+                      </p>
+                    </div>
                   </div>
 
                   <div>
@@ -1179,18 +1163,11 @@ export default function DigitalTwin() {
               </div>
 
               <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <Layers className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                    <h3 className="font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
-                      Verified Competency Matrix
-                    </h3>
-                  </div>
-
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                    <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]" />
-                    <span>SYNCED WITH 3D GRAPH</span>
-                  </span>
+                <div className="flex items-center gap-2.5 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-4">
+                  <Layers className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                  <h3 className="font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
+                    Verified Competency Matrix
+                  </h3>
                 </div>
 
                 {verifiedSkills.length > 0 ? (

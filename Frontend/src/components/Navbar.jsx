@@ -4,6 +4,7 @@ import { Menu, X, ArrowRight, ChevronDown, User, Layers, History, Camera, LogOut
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
 import BrandLogo from './BrandLogo';
+import InteractiveGridPattern from './InteractiveGridPattern';
 import UserAvatar from './auth/UserAvatar';
 import ProfileAvatarModal from './auth/ProfileAvatarModal';
 import { useAuth } from '../hooks/useAuth';
@@ -352,24 +353,7 @@ export default function Navbar() {
                   className="hidden md:block absolute right-0 top-full mt-3 w-[340px] max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl shadow-[0_20px_44px_-16px_rgba(17,19,34,0.18)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.65)] overflow-hidden z-50"
                 >
                   <div className="relative px-4 py-3.5 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8]/70 dark:bg-[#1B2032]/70 overflow-hidden">
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 dark:hidden"
-                      style={{
-                        backgroundImage:
-                          'linear-gradient(to right, rgba(17, 19, 34, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17, 19, 34, 0.04) 1px, transparent 1px)',
-                        backgroundSize: '24px 24px',
-                      }}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none hidden dark:block absolute inset-0"
-                      style={{
-                        backgroundImage:
-                          'linear-gradient(to right, rgba(244, 246, 251, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 246, 251, 0.045) 1px, transparent 1px)',
-                        backgroundSize: '24px 24px',
-                      }}
-                    />
+                    <InteractiveGridPattern cellSize={24} />
 
                     <div className="relative z-10 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -409,8 +393,8 @@ export default function Navbar() {
                         </div>
                       </div>
 
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono text-[10px] font-semibold uppercase tracking-widest shrink-0">
-                        Verified
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#EEF0F8] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#1B2032] dark:text-[#8DB9F0] dark:border-[#23293D] font-mono text-[10px] font-semibold uppercase tracking-wider shrink-0">
+                        VERIFIED
                       </span>
                     </div>
                   </div>
@@ -637,8 +621,8 @@ export default function Navbar() {
                           </button>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono text-[10px] font-semibold uppercase tracking-widest shrink-0">
-                        Verified
+                      <span className="px-2 py-0.5 rounded-full bg-[#EEF0F8] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#1B2032] dark:text-[#8DB9F0] dark:border-[#23293D] font-mono text-[10px] font-semibold uppercase tracking-wider shrink-0">
+                        VERIFIED
                       </span>
                     </div>
 

@@ -246,9 +246,9 @@ export default function ForgotPassword() {
   ];
 
   const leftPanel = (
-    <div className="flex flex-col justify-between gap-8 h-full">
-      <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-        <p className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-5">
+    <div className="flex flex-col justify-between gap-4 h-full">
+      <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+        <p className="font-mono font-semibold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-3.5">
           CREDENTIAL RECOVERY PROTOCOL
         </p>
 
@@ -259,7 +259,7 @@ export default function ForgotPassword() {
             const isLast = index === recoverySteps.length - 1;
 
             return (
-              <li key={step.num} className="relative flex gap-4 pb-6 last:pb-0">
+              <li key={step.num} className="relative flex gap-3.5 pb-4 last:pb-0">
                 {!isLast && (
                   <span
                     aria-hidden="true"
@@ -388,10 +388,10 @@ export default function ForgotPassword() {
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2.5 text-xs sm:text-sm text-rose-700 dark:text-rose-300"
+          className="mb-3.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" strokeWidth={1.75} aria-hidden="true" />
-          <p className="font-medium leading-relaxed">{formError}</p>
+          <p className="font-medium leading-snug">{formError}</p>
         </div>
       )}
 
@@ -402,12 +402,12 @@ export default function ForgotPassword() {
             onSubmit={handleIdentifySubmit}
             noValidate
             {...stageMotion}
-            className="space-y-4"
+            className="space-y-3"
           >
             <div>
               <label
                 htmlFor="forgot-email"
-                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
+                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
               >
                 Registered Email <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
               </label>
@@ -427,14 +427,14 @@ export default function ForgotPassword() {
                 placeholder="you@domain.com"
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? 'forgot-email-error' : undefined}
-                className={`w-full rounded-xl px-4 py-3 text-sm sm:text-base font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
                   fieldErrors.email
                     ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
                     : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
                 }`}
               />
               {fieldErrors.email && (
-                <p id="forgot-email-error" role="alert" className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                <p id="forgot-email-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
                   {fieldErrors.email}
                 </p>
               )}
@@ -443,7 +443,7 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+              className="w-full min-h-[42px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
               <span>{isSubmitting ? 'Sending Reset Code...' : 'Send Reset Code'}</span>
               {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
@@ -457,10 +457,10 @@ export default function ForgotPassword() {
             onSubmit={handleResetSubmit}
             noValidate
             {...stageMotion}
-            className="space-y-4"
+            className="space-y-3"
           >
-            <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] px-4 py-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] px-3.5 py-2 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
                 <Mail className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span className="font-mono text-xs text-[#111322] dark:text-[#F4F6FB] truncate">
                   {normalizedEmail}
@@ -474,7 +474,7 @@ export default function ForgotPassword() {
                   setFieldErrors({});
                   setStage('identify');
                 }}
-                className="shrink-0 min-h-[36px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                className="shrink-0 min-h-[32px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
                 Change email
               </button>
@@ -497,54 +497,56 @@ export default function ForgotPassword() {
                 email={normalizedEmail}
               />
               {fieldErrors.otp && (
-                <p role="alert" className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-300">
+                <p role="alert" className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
                   {fieldErrors.otp}
                 </p>
               )}
             </div>
 
-            <PasswordField
-              id="reset-new-password"
-              name="newPassword"
-              label="New Password"
-              value={newPassword}
-              onChange={(e) => {
-                setNewPassword(e.target.value);
-                if (fieldErrors.newPassword) setFieldErrors((prev) => ({ ...prev, newPassword: '' }));
-                if (formError) setFormError('');
-              }}
-              placeholder="Create a strong new password"
-              autoComplete="new-password"
-              error={fieldErrors.newPassword}
-              disabled={isSubmitting}
-              showRules={true}
-              required={true}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+              <PasswordField
+                id="reset-new-password"
+                name="newPassword"
+                label="New Password"
+                value={newPassword}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  if (fieldErrors.newPassword) setFieldErrors((prev) => ({ ...prev, newPassword: '' }));
+                  if (formError) setFormError('');
+                }}
+                placeholder="Create strong key"
+                autoComplete="new-password"
+                error={fieldErrors.newPassword}
+                disabled={isSubmitting}
+                showRules={true}
+                required={true}
+              />
 
-            <PasswordField
-              id="reset-confirm-password"
-              name="confirmPassword"
-              label="Confirm New Password"
-              value={confirmPassword}
-              onChange={(e) => {
-                setConfirmPassword(e.target.value);
-                if (fieldErrors.confirmPassword) {
-                  setFieldErrors((prev) => ({ ...prev, confirmPassword: '' }));
-                }
-                if (formError) setFormError('');
-              }}
-              placeholder="Re-enter your new password"
-              autoComplete="new-password"
-              error={fieldErrors.confirmPassword}
-              disabled={isSubmitting}
-              showRules={false}
-              required={true}
-            />
+              <PasswordField
+                id="reset-confirm-password"
+                name="confirmPassword"
+                label="Confirm Password"
+                value={confirmPassword}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (fieldErrors.confirmPassword) {
+                    setFieldErrors((prev) => ({ ...prev, confirmPassword: '' }));
+                  }
+                  if (formError) setFormError('');
+                }}
+                placeholder="Re-enter password"
+                autoComplete="new-password"
+                error={fieldErrors.confirmPassword}
+                disabled={isSubmitting}
+                showRules={false}
+                required={true}
+              />
+            </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[44px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+              className="w-full min-h-[42px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
               <span>{isSubmitting ? 'Updating Password...' : 'Update Password'}</span>
               {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
@@ -556,15 +558,15 @@ export default function ForgotPassword() {
           <motion.div
             key="forgot-stage-done"
             {...stageMotion}
-            className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 space-y-5 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
+            className="space-y-4 pt-1"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono font-bold text-[10px] uppercase tracking-widest">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>CREDENTIAL UPDATED</span>
             </div>
 
-            <div className="space-y-2">
-              <h2 className="font-display font-bold text-xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+            <div className="space-y-1.5">
+              <h2 className="font-display font-bold text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 Your password has been reset
               </h2>
               <p className="font-sans text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
@@ -583,7 +585,7 @@ export default function ForgotPassword() {
                   state: { resetEmail: normalizedEmail },
                 })
               }
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
               <span>Sign In With New Password</span>
               <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />

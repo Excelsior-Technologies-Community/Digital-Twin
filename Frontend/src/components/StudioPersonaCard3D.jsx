@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { SlidersHorizontal } from 'lucide-react';
 import gsap from 'gsap';
@@ -32,8 +32,103 @@ const getSlugPreview = (rawName) => {
   return `/twin/${slug || 'your-name'}-xxxx`;
 };
 
+export function StudioScannerBeam({ isActive, containerRef, shouldReduceMotion }) {
+  const [travelBounds, setTravelBounds] = useState({ top: 14, bottom: 200 });
+
+  useEffect(() => {
+    if (!isActive) return undefined;
+    const el = containerRef?.current;
+    if (!el) return undefined;
+
+    const updateBounds = () => {
+      const height = el.clientHeight;
+      if (!height) return;
+      const top = Math.max(12, Math.round(height * 0.06));
+      const bottom = Math.max(top + 24, Math.round(height * 0.92));
+      setTravelBounds((prev) =>
+        prev.top === top && prev.bottom === bottom ? prev : { top, bottom }
+      );
+    };
+
+    updateBounds();
+
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(updateBounds);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener('resize', updateBounds);
+    return () => window.removeEventListener('resize', updateBounds);
+  }, [isActive, containerRef]);
+
+  const restY = Math.round((travelBounds.top + travelBounds.bottom) * 0.42);
+
+  return (
+    <AnimatePresence>
+      {isActive && (
+        <motion.div
+          key="studio-optical-scanner"
+          aria-hidden="true"
+          initial={{
+            y: shouldReduceMotion ? restY : travelBounds.top,
+            opacity: 0
+          }}
+          animate={
+            shouldReduceMotion
+              ? { y: restY, opacity: 0.9 }
+              : {
+                  y: [travelBounds.top, travelBounds.bottom, travelBounds.top],
+                  opacity: 1
+                }
+          }
+          exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          transition={
+            shouldReduceMotion
+              ? { duration: 0.15 }
+              : {
+                  y: {
+                    duration: 3.1,
+                    repeat: Infinity,
+                    ease: 'easeInOut'
+                  },
+                  opacity: { duration: 0.25 }
+                }
+          }
+          className="pointer-events-none absolute left-0 right-0 top-0 z-30 will-change-transform"
+        >
+          <div
+            className="absolute inset-x-0 -top-7 h-14 pointer-events-none dark:hidden"
+            style={{
+              background:
+                'linear-gradient(to bottom, transparent, rgba(45, 41, 94, 0.12), transparent)'
+            }}
+          />
+          <div
+            className="hidden dark:block absolute inset-x-0 -top-7 h-14 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(to bottom, transparent, rgba(141, 185, 240, 0.16), transparent)'
+            }}
+          />
+          <div className="relative h-[2px] w-full bg-[#2D295E] dark:bg-[#8DB9F0] flex items-center justify-center">
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[18px] bg-[#2D295E] dark:bg-[#8DB9F0] flex items-center">
+              <span className="w-[5px] h-[2px] shrink-0 bg-[#2D295E] dark:bg-[#8DB9F0] translate-x-[2px]" />
+            </span>
+            <span className="w-[6px] h-[6px] shrink-0 bg-[#D98263] dark:bg-[#F5B69E]" />
+            <span className="absolute right-0 top-1/2 -translate-y-1/2 w-[3px] h-[18px] bg-[#2D295E] dark:bg-[#8DB9F0] flex items-center justify-end">
+              <span className="w-[5px] h-[2px] shrink-0 bg-[#2D295E] dark:bg-[#8DB9F0] -translate-x-[2px]" />
+            </span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export default function StudioPersonaCard3D({ name = '', tone = 'Professional', file = null, isSubmitting = false }) {
   const tiltRef = useRef(null);
+  const cardSurfaceRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -98,26 +193,15 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
         />
 
         <div
+          ref={cardSurfaceRef}
           className="relative rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] shadow-lg dark:shadow-black/50 p-4 sm:p-5 overflow-hidden"
           style={{ transformStyle: 'preserve-3d', transform: 'translateZ(0px)' }}
         >
-          <AnimatePresence>
-            {isSubmitting && !shouldReduceMotion && (
-              <motion.div
-                key="persona-laser-scan"
-                initial={{ y: '0%', opacity: 0 }}
-                animate={{ y: ['0%', '88%', '0%'], opacity: [0.95, 0.95, 0.95] }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-0 z-30 will-change-transform"
-                aria-hidden="true"
-              >
-                <div className="h-[2px] w-full bg-[#2D295E] dark:bg-[#8DB9F0]" />
-                <div className="h-[1px] w-full bg-[#D98263]/60 dark:bg-[#F5B69E]/60" />
-                <div className="h-6 w-full bg-[#2D295E]/6 dark:bg-[#8DB9F0]/8" />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <StudioScannerBeam
+            isActive={isSubmitting}
+            containerRef={cardSurfaceRef}
+            shouldReduceMotion={shouldReduceMotion}
+          />
 
           <div className="relative z-20 space-y-3.5 min-w-0" style={{ transformStyle: 'preserve-3d' }}>
             <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 sm:gap-3 min-w-0">
