@@ -26,6 +26,7 @@ import InteractiveGridPattern from '../components/InteractiveGridPattern';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useSEO } from '../hooks/useSEO';
 
 const TONE_OPTIONS = [
   { value: 'ALL', label: 'All' },
@@ -207,13 +208,13 @@ export default function History() {
     };
   }, []);
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'Resume Archive — Digital Twin';
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
+  useSEO({
+    title: 'Resume Archive — Digital Twin',
+    description:
+      'Access stored Digital Twin profiles, switch active public links, and manage resume archives.',
+    path: '/history',
+    noindex: true,
+  });
 
   const handleSearchChange = (e) => {
     const nextValue = e.target.value;
@@ -980,7 +981,7 @@ export default function History() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
                 onClick={closeDeleteModal}
-                className="fixed inset-0 z-[100] bg-[#111322]/60 dark:bg-[#0B0E17]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+                className="fixed inset-0 z-[100] bg-[#111322]/45 dark:bg-[#0B0E17]/75 flex items-center justify-center p-3 sm:p-4"
               >
                 <motion.div
                   ref={deleteModalRef}
@@ -993,7 +994,7 @@ export default function History() {
                   exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
                   transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
                   onClick={(e) => e.stopPropagation()}
-                  className="bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 shadow-[0_24px_56px_-16px_rgba(17,19,34,0.22)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.75)] space-y-5 outline-none"
+                  className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 shadow-[0_24px_56px_-16px_rgba(17,19,34,0.22)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.75)] space-y-5 outline-none"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">

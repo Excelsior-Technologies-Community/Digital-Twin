@@ -8,6 +8,7 @@ const sequelize = require('./config/db');
 const { ensureSchemaColumns, ensureDatabaseIndexes } = require('./utils/ensureIndexes');
 const twinRoutes = require('./routes/twinRoutes');
 const authRoutes = require('./routes/authRoutes');
+const { getSitemapXml } = require('./controllers/seoController');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorMiddleware');
 require('./models/User');
 require('./models/OtpVerification');
@@ -113,6 +114,7 @@ app.use(
     },
   })
 );
+app.get('/sitemap.xml', getSitemapXml);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

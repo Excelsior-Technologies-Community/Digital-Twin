@@ -7,6 +7,7 @@ import OtpInputGrid from '../components/auth/OtpInputGrid';
 import PasswordField from '../components/auth/PasswordField';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
+import { useSEO } from '../hooks/useSEO';
 
 const PHONE_REGEX = /^[+\d][\d\s\-()]{6,19}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -88,13 +89,13 @@ export default function SignUp() {
     };
   }, []);
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'Create Account — Digital Twin';
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
+  useSEO({
+    title: 'Create Account — Digital Twin',
+    description:
+      'Create your Digital Twin Studio account to save resumes, monitor recruiter inquiries, and customize templates.',
+    path: '/sign-up',
+    noindex: true,
+  });
 
   useEffect(() => {
     if (!isInitializing && isAuthenticated && stage !== 'confirmed') {

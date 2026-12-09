@@ -4,6 +4,7 @@ import api from '../services/api';
 import ThemeToggle from '../components/ThemeToggle';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
 import {
   Send,
   ArrowLeft,
@@ -210,6 +211,79 @@ export default function PublicTwinChat() {
   const [isLoadingTwin, setIsLoadingTwin] = useState(true);
   const [twinError, setTwinError] = useState(null);
   const [loadRetryTick, setLoadRetryTick] = useState(0);
+
+  const normalizedBio =
+    typeof twinData?.bio === 'string'
+      ? twinData.bio.replace(/\s+/g, ' ').trim()
+      : '';
+  const truncatedBio =
+    normalizedBio.length > 155
+      ? `${normalizedBio.slice(0, 152).trimEnd()}...`
+      : normalizedBio;
+  const seoTitle = twinData
+    ? `${twinData.name || 'Candidate'} — ${twinData.title || 'Digital Twin'} | Digital Twin`
+    : twinError
+      ? 'Twin Not Found — Digital Twin'
+      : 'Candidate Digital Twin — Digital Twin';
+  const seoDescription = twinData
+    ? truncatedBio ||
+      `Chat with ${twinData.name || 'this candidate'}'s resume-grounded Digital Twin to explore verified career achievements and skills.`
+    : 'Explore verified career achievements and skills through a resume-grounded Digital Twin interview proxy.';
+  const seoNoindex = twinData ? !(twinData.isIndexable === true) : true;
+
+  const twinJsonLd = useMemo(() => {
+    if (!twinData || twinData.isIndexable !== true || twinError) {
+      return null;
+    }
+
+    const baseUrl = getSiteBaseUrl();
+    const resolvedPublicSlug = twinData.publicSlug || slug;
+    const profileUrl = resolvedPublicSlug
+      ? `${baseUrl}/twin/${resolvedPublicSlug}`
+      : `${baseUrl}/twin`;
+    const candidateName =
+      typeof twinData.name === 'string' && twinData.name.trim()
+        ? twinData.name.trim()
+        : 'Candidate';
+    const rawSkills = Array.isArray(twinData.skills) ? twinData.skills : [];
+    const knowsAbout = rawSkills
+      .map((item) => (typeof item === 'string' ? item.trim() : item?.name?.trim?.()))
+      .filter(Boolean)
+      .slice(0, 36);
+
+    const mainEntity = {
+      '@type': 'Person',
+      name: candidateName,
+      url: profileUrl,
+    };
+
+    if (typeof twinData.title === 'string' && twinData.title.trim()) {
+      mainEntity.jobTitle = twinData.title.trim();
+    }
+    if (typeof twinData.bio === 'string' && twinData.bio.trim()) {
+      mainEntity.description = twinData.bio.replace(/\s+/g, ' ').trim();
+    }
+    if (knowsAbout.length > 0) {
+      mainEntity.knowsAbout = knowsAbout;
+    }
+
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      url: profileUrl,
+      name: `${candidateName} — Digital Twin`,
+      mainEntity,
+    };
+  }, [twinData, twinError, slug]);
+
+  useSEO({
+    title: seoTitle,
+    description: seoDescription,
+    path: slug ? `/twin/${slug}` : '/twin',
+    ogType: 'profile',
+    noindex: seoNoindex,
+    jsonLd: twinJsonLd,
+  });
 
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -694,6 +768,7 @@ export default function PublicTwinChat() {
             aria-label="Loading Digital Twin conversation"
             className="flex-1 min-h-0 flex flex-col justify-between overflow-hidden"
           >
+            <h1 className="sr-only">Loading Candidate Digital Twin</h1>
             <span className="sr-only">Loading Digital Twin conversation...</span>
 
             <div className="flex-1 overflow-hidden px-4 sm:px-6 py-5 space-y-5">
@@ -970,12 +1045,11 @@ export default function PublicTwinChat() {
                           {twinData?.name || 'Digital Twin'}
                         </span>
                         <div className="flex items-center gap-2 text-xs text-[#4E536B] dark:text-[#A3A9C2]">
-                          <div className="flex gap-1.5 items-center py-0.5" aria-hidden="true">
-                            {['dot-1', 'dot-2', 'dot-3'].map((dotId, i) => (
+                          <div className="inline-flex items-center gap-1 pt-1.5 pb-0.5 shrink-0" aria-hidden="true">
+                            {['typing-dot-delay-1', 'typing-dot-delay-2', 'typing-dot-delay-3'].map((delayClass) => (
                               <span
-                                key={dotId}
-                                className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none"
-                                style={{ animationDelay: `${i * 160}ms` }}
+                                key={delayClass}
+                                className={`w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] typing-dot-wave ${delayClass}`}
                               />
                             ))}
                           </div>
@@ -1009,7 +1083,7 @@ export default function PublicTwinChat() {
               </AnimatePresence>
             </div>
 
-            <footer className="shrink-0 overflow-visible border-t border-[#E2E5F0] dark:border-[#23293D] px-4 sm:px-6 pt-3 pb-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2">
+            <div role="region" aria-label="Message composer" className="shrink-0 overflow-visible border-t border-[#E2E5F0] dark:border-[#23293D] px-4 sm:px-6 pt-3 pb-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2">
               <div>
                 <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-1.5 flex items-center gap-1.5">
                   <HelpCircle className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
@@ -1085,7 +1159,7 @@ export default function PublicTwinChat() {
                   </button>
                 </div>
               </form>
-            </footer>
+            </div>
           </div>
         )}
       </main>

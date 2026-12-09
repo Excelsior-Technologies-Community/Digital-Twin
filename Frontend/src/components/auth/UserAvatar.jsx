@@ -8,6 +8,13 @@ const SIZE_CLASSES = {
   xl: 'w-44 h-44 sm:w-52 sm:h-52 rounded-2xl text-5xl',
 };
 
+const SIZE_DIMENSIONS = {
+  sm: 28,
+  md: 40,
+  lg: 44,
+  xl: 208,
+};
+
 const getInitials = (name) => {
   const parts = String(name || '')
     .trim()
@@ -30,6 +37,7 @@ export default function UserAvatar({
   const [failedSrc, setFailedSrc] = useState(null);
 
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
+  const dimension = SIZE_DIMENSIONS[size] || SIZE_DIMENSIONS.md;
   const resolvedSrc = resolveAssetUrl(avatarUrl);
   const shouldRenderImage = Boolean(resolvedSrc && failedSrc !== resolvedSrc);
   const ringClass = showRing ? 'ring-1 ring-[#E2E5F0] dark:ring-[#23293D]' : '';
@@ -42,6 +50,9 @@ export default function UserAvatar({
         <img
           src={resolvedSrc}
           alt={alt || `${name || 'User'} profile photo`}
+          width={dimension}
+          height={dimension}
+          decoding="async"
           onError={() => setFailedSrc(resolvedSrc)}
           className="w-full h-full object-cover"
         />

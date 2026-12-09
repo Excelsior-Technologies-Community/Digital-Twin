@@ -4,7 +4,8 @@ const pdfParse = require('pdf-parse');
 const Twin = require('../models/Twin');
 const TwinConversation = require('../models/TwinConversation');
 const twinCache = require('../utils/twinCache');
-const { signEditToken } = require('../utils/editToken');
+const { signEditToken, verifyEditToken } = require('../utils/editToken');
+const { clearSitemapCache } = require('./seoController');
 const { generateWithFallback, chatWithFallback } = require('../config/gemini');
 
 const HISTORY_SORT_ORDERS = {
@@ -392,14 +393,78 @@ ${boundedPdfText}
   }
 };
 
+const isAuthorizedTwinViewer = (req, twinRecord) => {
+  if (!twinRecord || typeof twinRecord !== 'object') {
+    return false;
+  }
+
+  if (
+    req.user?.id &&
+    twinRecord.userId &&
+    Number(req.user.id) === Number(twinRecord.userId)
+  ) {
+    return true;
+  }
+
+  const candidateTokens = [];
+  const headerEditToken = req.headers['x-edit-token'];
+  if (typeof headerEditToken === 'string' && headerEditToken.trim()) {
+    candidateTokens.push(headerEditToken.trim());
+  }
+
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string') {
+    const match = /^Bearer\s+([^\s]+)$/i.exec(authHeader.trim());
+    if (match && match[1]) {
+      candidateTokens.push(match[1]);
+    }
+  }
+
+  for (const token of candidateTokens) {
+    try {
+      const decoded = verifyEditToken(token);
+      if (
+        Number(decoded.twinId) === Number(twinRecord.id) &&
+        decoded.publicSlug === twinRecord.publicSlug
+      ) {
+        return true;
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return false;
+};
+
+const serializeTwinResponse = (twinData, includePrivatePii) => {
+  if (!twinData || typeof twinData !== 'object') {
+    return null;
+  }
+
+  const payload = {
+    ...twinData,
+    isIndexable: Boolean(twinData.isIndexable),
+  };
+  delete payload.rawResumeText;
+
+  if (!includePrivatePii) {
+    delete payload.email;
+    delete payload.phone;
+  }
+
+  return payload;
+};
+
 const getTwinBySlug = async (req, res) => {
   try {
     const { slug } = req.params;
     const cachedTwin = twinCache.get(slug);
     if (cachedTwin) {
+      const isAuthorized = isAuthorizedTwinViewer(req, cachedTwin);
       return res.status(200).json({
         success: true,
-        twin: cachedTwin,
+        twin: serializeTwinResponse(cachedTwin, isAuthorized),
       });
     }
 
@@ -419,10 +484,11 @@ const getTwinBySlug = async (req, res) => {
 
     const twinData = twin.toJSON();
     twinCache.set(twinData);
+    const isAuthorized = isAuthorizedTwinViewer(req, twinData);
 
     return res.status(200).json({
       success: true,
-      twin: twinData,
+      twin: serializeTwinResponse(twinData, isAuthorized),
     });
   } catch (error) {
     console.error('Error fetching twin by slug:', error);
@@ -460,8 +526,9 @@ const updateTwinBySlug = async (req, res, next) => {
       });
     }
 
+    const previousIndexable = Boolean(twin.isIndexable);
     const updates = {};
-    for (const field of ['bio', 'skills', 'title', 'tone']) {
+    for (const field of ['bio', 'skills', 'title', 'tone', 'isIndexable']) {
       if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
       }
@@ -469,13 +536,15 @@ const updateTwinBySlug = async (req, res, next) => {
 
     await twin.update(updates);
     twinCache.invalidate({ publicSlug: twin.publicSlug, resumeId: twin.resumeId });
+    if (updates.isIndexable !== undefined || previousIndexable || Boolean(twin.isIndexable)) {
+      clearSitemapCache();
+    }
 
     const updatedTwin = twin.toJSON();
-    delete updatedTwin.rawResumeText;
 
     return res.status(200).json({
       success: true,
-      twin: updatedTwin,
+      twin: serializeTwinResponse(updatedTwin, true),
     });
   } catch (error) {
     return next(error);
@@ -767,6 +836,7 @@ const deleteMyTwin = async (req, res, next) => {
     });
 
     twinCache.invalidate({ publicSlug, resumeId });
+    clearSitemapCache();
 
     const nextTwin = await Twin.findOne({
       where: { userId: req.user.id },

@@ -61,7 +61,7 @@ router.get('/my-twins', standardReadLimiter, requireAuthUser, getMyTwins);
 router.post('/my-twins/:slug/edit-token', updateTwinLimiter, requireAuthUser, validateSlugParam, issueOwnerTwinEditToken);
 router.delete('/my-twins/:slug', updateTwinLimiter, requireAuthUser, validateSlugParam, deleteMyTwin);
 router.get('/analytics/:resumeId', standardReadLimiter, validateSlugParam, getTwinAnalytics);
-router.get('/:slug', standardReadLimiter, validateSlugParam, getTwinBySlug);
+router.get('/:slug', standardReadLimiter, optionalAuthUser, validateSlugParam, getTwinBySlug);
 router.patch('/:slug', updateTwinLimiter, validateSlugParam, requireEditToken, validateUpdateTwin, updateTwinBySlug);
 router.post('/:slug/chat', chatTwinLimiter, validateSlugParam, validateChatRequest, chatWithTwin);
 

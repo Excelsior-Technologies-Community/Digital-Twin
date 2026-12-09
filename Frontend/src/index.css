@@ -279,3 +279,40 @@
 .theme-transition-fallback * {
   transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease !important;
 }
+
+@keyframes typingDotWave {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.typing-dot-wave {
+  animation: typingDotWave 1.15s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.typing-dot-delay-1 {
+  animation-delay: 0ms;
+}
+
+.typing-dot-delay-2 {
+  animation-delay: 160ms;
+}
+
+.typing-dot-delay-3 {
+  animation-delay: 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot-wave {
+    animation: none;
+    opacity: 0.85;
+  }
+}

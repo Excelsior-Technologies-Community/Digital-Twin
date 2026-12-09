@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Compass, ArrowLeft, UploadCloud, UserCheck } from 'lucide-react';
 import MarketingLayout from '../components/MarketingLayout';
+import { useSEO } from '../hooks/useSEO';
 
 const readValidActiveSlug = () => {
   if (typeof window === 'undefined' || !window.localStorage) return '';
@@ -20,7 +21,15 @@ const readValidActiveSlug = () => {
 };
 
 export default function NotFound() {
+  const location = useLocation();
   const [hasActiveTwin] = useState(() => Boolean(readValidActiveSlug()));
+
+  useSEO({
+    title: 'Page Not Found — Digital Twin',
+    description: 'The requested Digital Twin Studio route was not found.',
+    path: location.pathname || '/404',
+    noindex: true,
+  });
 
   return (
     <MarketingLayout>

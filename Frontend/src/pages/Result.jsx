@@ -1,11 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
-import HeroScene3D from '../components/HeroScene3D';
 import StudioPersonaCard3D, { StudioScannerBeam } from '../components/StudioPersonaCard3D';
+
+const HeroScene3D = lazy(() => import('../components/HeroScene3D'));
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
+import { useSEO } from '../hooks/useSEO';
 import {
   FileUp,
   UploadCloud,
@@ -13,14 +15,12 @@ import {
   User,
   Sliders,
   ArrowRight,
-  ArrowUp,
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
   X,
   FileCheck,
   Loader2,
-  Cpu,
   Layers,
   MessageSquare
 } from 'lucide-react';
@@ -108,12 +108,7 @@ function IngestionProgressCard({ activeStage, shouldReduceMotion, className = ''
                 {isCompleted ? (
                   <CheckCircle2 className="w-4 h-4 text-[#059669] dark:text-[#34D399] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 ) : isActive ? (
-                  <span aria-hidden="true" className="relative flex items-center justify-center w-4 h-4 shrink-0">
-                    <span
-                      aria-hidden="true"
-                      className="w-2.5 h-2.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none"
-                    />
-                  </span>
+                  <Loader2 className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] animate-spin motion-reduce:animate-none shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
                   <span aria-hidden="true" className="w-4 h-4 rounded-full border border-[#CFD4E6] dark:border-[#323A54] flex items-center justify-center shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#6E748F]/50 dark:bg-[#7A819E]/50" />
@@ -150,27 +145,27 @@ const TONE_CALIBRATION_PREVIEWS = {
     'That was a great cross-team challenge to solve together. Working closely with our infrastructure engineers, we dug into slow query logs, streamlined our data lookups, and layered in smart caching, bringing p99 API latency down by 64% and keeping everything responsive.'
 };
 
-const INGESTION_SPECS = [
+const STUDIO_GROUNDING_SPECS = [
   {
+    code: '01 / 5 MB IN-MEMORY BUFFER',
     icon: FileText,
-    title: 'Format & Payload Limits',
+    title: 'Vector PDF Validation',
     description:
-      'Accepts application/pdf documents up to 5MB. Standard text-selectable vector PDFs exported from Docs, Word, LaTeX, or Figma deliver maximum extraction accuracy over flat scanned image PDFs.',
-    pill: 'PDF · MAX 5MB'
+      'Accepts selectable application/pdf resumes up to 5 MB routed strictly through memory buffers (multer.memoryStorage) for vector text extraction.'
   },
   {
-    icon: Cpu,
-    title: 'Structured Schema Extraction',
+    code: '02 / STRICT STAR GROUNDING',
+    icon: ShieldCheck,
+    title: 'Deterministic Schema Synthesis',
     description:
-      'Gemini AI automatically normalizes unstructured resume text into structured bio, title, skills[], experience[], education[], and a collision-free /twin/:slug route.',
-    pill: 'JSON SCHEMA NORMALIZED'
+      'Extracts career roles, up to 36 skills[], and calibrated dialogue posture without inventing metrics absent from your resume.'
   },
   {
+    code: '03 / ZERO RAW PDF STORAGE',
     icon: Layers,
-    title: 'Unified 3-Surface Handoff',
+    title: 'Unified Multi-Surface Sync',
     description:
-      'One upload immediately hydrates your interactive 3D WebGL Skill Graph, 24/7 Recruiter Interview Chat, and print-ready A4 Resume Builder without re-entering data.',
-    pill: 'GRAPH · CHAT · A4 STUDIO'
+      'Raw PDF binaries are never saved to disk while immediately hydrating your 3D Skill Graph, public /twin/:slug chat, and A4 Resume Builder.'
   }
 ];
 
@@ -241,6 +236,14 @@ export default function Result() {
   const { toast } = useToast();
   const shouldReduceMotion = useReducedMotion();
 
+  useSEO({
+    title: 'Ingestion Studio — Digital Twin',
+    description:
+      'Upload a 5 MB PDF resume to synthesize your 3D skill architecture, calibrated speaking persona, and shareable Digital Twin.',
+    path: '/studio',
+    noindex: true,
+  });
+
   const [formData, setFormData] = useState({
     name: '',
     tone: 'Professional'
@@ -254,6 +257,32 @@ export default function Result() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [activeStage, setActiveStage] = useState(0);
+  const [mountHeroScene, setMountHeroScene] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    let cancelled = false;
+    let idleId = null;
+
+    const activateHeroScene = () => {
+      if (!cancelled) {
+        setMountHeroScene(true);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(activateHeroScene, { timeout: 150 });
+    }
+    const timerId = window.setTimeout(activateHeroScene, 150);
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      window.clearTimeout(timerId);
+    };
+  }, []);
 
   const clearStageTimers = () => {
     stageTimersRef.current.forEach((id) => clearTimeout(id));
@@ -506,11 +535,15 @@ export default function Result() {
 
   return (
     <MarketingLayout>
-      <HeroScene3D scrollProgressRef={staticScrollRef} />
+      {mountHeroScene && (
+        <Suspense fallback={null}>
+          <HeroScene3D scrollProgressRef={staticScrollRef} />
+        </Suspense>
+      )}
 
       <section className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-sans">
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto lg:max-w-none grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-stretch">
-          <div className="lg:col-span-7 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] p-5 sm:p-6 lg:p-7 xl:p-8 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
+          <div className="lg:col-span-7 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] p-5 sm:p-6 lg:p-7 xl:p-8 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
             <div className="shrink-0">
               <div className="inline-flex items-center gap-2 bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 px-3.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest mb-3 self-start">
                 <FileUp className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -696,7 +729,7 @@ export default function Result() {
                               <FileCheck className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                             </div>
                             <div className="min-w-0 flex-1 space-y-1.5">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
                                 <CheckCircle2 className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                 <span>PDF BUFFER VERIFIED</span>
                               </span>
@@ -827,14 +860,13 @@ export default function Result() {
                 <ShieldCheck className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>AI-Grounded Executive Synthesis</span>
               </div>
-              <div className="flex items-center gap-1.5 font-mono font-medium text-[11px] text-[#059669] dark:text-[#34D399] shrink-0">
-                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#059669] dark:bg-[#34D399] animate-pulse motion-reduce:animate-none shrink-0" />
-                <span>Semantic Extraction Ready</span>
-              </div>
+              <span className="font-mono font-medium text-[11px] text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                Semantic Extraction Ready
+              </span>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] p-5 sm:p-6 lg:p-7 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
+          <div className="lg:col-span-5 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] p-5 sm:p-6 lg:p-7 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
             <StudioPersonaCard3D
               name={formData.name}
               tone={formData.tone}
@@ -896,10 +928,10 @@ export default function Result() {
                           setPreviewTone(tone.label);
                         }}
                         aria-pressed={isSelected}
-                        className={`min-w-0 text-left p-3 rounded-xl border transition-all duration-200 text-xs h-full flex flex-col justify-between min-h-[72px] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                        className={`min-w-0 text-left p-3 rounded-xl border transition-colors duration-150 text-xs h-full flex flex-col justify-between min-h-[72px] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                           isSelected
                             ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0] shadow-sm'
-                            : 'bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] hover:-translate-y-0.5'
+                            : 'bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border-[#E2E5F0] dark:border-[#23293D] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54]'
                         }`}
                       >
                         <span className="font-display font-bold text-xs sm:text-sm mb-1 flex items-center justify-between gap-2 w-full min-w-0 tracking-tight">
@@ -967,57 +999,54 @@ export default function Result() {
           </div>
         </form>
 
-        <div className="mt-16 sm:mt-20 pt-12 sm:pt-16 border-t border-[#E2E5F0] dark:border-[#23293D] space-y-14 sm:space-y-16 relative z-10">
+        <div className="mt-12 sm:mt-16 pt-10 sm:pt-12 border-t border-[#E2E5F0] dark:border-[#23293D] space-y-10 sm:space-y-12 relative z-10">
           <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-6"
+            transition={{ duration: shouldReduceMotion ? 0.1 : 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="space-y-5"
           >
-            <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
-                TONE CALIBRATION PREVIEW
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                Hear How Your Digital Twin Answers
-              </h2>
-              <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                Preview how each speaking posture shapes the delivery of the same verified resume metric without altering factual accuracy.
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#8C3F24] dark:text-[#F5B69E] uppercase tracking-widest block">
+                  TONE CALIBRATION PREVIEW
+                </span>
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                  Hear How Your Digital Twin Answers
+                </h2>
+              </div>
+
+              <div
+                role="group"
+                aria-label="Tone calibration preview"
+                className="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-end gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0"
+              >
+                {toneOptions.map((tone) => {
+                  const isPreviewActive = previewTone === tone.label;
+                  return (
+                    <button
+                      key={tone.label}
+                      type="button"
+                      onClick={() => setPreviewTone(tone.label)}
+                      aria-pressed={isPreviewActive}
+                      className={`shrink-0 min-h-[40px] inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl text-xs font-sans font-semibold border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                        isPreviewActive
+                          ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0] shadow-xs'
+                          : 'bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] border-[#E2E5F0] dark:border-[#23293D] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:border-[#CFD4E6] dark:hover:border-[#323A54]'
+                      }`}
+                    >
+                      {tone.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div
-              role="group"
-              aria-label="Tone calibration preview"
-              className="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0"
-            >
-              {toneOptions.map((tone) => {
-                const isPreviewActive = previewTone === tone.label;
-                return (
-                  <button
-                    key={tone.label}
-                    type="button"
-                    onClick={() => setPreviewTone(tone.label)}
-                    aria-pressed={isPreviewActive}
-                    className={`shrink-0 min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-sans font-semibold border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
-                      isPreviewActive
-                        ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0] shadow-xs'
-                        : 'bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] border-[#E2E5F0] dark:border-[#23293D] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:border-[#CFD4E6] dark:hover:border-[#323A54]'
-                    }`}
-                  >
-                    {tone.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 lg:p-8 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E2E5F0] dark:border-[#23293D]">
-                <div className="flex items-start gap-3 min-w-0">
-                  <div aria-hidden="true" className="w-8 h-8 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center shrink-0 mt-0.5">
-                    <MessageSquare className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                  </div>
+            <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <MessageSquare className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-1" strokeWidth={1.75} aria-hidden="true" />
                   <div className="min-w-0">
                     <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block">
                       RECRUITER INQUIRY
@@ -1029,7 +1058,7 @@ export default function Result() {
                 </div>
 
                 {previewTone === formData.tone ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 shrink-0 self-start sm:self-center">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 shrink-0 self-start sm:self-center">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>Active in Workbench</span>
                   </span>
@@ -1040,7 +1069,7 @@ export default function Result() {
                       setFormData((prev) => ({ ...prev, tone: previewTone }));
                       toast.success(`Speaking tone set to ${previewTone}`);
                     }}
-                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs transition-all active:scale-[0.98] shrink-0 self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                    className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-mono text-[10px] font-bold uppercase tracking-widest bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs transition-all active:scale-[0.98] shrink-0 self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                   >
                     <span>Apply to Workbench</span>
                     <ArrowRight className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -1048,14 +1077,14 @@ export default function Result() {
                 )}
               </div>
 
-              <div className="min-h-[88px] flex items-center">
+              <div className="min-h-[76px] flex items-center">
                 <AnimatePresence mode="wait">
                   <motion.p
                     key={previewTone}
                     initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
                     animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                     exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18, ease: 'easeOut' }}
+                    transition={{ duration: shouldReduceMotion ? 0.1 : 0.18, ease: 'easeOut' }}
                     className="font-sans text-sm sm:text-base text-[#111322] dark:text-[#F4F6FB] leading-relaxed"
                   >
                     {TONE_CALIBRATION_PREVIEWS[previewTone]}
@@ -1063,11 +1092,11 @@ export default function Result() {
                 </AnimatePresence>
               </div>
 
-              <div className="pt-4 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-wrap items-center gap-2">
+              <div className="pt-3.5 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] text-[#4E536B] dark:text-[#A3A9C2] border border-[#E2E5F0] dark:border-[#23293D]">
                   STAR-METHOD FRAMING
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#EEF0F8] text-[#4E536B] border border-[#E2E5F0] dark:bg-[#1B2032] dark:text-[#A3A9C2] dark:border-[#23293D]">
                   SAME VERIFIED METRIC
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
@@ -1077,84 +1106,34 @@ export default function Result() {
             </div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-6"
-          >
-            <div className="text-center max-w-xl mx-auto space-y-2">
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block">
-                INGESTION SPECIFICATIONS
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                Built for Clean Semantic Parsing
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {INGESTION_SPECS.map((spec, idx) => {
+          <div className="space-y-4">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
+              GROUNDING &amp; INGESTION SPECIFICATION
+            </span>
+            <div className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+              {STUDIO_GROUNDING_SPECS.map((spec) => {
                 const Icon = spec.icon;
                 return (
-                  <div
-                    key={spec.title}
-                    className={`bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-2xl p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
-                      idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
-                    }`}
-                  >
-                    <div>
-                      <div aria-hidden="true" className="w-10 h-10 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center border border-[#E2E5F0] dark:border-[#23293D] mb-4">
-                        <Icon className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                      </div>
-                      <h3 className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                        {spec.title}
-                      </h3>
-                      <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-2.5">
-                        {spec.description}
-                      </p>
+                  <div key={spec.code} className="p-5 sm:p-6 space-y-2.5">
+                    <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
+                      <Icon
+                        className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span>{spec.code}</span>
                     </div>
-
-                    <div className="mt-5 pt-3.5 border-t border-[#E2E5F0] dark:border-[#23293D]">
-                      <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-[#2D295E] dark:text-[#8DB9F0]">
-                        {spec.pill}
-                      </span>
-                    </div>
+                    <h3 className="font-display font-bold text-base text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                      {spec.title}
+                    </h3>
+                    <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                      {spec.description}
+                    </p>
                   </div>
                 );
               })}
             </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
-          >
-            <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#34D399]">
-                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#34D399] animate-pulse motion-reduce:animate-none shrink-0" />
-                <span>PRIVACY &amp; GROUNDING GUARANTEE</span>
-              </div>
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-white dark:text-[#F4F6FB] tracking-tight">
-                In-Memory PDF Buffers. Strictly Fact-Bound AI.
-              </h2>
-              <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed">
-                Uploaded resumes are streamed strictly through in-memory buffers (multer.memoryStorage) for text extraction. Raw binary PDF files are never persisted on disk, and all conversational answers stay anchored to your verified resume content.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })}
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs sm:text-sm font-sans font-semibold transition-all active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
-            >
-              <ArrowUp className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Back to Upload Workbench</span>
-            </button>
-          </motion.div>
+          </div>
         </div>
       </section>
     </MarketingLayout>

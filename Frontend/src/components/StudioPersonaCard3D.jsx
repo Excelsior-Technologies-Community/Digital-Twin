@@ -229,17 +229,14 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase tracking-widest bg-[#EEF0F8] dark:bg-[#1B2032] text-[#4E536B] dark:text-[#A3A9C2] border border-[#E2E5F0] dark:border-[#23293D] shrink-0">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                    isSubmitting
-                      ? 'bg-[#D98263] dark:bg-[#F5B69E] animate-pulse motion-reduce:animate-none'
-                      : isPdfReady && isIdentityReady
-                        ? 'bg-[#059669] dark:bg-[#34D399]'
-                        : 'bg-[#6E748F] dark:bg-[#7A819E]'
-                  }`}
-                />
-                <span>{isSubmitting ? 'SYNCING' : '3D PROXY'}</span>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest border shrink-0 transition-colors ${
+                  isSubmitting
+                    ? 'bg-[#FFF1EB] text-[#8C3F24] border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30'
+                    : 'bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border-[#E2E5F0] dark:border-[#23293D]'
+                }`}
+              >
+                {isSubmitting ? 'SYNCING' : '3D PROXY'}
               </span>
             </div>
 
@@ -274,17 +271,10 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
                   key={chip.key}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl font-mono text-[10px] uppercase tracking-widest border transition-colors max-w-full min-w-0 ${
                     chip.ready
-                      ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                      ? 'bg-[#ECEEF9] text-[#2D295E] border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30'
                       : 'bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border-[#E2E5F0] dark:border-[#23293D]'
                   }`}
                 >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      chip.ready
-                        ? 'bg-[#059669] dark:bg-[#34D399]'
-                        : 'bg-[#6E748F] dark:bg-[#7A819E]'
-                    }`}
-                  />
                   <span className="font-bold shrink-0">{chip.label}</span>
                   <span className="opacity-50 shrink-0">&middot;</span>
                   <span className="min-w-0 break-words">{chip.text}</span>

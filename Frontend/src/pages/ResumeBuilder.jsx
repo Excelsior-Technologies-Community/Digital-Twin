@@ -6,6 +6,7 @@ import api from '../services/api';
 import ThemeToggle from '../components/ThemeToggle';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useSEO } from '../hooks/useSEO';
 import {
   Check,
   Printer,
@@ -259,6 +260,14 @@ const ResumeBuilder = () => {
   const saveAbortRef = useRef(null);
 
   const resolvedSlug = twinData?.publicSlug || slug;
+
+  useSEO({
+    title: 'A4 Resume Builder — Digital Twin',
+    description:
+      'Customize your resume summary, verified skills, and Classic or Modern A4 print layouts.',
+    path: resolvedSlug ? `/digital-twin/${resolvedSlug}/resume-builder` : '/resume-builder',
+    noindex: true,
+  });
 
   const editToken = useMemo(() => {
     if (!resolvedSlug) {
@@ -688,7 +697,7 @@ const ResumeBuilder = () => {
       >
         <span className="sr-only">Loading Resume Studio...</span>
 
-        <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-[#131724]/95 border-b border-[#E2E5F0] dark:border-[#23293D]">
+        <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-[#131724] border-b border-[#E2E5F0] dark:border-[#23293D]">
           <div className="h-5 w-32 rounded bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
           <div className="h-9 w-9 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none" />
         </div>
@@ -770,7 +779,7 @@ const ResumeBuilder = () => {
   if (loadError || !twinData) {
     return (
       <div className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] flex flex-col font-sans text-[#111322] dark:text-[#F4F6FB] transition-colors">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border-b border-[#E2E5F0] dark:border-[#23293D]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-white dark:bg-[#131724] border-b border-[#E2E5F0] dark:border-[#23293D]">
           <button
             type="button"
             onClick={() => navigate('/digital-twin')}
@@ -826,7 +835,7 @@ const ResumeBuilder = () => {
 
   return (
     <div className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] flex flex-col md:flex-row font-sans text-[#111322] dark:text-[#F4F6FB] overflow-x-clip pb-28 md:pb-0 relative transition-colors">
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border-b border-[#E2E5F0] dark:border-[#23293D] sticky top-0 z-30">
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-[#131724] border-b border-[#E2E5F0] dark:border-[#23293D] sticky top-0 z-30">
         <button
           type="button"
           onClick={handleBackToDashboard}
@@ -1184,7 +1193,7 @@ const ResumeBuilder = () => {
 
       <div className="flex-1 min-w-0 flex flex-col bg-[#F7F8FC] dark:bg-[#0B0E17] bg-[radial-gradient(#D5D9E8_1px,transparent_1px)] dark:bg-[radial-gradient(#23293D_1px,transparent_1px)] bg-[length:20px_20px] p-3 sm:p-6 md:p-8 min-h-0 print:p-0 print:bg-none print:bg-white print:w-full">
         <div className="w-full flex items-center justify-center gap-2.5 mb-2 sm:mb-4 print:hidden px-2 sm:px-4">
-          <div role="group" aria-label="Zoom level" className="hidden md:inline-flex bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-1 items-center gap-1 shadow-xs">
+          <div role="group" aria-label="Zoom level" className="hidden md:inline-flex bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-1 items-center gap-1 shadow-xs">
             <button
               type="button"
               onClick={() => setZoomMode('fit')}
@@ -1223,12 +1232,12 @@ const ResumeBuilder = () => {
             </button>
           </div>
 
-          <span className="hidden md:inline-block font-mono text-[11px] font-bold tracking-wider text-[#6E748F] dark:text-[#7A819E] tabular-nums px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] shadow-xs">
+          <span className="hidden md:inline-block font-mono text-[11px] font-bold tracking-wider text-[#6E748F] dark:text-[#7A819E] tabular-nums px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs">
             {Math.round(activeScale * 100)}%
           </span>
 
           <div className="flex md:hidden items-center gap-2">
-            <div role="group" aria-label="Accent palette colors" className="flex items-center gap-0.5 bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-1 py-0.5 shadow-xs">
+            <div role="group" aria-label="Accent palette colors" className="flex items-center gap-0.5 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-1 py-0.5 shadow-xs">
               {ACCENT_PALETTES.map((palette) => {
                 const isSelected = accentColor === palette.hex;
                 return (
@@ -1260,7 +1269,7 @@ const ResumeBuilder = () => {
               aria-label="Edit Resume Content"
               aria-expanded={isEditDrawerOpen}
               aria-controls="quick-edit-drawer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-xl text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] shadow-xs transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-xl text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] shadow-xs transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             >
               <Pencil className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
               <span>Edit</span>
@@ -1303,7 +1312,7 @@ const ResumeBuilder = () => {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border-t border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-between gap-2 sm:gap-3 md:hidden z-40 shadow-md dark:shadow-black/40 print:hidden">
+      <div className="fixed bottom-0 left-0 right-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white dark:bg-[#131724] border-t border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-between gap-2 sm:gap-3 md:hidden z-40 shadow-md dark:shadow-black/40 print:hidden">
         <div role="group" aria-label="Select resume template" className="flex items-center gap-1 bg-[#EEF0F8] dark:bg-[#1B2032] p-1 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shrink-0">
           <button
             type="button"
@@ -1378,7 +1387,7 @@ const ResumeBuilder = () => {
               transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
               onClick={() => setIsEditDrawerOpen(false)}
               aria-hidden="true"
-              className="fixed inset-0 bg-[#111322]/50 dark:bg-black/65 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#111322]/45 dark:bg-[#0B0E17]/75"
             />
 
             <motion.div
@@ -1392,7 +1401,7 @@ const ResumeBuilder = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="relative w-full max-w-md bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl h-full shadow-xl dark:shadow-black/50 flex flex-col z-10 border-l border-[#E2E5F0] dark:border-[#23293D] outline-none"
+              className="relative w-full max-w-md bg-white dark:bg-[#131724] h-full shadow-xl dark:shadow-black/50 flex flex-col z-10 border-l border-[#E2E5F0] dark:border-[#23293D] outline-none"
             >
               <div className="p-4 sm:p-5 border-b border-[#E2E5F0] dark:border-[#23293D] flex items-start justify-between gap-2">
                 <div className="min-w-0 space-y-1.5">

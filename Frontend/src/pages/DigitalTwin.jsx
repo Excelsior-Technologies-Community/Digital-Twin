@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { QRCodeCanvas } from 'qrcode.react';
-import api from '../services/api';
+import api, { getStoredAuthToken } from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useSEO } from '../hooks/useSEO';
 
 const SkillGraph3D = React.lazy(() => import('../components/SkillGraph3D'));
 
@@ -15,10 +16,8 @@ import {
   Copy,
   Check,
   ExternalLink,
-  Bot,
   UploadCloud,
   ShieldCheck,
-  Zap,
   Radio,
   User,
   UserCheck,
@@ -205,6 +204,11 @@ export default function DigitalTwin() {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [activitySearch, setActivitySearch] = useState('');
   const [retryTick, setRetryTick] = useState(0);
+  const [isUpdatingIndexable, setIsUpdatingIndexable] = useState(false);
+  const [shouldLoadGraph, setShouldLoadGraph] = useState(
+    () => typeof IntersectionObserver !== 'function'
+  );
+  const graphContainerRef = useRef(null);
   const qrWrapperRef = useRef(null);
   const qrModalRef = useRef(null);
   const isRefreshingRef = useRef(false);
@@ -212,6 +216,33 @@ export default function DigitalTwin() {
   const copyTimerRef = useRef(null);
   const analyticsAbortRef = useRef(null);
   const { toast } = useToast();
+
+  useSEO({
+    title: 'Command Center — Digital Twin',
+    description:
+      'Manage your interactive 3D Skill Graph, recruiter inquiry feed, QR Access Pass, and public proxy configuration.',
+    path: '/digital-twin',
+    noindex: true,
+  });
+
+  useEffect(() => {
+    if (shouldLoadGraph || isLoading || error) return undefined;
+    const container = graphContainerRef.current;
+    if (!container || typeof IntersectionObserver !== 'function') return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadGraph(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [shouldLoadGraph, isLoading, error]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -327,9 +358,14 @@ export default function DigitalTwin() {
 
         if (liveLookupSlug) {
           try {
-            const res = await api.get(`/twins/${encodeURIComponent(liveLookupSlug)}`, {
-              signal: controller.signal
-            });
+            const storedEditToken = safeGetStorageItem(`twinEditToken:${liveLookupSlug}`);
+            const requestConfig = storedEditToken
+              ? { signal: controller.signal, headers: { 'x-edit-token': storedEditToken } }
+              : { signal: controller.signal };
+            const res = await api.get(
+              `/twins/${encodeURIComponent(liveLookupSlug)}`,
+              requestConfig
+            );
             if (isMounted && !controller.signal.aborted && res.data?.success && res.data?.twin) {
               const freshProfile = res.data.twin;
               setTwinProfile(freshProfile);
@@ -356,9 +392,11 @@ export default function DigitalTwin() {
         setIsLoading(true);
         setError(null);
         try {
-          const res = await api.get(`/twins/${encodeURIComponent(storedSlug)}`, {
-            signal: controller.signal
-          });
+          const storedEditToken = safeGetStorageItem(`twinEditToken:${storedSlug}`);
+          const requestConfig = storedEditToken
+            ? { signal: controller.signal, headers: { 'x-edit-token': storedEditToken } }
+            : { signal: controller.signal };
+          const res = await api.get(`/twins/${encodeURIComponent(storedSlug)}`, requestConfig);
           if (isMounted && !controller.signal.aborted && res.data?.success && res.data?.twin) {
             const profile = res.data.twin;
             setTwinProfile(profile);
@@ -450,6 +488,83 @@ export default function DigitalTwin() {
   };
 
   const resolvedSlug = twinProfile?.publicSlug || twinProfile?.slug;
+  const isTwinIndexable = Boolean(twinProfile?.isIndexable);
+
+  const resolveOwnerEditToken = async (targetSlug) => {
+    const cachedToken = safeGetStorageItem(`twinEditToken:${targetSlug}`);
+    if (cachedToken) {
+      return cachedToken;
+    }
+    if (!getStoredAuthToken()) {
+      return null;
+    }
+    const tokenRes = await api.post(
+      `/twins/my-twins/${encodeURIComponent(targetSlug)}/edit-token`
+    );
+    const mintedToken = tokenRes.data?.data?.editToken;
+    if (typeof mintedToken === 'string' && mintedToken.trim()) {
+      safeSetStorageItem(`twinEditToken:${targetSlug}`, mintedToken.trim());
+      return mintedToken.trim();
+    }
+    return null;
+  };
+
+  const handleToggleIndexable = async () => {
+    if (!resolvedSlug || isUpdatingIndexable) return;
+
+    const previousValue = Boolean(twinProfile?.isIndexable);
+    const nextValue = !previousValue;
+
+    setTwinProfile((prev) => (prev ? { ...prev, isIndexable: nextValue } : prev));
+    setIsUpdatingIndexable(true);
+
+    try {
+      const editToken = await resolveOwnerEditToken(resolvedSlug);
+      if (!editToken) {
+        throw new Error('Edit permission unavailable for this Digital Twin.');
+      }
+
+      const response = await api.patch(
+        `/twins/${encodeURIComponent(resolvedSlug)}`,
+        { isIndexable: nextValue },
+        {
+          headers: {
+            Authorization: `Bearer ${editToken}`,
+          },
+        }
+      );
+
+      if (isMountedRef.current && response.data?.success && response.data?.twin) {
+        setTwinProfile((prev) => ({
+          ...(prev || {}),
+          ...response.data.twin,
+          isIndexable: Boolean(response.data.twin.isIndexable),
+        }));
+      }
+
+      if (isMountedRef.current) {
+        toast.success(
+          nextValue
+            ? 'Search Engine Indexing enabled. Discoverable via /sitemap.xml.'
+            : 'Search Engine Indexing disabled. Set to private link only.'
+        );
+      }
+    } catch (err) {
+      if (isMountedRef.current) {
+        setTwinProfile((prev) => (prev ? { ...prev, isIndexable: previousValue } : prev));
+        const serverMsg =
+          err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          err?.message ||
+          'Unable to update search engine indexing setting.';
+        toast.error(serverMsg);
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setIsUpdatingIndexable(false);
+      }
+    }
+  };
 
   useFocusTrap(Boolean(isQrModalOpen && resolvedSlug), qrModalRef, () => setIsQrModalOpen(false));
 
@@ -608,7 +723,7 @@ export default function DigitalTwin() {
           error.isEmptyTwin ? (
             <div className="max-w-xl mx-auto bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-sm dark:shadow-black/25 my-10">
               <div className="w-12 h-12 rounded-2xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center mx-auto shadow-xs" aria-hidden="true">
-                <Bot className="w-6 h-6 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                <FileText className="w-6 h-6 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <div className="space-y-2">
                 <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
@@ -778,19 +893,31 @@ export default function DigitalTwin() {
                   </button>
                 </div>
 
-                <div className="w-full relative flex-1 min-h-0 h-[380px] sm:h-[420px] lg:h-full bg-[#F7F8FC] dark:bg-[#0B0E17]">
-                  <Suspense
-                    fallback={
-                      <div role="status" aria-live="polite" className="w-full h-full flex items-center justify-center bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#6E748F] dark:text-[#7A819E] text-xs font-display font-medium">
-                        <div className="flex flex-col items-center gap-2">
-                          <div aria-hidden="true" className="w-8 h-8 rounded-full border-2 border-[#E2E5F0] dark:border-[#23293D] border-t-[#2D295E] dark:border-t-[#8DB9F0] animate-spin motion-reduce:animate-none" />
-                          <span>Loading 3D Skill Architecture...</span>
+                <div
+                  ref={graphContainerRef}
+                  className="w-full relative flex-1 min-h-0 h-[380px] sm:h-[420px] lg:h-full bg-[#F7F8FC] dark:bg-[#0B0E17]"
+                >
+                  {shouldLoadGraph ? (
+                    <Suspense
+                      fallback={
+                        <div role="status" aria-live="polite" className="w-full h-full flex items-center justify-center bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#6E748F] dark:text-[#7A819E] text-xs font-display font-medium">
+                          <div className="flex flex-col items-center gap-2">
+                            <div aria-hidden="true" className="w-8 h-8 rounded-full border-2 border-[#E2E5F0] dark:border-[#23293D] border-t-[#2D295E] dark:border-t-[#8DB9F0] animate-spin motion-reduce:animate-none" />
+                            <span>Loading 3D Skill Architecture...</span>
+                          </div>
                         </div>
+                      }
+                    >
+                      <SkillGraph3D resumeData={twinProfile || stateResumeData} />
+                    </Suspense>
+                  ) : (
+                    <div role="status" aria-live="polite" className="w-full h-full flex items-center justify-center bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#6E748F] dark:text-[#7A819E] text-xs font-display font-medium">
+                      <div className="flex flex-col items-center gap-2">
+                        <div aria-hidden="true" className="w-8 h-8 rounded-full border-2 border-[#E2E5F0] dark:border-[#23293D] border-t-[#2D295E] dark:border-t-[#8DB9F0] animate-spin motion-reduce:animate-none" />
+                        <span>Preparing 3D Skill Architecture...</span>
                       </div>
-                    }
-                  >
-                    <SkillGraph3D resumeData={twinProfile || stateResumeData} />
-                  </Suspense>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1019,9 +1146,9 @@ export default function DigitalTwin() {
                                 </div>
 
                                 <div className="space-y-1 pt-0.5">
-                                  <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#111322] dark:text-[#A3A9C2] flex items-center gap-1">
-                                    <Bot className="w-3 h-3 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                                    <span>AI ANSWERED:</span>
+                                  <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-[#2D295E] dark:text-[#8DB9F0] flex items-center gap-1">
+                                    <MessageSquare className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                    <span>TWIN REPLIED:</span>
                                   </span>
                                   <div className="text-[11px] text-white dark:text-[#F4F6FB] leading-relaxed bg-[#2D295E] dark:bg-[#131724] p-3 rounded-xl shadow-xs whitespace-pre-wrap break-words [overflow-wrap:anywhere] border border-[#2D295E] dark:border-[#23293D]">
                                     {item.aiResponse || 'No response recorded.'}
@@ -1066,25 +1193,74 @@ export default function DigitalTwin() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4 pt-4">
-                  <div className="bg-[#EEF0F8] dark:bg-[#1B2032] p-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D]">
-                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5 flex items-center gap-1.5">
-                      <Sliders className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Speaking Tone</span>
-                    </span>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
-                      {twinProfile?.tone || 'Professional'}
-                    </span>
+                <div className="space-y-3 sm:space-y-4 pt-4">
+                  <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
+                    <div className="bg-[#EEF0F8] dark:bg-[#1B2032] p-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D]">
+                      <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5 flex items-center gap-1.5">
+                        <Sliders className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Speaking Tone</span>
+                      </span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                        {twinProfile?.tone || 'Professional'}
+                      </span>
+                    </div>
+
+                    <div className="bg-[#EEF0F8] dark:bg-[#1B2032] p-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D]">
+                      <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5 flex items-center gap-1.5">
+                        <Radio className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Public Slug</span>
+                      </span>
+                      <span className="text-sm font-mono text-[#2D295E] dark:text-[#8DB9F0] font-semibold truncate block">
+                        {resolvedSlug}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="bg-[#EEF0F8] dark:bg-[#1B2032] p-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D]">
-                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5 flex items-center gap-1.5">
-                      <Radio className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Public Slug</span>
-                    </span>
-                    <span className="text-sm font-mono text-[#2D295E] dark:text-[#8DB9F0] font-semibold truncate block">
-                      {resolvedSlug}
-                    </span>
+                  <div className="bg-[#EEF0F8] dark:bg-[#1B2032] p-3.5 sm:p-4 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-between gap-4">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB]">
+                          Search Engine Indexing
+                        </span>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border ${
+                            isTwinIndexable
+                              ? 'bg-[#ECEEF9] text-[#2D295E] border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30'
+                              : 'bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] border-[#E2E5F0] dark:border-[#23293D]'
+                          }`}
+                        >
+                          {isTwinIndexable ? 'INDEXABLE' : 'PRIVATE LINK ONLY'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                        {isTwinIndexable
+                          ? 'Public — discoverable on Google & AI search via /sitemap.xml.'
+                          : 'Private — accessible only via direct link or QR code (noindex).'}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isTwinIndexable}
+                      aria-label="Search Engine Indexing"
+                      disabled={!resolvedSlug || isUpdatingIndexable}
+                      onClick={handleToggleIndexable}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#EEF0F8] dark:focus-visible:ring-offset-[#1B2032] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+                        isTwinIndexable
+                          ? 'bg-[#2D295E] dark:bg-[#8DB9F0]'
+                          : 'bg-[#CFD4E6] dark:bg-[#323A54]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block h-4 w-4 rounded-full transition-transform duration-200 shadow-xs ${
+                          isTwinIndexable
+                            ? 'translate-x-5 bg-white dark:bg-[#0B0E17]'
+                            : 'translate-x-0.5 bg-white dark:bg-[#F4F6FB]'
+                        }`}
+                      />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1092,7 +1268,7 @@ export default function DigitalTwin() {
               <div className="lg:col-span-5 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 space-y-5 flex flex-col justify-between shadow-sm dark:shadow-black/25 h-full">
                 <div>
                   <h3 className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB] mb-4 flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                    <Activity className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                     <span>Twin Telemetry</span>
                   </h3>
 
@@ -1123,9 +1299,8 @@ export default function DigitalTwin() {
                     </div>
                     <div className="flex items-center justify-between gap-3 text-xs">
                       <span className="text-[#6E748F] dark:text-[#7A819E] shrink-0">Status</span>
-                      <span className="text-[#2D295E] dark:text-[#8DB9F0] font-semibold flex items-center justify-end gap-1.5 text-right min-w-0 break-words">
-                        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none shrink-0" />
-                        <span>Active &amp; Live</span>
+                      <span className="text-[#111322] dark:text-[#F4F6FB] font-medium text-right min-w-0 break-words">
+                        Published
                       </span>
                     </div>
                   </div>
@@ -1395,7 +1570,7 @@ export default function DigitalTwin() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                 onClick={() => setIsQrModalOpen(false)}
-                className="fixed inset-0 z-[100] bg-[#111322]/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+                className="fixed inset-0 z-[100] bg-[#111322]/60 dark:bg-[#0B0E17]/75 flex items-center justify-center p-3 sm:p-4"
               >
                 <motion.div
                   ref={qrModalRef}
@@ -1408,7 +1583,7 @@ export default function DigitalTwin() {
                   exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
                   transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl w-full max-w-sm sm:max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 shadow-xl dark:shadow-black/50 space-y-4 outline-none"
+                  className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl w-full max-w-sm sm:max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 shadow-xl dark:shadow-black/50 space-y-4 outline-none"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

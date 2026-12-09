@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -20,8 +20,10 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MarketingLayout from '../components/MarketingLayout';
-import HeroScene3D from '../components/HeroScene3D';
 import HomeTransformStage3D from '../components/HomeTransformStage3D';
+import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
+
+const HeroScene3D = lazy(() => import('../components/HeroScene3D'));
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -112,6 +114,79 @@ export default function Home() {
   const card04Ref = useRef(null);
 
   const shouldReduceMotion = useReducedMotion();
+  const [mountHeroScene, setMountHeroScene] = useState(false);
+
+  const HOME_TITLE = 'Digital Twin — AI Resume Analyzer & Interactive Career Proxy';
+  const HOME_DESCRIPTION =
+    'Turn your 5 MB PDF resume into an interactive 3D skill constellation, a 24/7 resume-grounded recruiter chat proxy, and a live printable A4 Resume Builder.';
+
+  const homeJsonLd = useMemo(() => {
+    const baseUrl = getSiteBaseUrl();
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': `${baseUrl}/#website`,
+          name: 'Digital Twin',
+          url: `${baseUrl}/`,
+          description: HOME_DESCRIPTION,
+          inLanguage: 'en',
+        },
+        {
+          '@type': 'WebApplication',
+          '@id': `${baseUrl}/#webapp`,
+          name: 'Digital Twin',
+          url: `${baseUrl}/`,
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'Web',
+          browserRequirements: 'Requires JavaScript and WebGL',
+          description: HOME_DESCRIPTION,
+          image: `${baseUrl}/og-preview.png`,
+          featureList: [
+            '5 MB PDF Resume Ingestion & Structured Extraction',
+            'Interactive 3D WebGL Skill Constellation (Up to 36 Skills)',
+            '24/7 Resume-Grounded Public Recruiter Chat (/twin/:slug)',
+            '4 Calibrated Speaking Voice Tones',
+            'Scannable QR Access Pass PNG Export',
+            'Live Printable A4 Resume Builder (Classic & Modern Templates)',
+          ],
+        },
+      ],
+    };
+  }, []);
+
+  useSEO({
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    path: '/',
+    jsonLd: homeJsonLd,
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    let cancelled = false;
+    let idleId = null;
+
+    const activateHeroScene = () => {
+      if (!cancelled) {
+        setMountHeroScene(true);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(activateHeroScene, { timeout: 150 });
+    }
+    const timerId = window.setTimeout(activateHeroScene, 150);
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      window.clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
     const stage3D = stage3DRef.current;
@@ -603,7 +678,11 @@ export default function Home() {
 
   return (
     <MarketingLayout>
-      <HeroScene3D scrollProgressRef={scrollProgressRef} />
+      {mountHeroScene && (
+        <Suspense fallback={null}>
+          <HeroScene3D scrollProgressRef={scrollProgressRef} />
+        </Suspense>
+      )}
 
       <section ref={monolithTrackRef} aria-label="Digital Twin 3D transformation showcase" className="relative z-10 h-[370vh] lg:h-[450vh]">
         <div
@@ -649,7 +728,7 @@ export default function Home() {
                     ref={(el) => {
                       beatInnerRefs.current[idx] = el;
                     }}
-                    className={`w-full flex flex-col justify-center text-center ${innerAlignClass} rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-white/92 dark:bg-[#131724]/92 lg:bg-transparent dark:lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border border-[#E2E5F0] dark:border-[#23293D] lg:border-0 will-change-transform`}
+                    className={`w-full flex flex-col justify-center text-center ${innerAlignClass} rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-white dark:bg-[#131724] lg:bg-transparent dark:lg:bg-transparent border border-[#E2E5F0] dark:border-[#23293D] lg:border-0 will-change-transform`}
                   >
                     <div
                       className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold tracking-wider uppercase ${badgeClasses} mb-2 sm:mb-4 w-fit ${badgeAlignClass}`}
@@ -685,7 +764,7 @@ export default function Home() {
                           </Link>
                           <Link
                             to="/how-it-works"
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] font-sans font-semibold text-[11px] sm:text-sm rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] font-sans font-semibold text-[11px] sm:text-sm rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                           >
                             <span className="sm:hidden truncate">Architecture</span>
                             <span className="hidden sm:inline">Explore Architecture</span>
@@ -704,7 +783,7 @@ export default function Home() {
                     )}
 
                     {CalloutIcon && beat.calloutText && (
-                      <div className="mt-3 sm:mt-5 flex items-start gap-2.5 sm:gap-3 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-2.5 sm:p-3 max-w-md mx-auto lg:mx-0 text-left shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+                      <div className="mt-3 sm:mt-5 flex items-start gap-2.5 sm:gap-3 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-2.5 sm:p-3 max-w-md mx-auto lg:mx-0 text-left shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
                         <CalloutIcon
                           className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-0.5"
                           strokeWidth={1.75}
@@ -1031,7 +1110,7 @@ export default function Home() {
                       <li key={idx} className="flex items-start gap-3">
                         <div
                           aria-hidden="true"
-                          className="w-5 h-5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60 flex items-center justify-center shrink-0 mt-0.5"
+                          className="w-5 h-5 rounded-full bg-[#EEF0F8] text-[#6E748F] border border-[#E2E5F0] dark:bg-[#1B2032] dark:text-[#7A819E] dark:border-[#23293D] flex items-center justify-center shrink-0 mt-0.5"
                         >
                           <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                         </div>
@@ -1086,7 +1165,8 @@ export default function Home() {
             </div>
           </section>
 
-          <motion.div
+          <motion.section
+            aria-label="Get started with Digital Twin"
             initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
@@ -1120,7 +1200,7 @@ export default function Home() {
                 <span>Explore How It Works</span>
               </Link>
             </div>
-          </motion.div>
+          </motion.section>
         </div>
       </div>
     </MarketingLayout>

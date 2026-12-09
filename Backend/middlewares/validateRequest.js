@@ -155,6 +155,9 @@ const updateTwinSchema = z.object({
       return deduped;
     })
     .optional(),
+  isIndexable: z
+    .boolean({ error: 'isIndexable must be a boolean value.' })
+    .optional(),
 });
 
 const validateCreateTwin = (req, res, next) => {
@@ -233,7 +236,7 @@ const validateUpdateTwin = (req, res, next) => {
   }
 
   const sanitizedUpdates = {};
-  for (const field of ['bio', 'skills', 'title', 'tone']) {
+  for (const field of ['bio', 'skills', 'title', 'tone', 'isIndexable']) {
     if (parsed.data[field] !== undefined) {
       sanitizedUpdates[field] = parsed.data[field];
     }
@@ -242,7 +245,7 @@ const validateUpdateTwin = (req, res, next) => {
   if (Object.keys(sanitizedUpdates).length === 0) {
     return sendValidationError(
       res,
-      'Provide at least one field (bio, skills, title, or tone) to update.'
+      'Provide at least one field (bio, skills, title, tone, or isIndexable) to update.'
     );
   }
 

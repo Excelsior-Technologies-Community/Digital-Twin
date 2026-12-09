@@ -16,6 +16,7 @@ const sanitizeTwinRecord = (twinRecord) => {
   const plain = typeof twinRecord.toJSON === 'function' ? twinRecord.toJSON() : twinRecord;
   const sanitized = cloneValue(plain);
   delete sanitized.rawResumeText;
+  sanitized.isIndexable = Boolean(sanitized.isIndexable);
   return sanitized;
 };
 

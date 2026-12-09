@@ -1,0 +1,15 @@
+{
+  "name": "Digital Twin",
+  "short_name": "Digital Twin",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F8FC",
+  "theme_color": "#2D295E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

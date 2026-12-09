@@ -226,7 +226,7 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
           exit={{ opacity: 0 }}
           transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
           onClick={handleClose}
-          className="fixed inset-0 z-[100] bg-[#111322]/60 dark:bg-[#0B0E17]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-[100] bg-[#111322]/60 dark:bg-[#0B0E17]/75 flex items-center justify-center p-3 sm:p-4"
         >
           <motion.div
             ref={modalRef}
@@ -239,7 +239,7 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="max-w-md w-full rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl shadow-[0_24px_56px_-16px_rgba(17,19,34,0.22)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.75)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto outline-none font-sans"
+            className="max-w-md w-full rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] shadow-[0_24px_56px_-16px_rgba(17,19,34,0.22)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.75)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto outline-none font-sans"
           >
             <div className="relative px-5 py-4 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8]/70 dark:bg-[#1B2032]/70 overflow-hidden">
               <InteractiveGridPattern cellSize={24} />
@@ -298,12 +298,8 @@ export default function ProfileAvatarModal({ isOpen, onClose }) {
                       </p>
                     </div>
                   ) : user?.avatarUrl ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
-                      <span
-                        aria-hidden="true"
-                        className="w-1.5 h-1.5 rounded-full bg-[#059669] dark:bg-[#34D399]"
-                      />
-                      Active Photo
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 font-mono text-[10px] font-semibold uppercase tracking-wider">
+                      ACTIVE PHOTO
                     </span>
                   ) : (
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] text-[#6E748F] dark:text-[#7A819E] font-mono text-[10px] font-semibold uppercase tracking-widest">

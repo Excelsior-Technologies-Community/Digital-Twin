@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import MarketingLayout from '../components/MarketingLayout';
+import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
 
 const SPEC_LEDGER_ROWS = [
   {
@@ -161,6 +162,49 @@ const WORKSPACE_DESTINATIONS = [
 export default function About() {
   const [activeStage, setActiveStage] = useState(0);
   const shouldReduceMotion = useReducedMotion();
+
+  const ABOUT_TITLE = 'About & Engineering Manifesto | Digital Twin';
+  const ABOUT_DESCRIPTION =
+    'Learn the grounding architecture, zero-hallucination verification rules, and full-stack engineering behind Digital Twin.';
+
+  const aboutJsonLd = useMemo(() => {
+    const baseUrl = getSiteBaseUrl();
+    const orgId = `${baseUrl}/#organization`;
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': orgId,
+          name: 'Digital Twin',
+          url: `${baseUrl}/`,
+          logo: `${baseUrl}/favicon.svg`,
+          description: ABOUT_DESCRIPTION,
+          founder: {
+            '@type': 'Person',
+            name: 'Manav Patel',
+            jobTitle: 'Full-Stack Systems & Interactive Product Engineer',
+          },
+        },
+        {
+          '@type': 'AboutPage',
+          '@id': `${baseUrl}/about#webpage`,
+          url: `${baseUrl}/about`,
+          name: ABOUT_TITLE,
+          description: ABOUT_DESCRIPTION,
+          isPartOf: { '@id': `${baseUrl}/#website` },
+          mainEntity: { '@id': orgId },
+        },
+      ],
+    };
+  }, []);
+
+  useSEO({
+    title: ABOUT_TITLE,
+    description: ABOUT_DESCRIPTION,
+    path: '/about',
+    jsonLd: aboutJsonLd,
+  });
 
   const currentStage = CONTRACT_STAGES[activeStage];
 

@@ -1,4 +1,4 @@
-const { DataTypes } = require('sequelize');
+const { DataTypes, QueryTypes } = require('sequelize');
 const User = require('../models/User');
 const OtpVerification = require('../models/OtpVerification');
 const UserLoginLog = require('../models/UserLoginLog');
@@ -101,6 +101,41 @@ const ensureNullableColumn = async (queryInterface, modelTableName, columnName, 
   }
 };
 
+const ensureTwinIndexableColumn = async (sequelize) => {
+  const queryInterface = sequelize.getQueryInterface();
+  const actualTableName = await resolveActualTableName(queryInterface, Twin.getTableName());
+  if (!actualTableName) {
+    return;
+  }
+
+  const existing = await sequelize.query(
+    `SELECT COLUMN_NAME
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = :tableName
+       AND COLUMN_NAME = 'isIndexable'`,
+    {
+      replacements: { tableName: actualTableName },
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  if (!Array.isArray(existing) || existing.length === 0) {
+    try {
+      await sequelize.query(
+        `ALTER TABLE \`${actualTableName}\` ADD COLUMN \`isIndexable\` TINYINT(1) NOT NULL DEFAULT 0`
+      );
+      console.log(`Added database column isIndexable to ${actualTableName}`);
+    } catch (err) {
+      const errorCode = err?.parent?.code || err?.original?.code;
+      if (errorCode === 'ER_DUP_FIELDNAME') {
+        return;
+      }
+      throw err;
+    }
+  }
+};
+
 const ensureSchemaColumns = async (sequelize) => {
   const queryInterface = sequelize.getQueryInterface();
 
@@ -108,6 +143,8 @@ const ensureSchemaColumns = async (sequelize) => {
     type: DataTypes.INTEGER,
     allowNull: true,
   });
+
+  await ensureTwinIndexableColumn(sequelize);
 
   await ensureNullableColumn(queryInterface, User.getTableName(), 'avatarUrl', {
     type: DataTypes.STRING(255),
@@ -187,6 +224,11 @@ const ensureDatabaseIndexes = async (sequelize) => {
       tableName: twinsTable,
       name: 'idx_twins_user_updated',
       fields: ['userId', 'updatedAt'],
+    },
+    twinsTable && {
+      tableName: twinsTable,
+      name: 'idx_twins_indexable_updated',
+      fields: ['isIndexable', 'updatedAt'],
     },
     conversationsTable && {
       tableName: conversationsTable,

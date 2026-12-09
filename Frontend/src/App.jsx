@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
@@ -8,18 +8,35 @@ import ErrorBoundary from './components/ErrorBoundary';
 import ToastContainer from './components/ToastContainer';
 import PageTransition from './components/PageTransition';
 import ProtectedRoute from './components/auth/ProtectedRoute';
-import Home from './pages/Home';
-import About from './pages/About';
-import HowItWorks from './pages/HowItWorks';
-import Result from './pages/Result';
-import DigitalTwin from './pages/DigitalTwin';
-import PublicTwinChat from './pages/PublicTwinChat';
-import ResumeBuilder from './pages/ResumeBuilder';
-import History from './pages/History';
-import SignIn from './pages/SignIn';
-import SignUp from './pages/SignUp';
-import ForgotPassword from './pages/ForgotPassword';
-import NotFound from './pages/NotFound';
+
+const Home = lazy(() => import('./pages/Home'));
+const About = lazy(() => import('./pages/About'));
+const HowItWorks = lazy(() => import('./pages/HowItWorks'));
+const Result = lazy(() => import('./pages/Result'));
+const DigitalTwin = lazy(() => import('./pages/DigitalTwin'));
+const PublicTwinChat = lazy(() => import('./pages/PublicTwinChat'));
+const ResumeBuilder = lazy(() => import('./pages/ResumeBuilder'));
+const History = lazy(() => import('./pages/History'));
+const SignIn = lazy(() => import('./pages/SignIn'));
+const SignUp = lazy(() => import('./pages/SignUp'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label="Loading page"
+      className="min-h-[100dvh] w-full bg-[#F7F8FC] dark:bg-[#0B0E17] flex items-center justify-center px-6"
+    >
+      <div className="w-24 h-1 rounded-full bg-[#E2E5F0] dark:bg-[#23293D] overflow-hidden">
+        <div className="h-full w-1/2 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] animate-pulse motion-reduce:animate-none" />
+      </div>
+      <span className="sr-only">Loading view...</span>
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -41,7 +58,8 @@ function AnimatedRoutes() {
       initial={false}
       onExitComplete={() => window.scrollTo({ top: 0, behavior: 'instant' })}
     >
-      <Routes location={location} key={location.pathname}>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes location={location} key={location.pathname}>
         <Route
           path="/"
           element={
@@ -156,7 +174,8 @@ function AnimatedRoutes() {
             </PageTransition>
           }
         />
-      </Routes>
+        </Routes>
+      </Suspense>
     </AnimatePresence>
   );
 }

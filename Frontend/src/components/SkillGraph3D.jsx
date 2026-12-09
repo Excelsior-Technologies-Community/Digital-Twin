@@ -1012,7 +1012,7 @@ function SkillGraph3D({ resumeData }) {
                   className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-sans font-medium transition-all duration-150 border select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                     isActive
                       ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0] shadow-sm'
-                      : 'bg-white/92 dark:bg-[#131724]/92 text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:border-[#CFD4E6] dark:hover:border-[#323A54] border-[#E2E5F0] dark:border-[#23293D] backdrop-blur-md shadow-xs'
+                      : 'bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:border-[#CFD4E6] dark:hover:border-[#323A54] border-[#E2E5F0] dark:border-[#23293D] shadow-[0_8px_24px_-12px_rgba(17,19,34,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]'
                   }`}
                 >
                   {cat}
@@ -1029,7 +1029,7 @@ function SkillGraph3D({ resumeData }) {
               onClick={() => setIsTouchInteractive(false)}
               aria-pressed={isTouchInteractive}
               aria-label="Lock 3D canvas and restore page scrolling"
-              className="lg:hidden min-h-[34px] sm:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-colors flex items-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+              className="lg:hidden min-h-[34px] sm:min-h-[32px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_8px_24px_-12px_rgba(17,19,34,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)] transition-colors flex items-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             >
               <Lock className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
               <span>Lock Scroll</span>
@@ -1038,7 +1038,7 @@ function SkillGraph3D({ resumeData }) {
           <button
             type="button"
             onClick={handleResetCamera}
-            className="min-w-[34px] min-h-[34px] sm:min-h-[32px] p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-colors flex items-center justify-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+            className="min-w-[34px] min-h-[34px] sm:min-h-[32px] p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_8px_24px_-12px_rgba(17,19,34,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)] transition-colors flex items-center justify-center gap-1.5 text-xs font-sans font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             title="Reset 3D graph view"
             aria-label="Reset 3D graph view"
           >
@@ -1055,7 +1055,7 @@ function SkillGraph3D({ resumeData }) {
             animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-3 bottom-3 top-auto w-auto max-h-[54%] overflow-y-auto sm:top-14 sm:bottom-auto sm:left-auto sm:right-4 sm:w-72 sm:max-h-[calc(100%-5rem)] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-3.5 sm:p-4 shadow-lg dark:shadow-black/40 z-20 pointer-events-auto"
+            className="absolute inset-x-3 bottom-3 top-auto w-auto max-h-[54%] overflow-y-auto sm:top-14 sm:bottom-auto sm:left-auto sm:right-4 sm:w-72 sm:max-h-[calc(100%-5rem)] bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-3.5 sm:p-4 shadow-[0_8px_24px_-12px_rgba(17,19,34,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)] z-20 pointer-events-auto"
           >
             <div className="flex items-start justify-between gap-2 mb-2.5">
               <div className="min-w-0">
@@ -1109,7 +1109,7 @@ function SkillGraph3D({ resumeData }) {
       </AnimatePresence>
 
       <div className="absolute bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pointer-events-none text-[10px] sm:text-[11px] font-mono">
-        <div className="flex items-center gap-2.5 sm:gap-3 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E2E5F0] dark:border-[#23293D] shadow-xs pointer-events-auto min-w-0 max-w-full">
+        <div className="flex items-center gap-2.5 sm:gap-3 bg-white dark:bg-[#131724] px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_8px_24px_-12px_rgba(17,19,34,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)] pointer-events-auto min-w-0 max-w-full">
           <div className="flex items-center gap-1.5 min-w-0">
             <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] shrink-0"></span>
             <span className="font-sans text-[#111322] dark:text-[#F4F6FB] font-semibold truncate max-w-[120px] sm:max-w-[200px] lg:max-w-none">
@@ -1127,7 +1127,7 @@ function SkillGraph3D({ resumeData }) {
           </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-2 bg-white/92 dark:bg-[#131724]/92 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E2E5F0] dark:border-[#23293D] shadow-xs text-[#6E748F] dark:text-[#7A819E]">
+        <div className="hidden md:flex items-center gap-2 bg-white dark:bg-[#131724] px-3.5 py-1.5 rounded-full border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_8px_24px_-12px_rgba(17,19,34,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)] text-[#6E748F] dark:text-[#7A819E]">
           <span>Rotate: Left Click + Drag</span>
           <span aria-hidden="true" className="text-[#CFD4E6] dark:text-[#323A54]">&bull;</span>
           <span>Zoom: Scroll</span>
@@ -1138,7 +1138,7 @@ function SkillGraph3D({ resumeData }) {
 
       {!isTouchInteractive && (
         <div
-          className="absolute inset-0 z-10 lg:hidden flex items-end justify-center pb-12 pointer-events-auto bg-[#111322]/15 dark:bg-black/30 backdrop-blur-[1px]"
+          className="absolute inset-0 z-10 lg:hidden flex items-end justify-center pb-12 pointer-events-auto bg-[#F7F8FC]/85 dark:bg-[#0B0E17]/80"
           style={{ touchAction: 'pan-y' }}
           onClick={() => setIsTouchInteractive(true)}
         >
@@ -1148,7 +1148,7 @@ function SkillGraph3D({ resumeData }) {
               e.stopPropagation();
               setIsTouchInteractive(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 dark:bg-[#131724]/95 backdrop-blur-md border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] shadow-sm text-xs font-sans font-medium text-[#111322] dark:text-[#F4F6FB] active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] shadow-[0_8px_24px_-12px_rgba(17,19,34,0.16)] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)] text-xs font-sans font-medium text-[#111322] dark:text-[#F4F6FB] active:scale-95 transition-all"
           >
             <Move3d className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
             <span>Tap to Interact with 3D Graph</span>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
 export default function ToastContainer() {
@@ -25,6 +25,14 @@ export default function ToastContainer() {
             aria-hidden="true"
           />
         );
+      case 'warning':
+        return (
+          <AlertTriangle
+            className="w-4 h-4 text-[#8C3F24] dark:text-[#F5B69E] shrink-0"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        );
       case 'info':
       default:
         return (
@@ -34,6 +42,20 @@ export default function ToastContainer() {
             aria-hidden="true"
           />
         );
+    }
+  };
+
+  const getAccentBorder = (type) => {
+    switch (type) {
+      case 'success':
+        return 'border-l-[3px] border-l-[#059669] dark:border-l-[#34D399]';
+      case 'error':
+        return 'border-l-[3px] border-l-rose-600 dark:border-l-rose-400';
+      case 'warning':
+        return 'border-l-[3px] border-l-[#D98263] dark:border-l-[#F5B69E]';
+      case 'info':
+      default:
+        return 'border-l-[3px] border-l-[#2D295E] dark:border-l-[#8DB9F0]';
     }
   };
 
@@ -55,7 +77,7 @@ export default function ToastContainer() {
             transition={{ duration: 0.2, ease: 'easeOut' }}
             role={item.type === 'error' ? 'alert' : 'status'}
             aria-atomic="true"
-            className="pointer-events-auto relative overflow-hidden w-full flex items-start gap-3 p-3.5 rounded-2xl border shadow-[0_12px_32px_-10px_rgba(17,19,34,0.12)] bg-white/95 text-[#111322] border-[#E2E5F0] dark:bg-[#131724]/95 dark:text-[#F4F6FB] dark:border-[#23293D] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+            className={`pointer-events-auto relative overflow-hidden w-full flex items-start gap-3 p-3.5 rounded-2xl border shadow-[0_12px_32px_-12px_rgba(17,19,34,0.16)] bg-white text-[#111322] border-[#E2E5F0] dark:bg-[#131724] dark:text-[#F4F6FB] dark:border-[#23293D] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.65)] ${getAccentBorder(item.type)}`}
           >
             <div className="pt-0.5">{renderIcon(item.type)}</div>
             <div className="flex-1 text-xs font-sans font-medium leading-relaxed break-words">

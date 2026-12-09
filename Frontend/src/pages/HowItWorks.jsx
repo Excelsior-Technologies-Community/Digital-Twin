@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import MarketingLayout from '../components/MarketingLayout';
+import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
 
 const SCHEMATIC_NODES = [
   {
@@ -319,7 +320,51 @@ export default function HowItWorks() {
   const shouldReduceMotion = useReducedMotion();
   const [activePerspective, setActivePerspective] = useState('candidates');
   const [selectedNodeIndex, setSelectedNodeIndex] = useState(0);
-  const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
+
+  const HOW_IT_WORKS_TITLE = 'How It Works — Pipeline & Architecture | Digital Twin';
+  const HOW_IT_WORKS_DESCRIPTION =
+    'Explore how Digital Twin parses a 5 MB PDF resume into strict JSON, maps up to 36 skills in 3D WebGL, calibrates 4 speaking tones, and deploys /twin/:slug.';
+
+  const howItWorksJsonLd = useMemo(() => {
+    const baseUrl = getSiteBaseUrl();
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'HowTo',
+          '@id': `${baseUrl}/how-it-works#howto`,
+          name: 'How to Build a Resume-Grounded Digital Twin',
+          description: HOW_IT_WORKS_DESCRIPTION,
+          step: LEDGER_SPECS.candidates.map((step, idx) => ({
+            '@type': 'HowToStep',
+            position: idx + 1,
+            name: step.title,
+            text: step.description,
+          })),
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': `${baseUrl}/how-it-works#faq`,
+          mainEntity: FAQS.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        },
+      ],
+    };
+  }, []);
+
+  useSEO({
+    title: HOW_IT_WORKS_TITLE,
+    description: HOW_IT_WORKS_DESCRIPTION,
+    path: '/how-it-works',
+    jsonLd: howItWorksJsonLd,
+  });
 
   const activeLedger = LEDGER_SPECS[activePerspective];
   const selectedNode = SCHEMATIC_NODES[selectedNodeIndex];
@@ -666,19 +711,21 @@ export default function HowItWorks() {
               <div className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
                 {FAQS.map((faq, index) => {
                   const isOpen = openFaqIndex === index;
+                  const triggerId = `faq-trigger-${index}`;
+                  const panelId = `faq-panel-${index}`;
                   return (
                     <div key={faq.question}>
                       <button
                         type="button"
-                        id={`faq-trigger-${index}`}
+                        id={triggerId}
                         onClick={() => handleToggleFaq(index)}
                         aria-expanded={isOpen}
-                        aria-controls={`faq-panel-${index}`}
+                        aria-controls={panelId}
                         className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 hover:bg-[#F7F8FC] dark:hover:bg-[#1B2032]/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                       >
-                        <span className="font-display font-bold text-sm sm:text-base text-[#111322] dark:text-[#F4F6FB] leading-snug tracking-tight">
+                        <h3 className="font-display font-bold text-sm sm:text-base text-[#111322] dark:text-[#F4F6FB] leading-snug tracking-tight">
                           {faq.question}
-                        </span>
+                        </h3>
                         <ChevronDown
                           strokeWidth={1.75}
                           aria-hidden="true"
@@ -690,24 +737,23 @@ export default function HowItWorks() {
                         />
                       </button>
 
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            id={`faq-panel-${index}`}
-                            role="region"
-                            aria-labelledby={`faq-trigger-${index}`}
-                            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
-                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                            transition={{ duration: shouldReduceMotion ? 0.1 : 0.2, ease: 'easeInOut' }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-3 font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed border-t border-[#E2E5F0] dark:border-[#23293D]">
-                              {faq.answer}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                      <div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={triggerId}
+                        aria-hidden={!isOpen}
+                        className={
+                          isOpen
+                            ? 'grid grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none'
+                            : 'grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none'
+                        }
+                      >
+                        <div className="overflow-hidden">
+                          <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-3 font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed border-t border-[#E2E5F0] dark:border-[#23293D]">
+                            {faq.answer}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}

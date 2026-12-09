@@ -1,0 +1,18 @@
+# Digital Twin
+
+> Digital Twin is an AI Resume Analyzer and Interactive Career Proxy that turns a static 5 MB PDF resume into a 24/7 resume-grounded recruiter chat interface, an interactive 3D WebGL skill constellation, and a live printable A4 Resume Builder.
+
+## Public Routes
+
+- `/`: Product overview highlighting the 180-degree resume-to-twin transformation, core platform surfaces, and static-vs-interactive comparison.
+- `/how-it-works`: Pipeline specification detailing PDF ingestion, strict JSON extraction, recruiter evaluation flow, engineering data boundaries, and technical FAQ.
+- `/about`: Engineering manifesto, verification stage contracts (`multer.memoryStorage`, Gemini strict JSON, STAR grounding guard), and technical architecture.
+- `/twin/:slug`: Zero-login public recruiter Q&A proxy for candidate Digital Twins with verified credentials inspection (public search indexing is opt-in per candidate twin).
+
+## Core Capabilities & Guardrails
+
+- **Strict 5 MB In-Memory PDF Ingestion**: Accepts selectable `application/pdf` resumes up to 5 MB inside memory buffers without saving raw PDF files to disk.
+- **Zero Fabricated Metrics**: Answers apply Situation-Task-Action-Result (STAR) grounding bounded exclusively to verified resume details and decline unlisted skills or numbers candidly.
+- **4 Calibrated Speaking Tones**: Supports `Professional`, `Direct & Technical`, `Confident & Executive`, and `Friendly & Conversational` postures without altering underlying facts.
+- **Interactive 3D Skill Constellation**: Organizes up to 36 verified skills across domain clusters in WebGL 3D (`SkillGraph3D`) with category filters and node inspection.
+- **Scannable QR Pass & A4 Resume Builder**: Exports high-contrast QR Access Pass PNGs and syncs profile updates across printable `Classic` and `Modern` A4 templates in four accent palettes.

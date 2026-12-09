@@ -7,6 +7,7 @@ import OtpInputGrid from '../components/auth/OtpInputGrid';
 import PasswordField from '../components/auth/PasswordField';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
+import { useSEO } from '../hooks/useSEO';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -63,13 +64,13 @@ export default function ForgotPassword() {
     };
   }, []);
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'Reset Password — Digital Twin';
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
+  useSEO({
+    title: 'Reset Password — Digital Twin',
+    description:
+      'Recover access to your Digital Twin Studio account using OTP email verification.',
+    path: '/forgot-password',
+    noindex: true,
+  });
 
   useEffect(() => {
     if (stage !== 'reset') return undefined;

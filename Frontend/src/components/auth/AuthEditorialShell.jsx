@@ -48,7 +48,7 @@ export default function AuthEditorialShell({
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-[#E2E5F0] dark:border-[#23293D] bg-white/90 dark:bg-[#131724]/90 backdrop-blur-xl transition-colors">
+      <header className="sticky top-0 z-30 border-b border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-12 sm:h-[52px] flex items-center justify-between gap-3">
           <Link
             to="/"

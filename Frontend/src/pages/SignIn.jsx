@@ -5,6 +5,7 @@ import AuthEditorialShell from '../components/auth/AuthEditorialShell';
 import PasswordField from '../components/auth/PasswordField';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
+import { useSEO } from '../hooks/useSEO';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,13 +42,13 @@ export default function SignIn() {
     };
   }, []);
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'Sign In — Digital Twin';
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
+  useSEO({
+    title: 'Sign In — Digital Twin',
+    description:
+      'Sign in to manage your Digital Twin Command Center, resume archive, and A4 Resume Builder.',
+    path: '/sign-in',
+    noindex: true,
+  });
 
   useEffect(() => {
     if (!isInitializing && isAuthenticated) {
