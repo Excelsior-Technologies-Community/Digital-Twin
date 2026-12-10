@@ -6,6 +6,12 @@ import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
 import {
+  extractRetryAfterSeconds,
+  formatCooldownTime,
+  getRateLimitMessage,
+  isRateLimitError,
+} from '../utils/rateLimit';
+import {
   Send,
   ArrowLeft,
   FileCheck2,
@@ -105,10 +111,10 @@ const formatTwinLoadError = (err) => {
     };
   }
 
-  if (status === 429) {
+  if (isRateLimitError(err)) {
     return {
       title: 'Too Many Requests',
-      message: rawMsg || 'Too many requests in a short window. Please wait a moment and retry.',
+      message: getRateLimitMessage(err, 'load this Digital Twin'),
       canRetry: true
     };
   }
@@ -124,16 +130,8 @@ const formatChatError = (err) => {
   const status = err?.response?.status;
   const backendMessage = err?.response?.data?.message || err?.response?.data?.error;
 
-  if (status === 429) {
-    const retryAfterRaw = err?.response?.headers?.['retry-after'];
-    const retryAfterNum = Number.parseInt(retryAfterRaw, 10);
-    if (Number.isFinite(retryAfterNum) && retryAfterNum > 0) {
-      return `Rate limit reached. Please wait ${retryAfterNum}s before sending another question.`;
-    }
-    if (typeof backendMessage === 'string' && backendMessage.trim()) {
-      return backendMessage.trim();
-    }
-    return 'Too many messages sent too quickly. Please pause briefly and retry.';
+  if (isRateLimitError(err)) {
+    return getRateLimitMessage(err, 'send another question');
   }
 
   if (status === 503) {
@@ -288,6 +286,7 @@ export default function PublicTwinChat() {
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [chatCooldownSeconds, setChatCooldownSeconds] = useState(0);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [isCredentialsOpen, setIsCredentialsOpen] = useState(false);
 
@@ -310,6 +309,16 @@ export default function PublicTwinChat() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (chatCooldownSeconds <= 0) return undefined;
+
+    const intervalId = setInterval(() => {
+      setChatCooldownSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [chatCooldownSeconds]);
 
   useEffect(() => {
     if (!isCredentialsOpen) return undefined;
@@ -462,7 +471,9 @@ export default function PublicTwinChat() {
         ) {
           return;
         }
-        console.error('Error fetching twin data:', err);
+        if (import.meta.env.DEV) {
+          console.error('Error fetching twin data:', err);
+        }
         if (isMounted) {
           const formatted = formatTwinLoadError(err);
           setTwinError(formatted);
@@ -486,7 +497,7 @@ export default function PublicTwinChat() {
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      if (isSendingRef.current || isTyping || !inputMessage.trim()) return;
+      if (isSendingRef.current || isTyping || chatCooldownSeconds > 0 || !inputMessage.trim()) return;
       handleSendMessage(e);
     }
   };
@@ -495,7 +506,7 @@ export default function PublicTwinChat() {
     messageText,
     { isRetry = false, retryErrorId = null } = {}
   ) => {
-    if (isSendingRef.current || isTyping) return;
+    if (isSendingRef.current || isTyping || chatCooldownSeconds > 0) return;
     const query = (messageText || '').trim();
     if (!query) return;
 
@@ -564,8 +575,13 @@ export default function PublicTwinChat() {
       ) {
         return;
       }
-      console.error('Error sending message to twin:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error sending message to twin:', err);
+      }
       if (isMountedRef.current) {
+        if (isRateLimitError(err)) {
+          setChatCooldownSeconds(extractRetryAfterSeconds(err) || 30);
+        }
         const friendlyError = formatChatError(err);
         toast.error(friendlyError);
         msgSeqRef.current += 1;
@@ -982,7 +998,7 @@ export default function PublicTwinChat() {
                                 <div className="mt-3 pt-2.5 border-t border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-start">
                                   <button
                                     type="button"
-                                    disabled={isTyping}
+                                    disabled={isTyping || chatCooldownSeconds > 0}
                                     onClick={() =>
                                       sendChatMessage(msg.failedQuery, {
                                         isRetry: true,
@@ -992,7 +1008,11 @@ export default function PublicTwinChat() {
                                     className="bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                                   >
                                     <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                                    <span>Retry Question</span>
+                                    <span>
+                                      {chatCooldownSeconds > 0
+                                        ? `Retry in ${formatCooldownTime(chatCooldownSeconds)}`
+                                        : 'Retry Question'}
+                                    </span>
                                   </button>
                                 </div>
                               )}
@@ -1113,9 +1133,9 @@ export default function PublicTwinChat() {
                         key={q}
                         type="button"
                         title={q}
-                        disabled={isTyping}
+                        disabled={isTyping || chatCooldownSeconds > 0}
                         onClick={() => {
-                          if (hasDraggedRef.current || isSendingRef.current || isTyping) return;
+                          if (hasDraggedRef.current || isSendingRef.current || isTyping || chatCooldownSeconds > 0) return;
                           sendChatMessage(q);
                         }}
                         className="group shrink-0 snap-start whitespace-nowrap inline-flex items-center gap-2 min-h-[40px] sm:min-h-[36px] max-w-[260px] min-[400px]:max-w-[300px] sm:max-w-none bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] disabled:opacity-50 disabled:cursor-not-allowed border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#2D295E] dark:hover:border-[#8DB9F0] transition-colors rounded-lg px-3 py-1.5 text-xs font-sans shadow-xs active:scale-[0.98] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
@@ -1145,9 +1165,13 @@ export default function PublicTwinChat() {
                   />
                   <button
                     type="submit"
-                    disabled={isTyping || !inputMessage.trim()}
+                    disabled={isTyping || chatCooldownSeconds > 0 || !inputMessage.trim()}
                     aria-busy={isTyping}
-                    aria-label="Send message"
+                    aria-label={
+                      chatCooldownSeconds > 0
+                        ? `Rate limited. Wait ${formatCooldownTime(chatCooldownSeconds)}`
+                        : 'Send message'
+                    }
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-sans font-semibold transition-all duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed"
                   >
                     {isTyping ? (
@@ -1155,7 +1179,11 @@ export default function PublicTwinChat() {
                     ) : (
                       <Send className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     )}
-                    <span className="hidden sm:inline">{isTyping ? 'Reviewing...' : 'Send'}</span>
+                    {chatCooldownSeconds > 0 ? (
+                      <span>Wait {formatCooldownTime(chatCooldownSeconds)}</span>
+                    ) : (
+                      <span className="hidden sm:inline">{isTyping ? 'Reviewing...' : 'Send'}</span>
+                    )}
                   </button>
                 </div>
               </form>

@@ -111,7 +111,7 @@ export default function PasswordField({
           disabled={disabled}
           aria-label={isVisible ? 'Hide password' : 'Show password'}
           aria-pressed={isVisible}
-          className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+          className="absolute right-0.5 top-1/2 -translate-y-1/2 h-10 w-10 sm:h-9 sm:w-9 flex items-center justify-center rounded-lg text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
         >
           {isVisible ? (
             <EyeOff className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />

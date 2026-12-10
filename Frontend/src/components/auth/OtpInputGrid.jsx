@@ -185,7 +185,7 @@ export default function OtpInputGrid({
           type="button"
           onClick={onResend}
           disabled={isResendDisabled}
-          className={`inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-lg font-sans font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+          className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[34px] px-2.5 py-1 rounded-lg font-sans font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
             isResendDisabled
               ? 'text-[#6E748F] dark:text-[#7A819E] cursor-not-allowed opacity-75'
               : 'text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] cursor-pointer'

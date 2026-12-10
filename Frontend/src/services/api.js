@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { extractRetryAfterSeconds, isRateLimitError } from '../utils/rateLimit';
 
 export const USER_AUTH_TOKEN_KEY = 'digitalTwinAuthToken';
 export const AUTH_EXPIRED_EVENT = 'digitaltwin:auth-expired';
@@ -146,6 +147,12 @@ api.interceptors.response.use(
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
       }
+    }
+    if (isRateLimitError(error)) {
+      try {
+        error.isRateLimited = true;
+        error.retryAfterSeconds = extractRetryAfterSeconds(error);
+      } catch {}
     }
     return Promise.reject(error);
   }

@@ -6,6 +6,12 @@ import PasswordField from '../components/auth/PasswordField';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useSEO } from '../hooks/useSEO';
+import {
+  extractRetryAfterSeconds,
+  formatCooldownTime,
+  getRateLimitMessage,
+  isRateLimitError,
+} from '../utils/rateLimit';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -30,6 +36,7 @@ export default function SignIn() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [unverifiedEmailTarget, setUnverifiedEmailTarget] = useState('');
+  const [loginCooldownSeconds, setLoginCooldownSeconds] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isSubmittingRef = useRef(false);
@@ -56,6 +63,16 @@ export default function SignIn() {
     }
   }, [isInitializing, isAuthenticated, location.state, navigate]);
 
+  useEffect(() => {
+    if (loginCooldownSeconds <= 0) return undefined;
+
+    const intervalId = setInterval(() => {
+      setLoginCooldownSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [loginCooldownSeconds]);
+
   const statusNotice = verifiedEmail
     ? 'Your email is verified. Sign in to access your workspace.'
     : resetEmail
@@ -64,7 +81,7 @@ export default function SignIn() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmittingRef.current) return;
+    if (isSubmittingRef.current || loginCooldownSeconds > 0) return;
 
     setFormError('');
     setUnverifiedEmailTarget('');
@@ -101,6 +118,12 @@ export default function SignIn() {
       const responseData = error?.response?.data;
       if (error?.response?.status === 403 && responseData?.requiresVerification) {
         setUnverifiedEmailTarget(responseData.email || normalizedEmail);
+        return;
+      }
+      if (isRateLimitError(error)) {
+        const waitSeconds = extractRetryAfterSeconds(error) || 60;
+        setLoginCooldownSeconds(waitSeconds);
+        setFormError(getRateLimitMessage(error, 'sign in again'));
         return;
       }
       const message = extractApiErrorMessage(error, 'Invalid email or password.');
@@ -303,11 +326,19 @@ export default function SignIn() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || loginCooldownSeconds > 0}
           className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
         >
-          <span>{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
-          {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+          <span>
+            {isSubmitting
+              ? 'Signing In...'
+              : loginCooldownSeconds > 0
+                ? `Wait ${formatCooldownTime(loginCooldownSeconds)}`
+                : 'Sign In'}
+          </span>
+          {!isSubmitting && loginCooldownSeconds <= 0 && (
+            <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          )}
         </button>
       </form>
     </AuthEditorialShell>

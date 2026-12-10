@@ -1,10 +1,26 @@
 const { rateLimit } = require('express-rate-limit');
 
-const createRateLimitResponse = (message) => ({
-  success: false,
-  message,
-  error: message,
-});
+const resolveRetryAfterSeconds = (req, res, windowMs) => {
+  const headerValue = Number.parseInt(String(res.getHeader('Retry-After') || ''), 10);
+  if (Number.isFinite(headerValue) && headerValue > 0) {
+    return headerValue;
+  }
+
+  const resetTime = req?.rateLimit?.resetTime;
+  if (resetTime instanceof Date) {
+    const remainingMs = resetTime.getTime() - Date.now();
+    if (Number.isFinite(remainingMs) && remainingMs > 0) {
+      return Math.max(1, Math.ceil(remainingMs / 1000));
+    }
+  }
+
+  const parsedWindowMs = Number(windowMs);
+  if (Number.isFinite(parsedWindowMs) && parsedWindowMs > 0) {
+    return Math.max(1, Math.ceil(parsedWindowMs / 1000));
+  }
+
+  return 1;
+};
 
 const buildLimiter = ({ windowMs, limit, message }) =>
   rateLimit({
@@ -12,7 +28,18 @@ const buildLimiter = ({ windowMs, limit, message }) =>
     limit,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
-    message: createRateLimitResponse(message),
+    handler: (req, res, _next, options) => {
+      const retryAfterSeconds = resolveRetryAfterSeconds(req, res, options.windowMs);
+      if (!res.getHeader('Retry-After')) {
+        res.setHeader('Retry-After', String(retryAfterSeconds));
+      }
+      return res.status(options.statusCode || 429).json({
+        success: false,
+        message,
+        error: message,
+        retryAfterSeconds,
+      });
+    },
   });
 
 const createTwinLimiter = buildLimiter({

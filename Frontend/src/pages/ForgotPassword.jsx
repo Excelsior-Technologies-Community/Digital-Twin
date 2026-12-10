@@ -8,6 +8,12 @@ import PasswordField from '../components/auth/PasswordField';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useSEO } from '../hooks/useSEO';
+import {
+  extractRetryAfterSeconds,
+  formatCooldownTime,
+  getRateLimitMessage,
+  isRateLimitError,
+} from '../utils/rateLimit';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -50,6 +56,8 @@ export default function ForgotPassword() {
   const [formError, setFormError] = useState('');
   const [otpExpiresInSeconds, setOtpExpiresInSeconds] = useState(600);
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
+  const [identifyCooldownSeconds, setIdentifyCooldownSeconds] = useState(0);
+  const [resetCooldownSeconds, setResetCooldownSeconds] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
 
@@ -83,12 +91,32 @@ export default function ForgotPassword() {
     return () => clearInterval(intervalId);
   }, [stage]);
 
+  useEffect(() => {
+    if (identifyCooldownSeconds <= 0) return undefined;
+
+    const intervalId = setInterval(() => {
+      setIdentifyCooldownSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [identifyCooldownSeconds]);
+
+  useEffect(() => {
+    if (resetCooldownSeconds <= 0) return undefined;
+
+    const intervalId = setInterval(() => {
+      setResetCooldownSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [resetCooldownSeconds]);
+
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedOtp = otp.replace(/\D/g, '').slice(0, 6);
 
   const handleIdentifySubmit = async (e) => {
     e.preventDefault();
-    if (isSubmittingRef.current) return;
+    if (isSubmittingRef.current || identifyCooldownSeconds > 0) return;
 
     setFormError('');
     if (!normalizedEmail || normalizedEmail.length > 190 || !EMAIL_REGEX.test(normalizedEmail)) {
@@ -117,8 +145,12 @@ export default function ForgotPassword() {
       toast.info('If a verified account exists, a reset code has been sent.');
     } catch (error) {
       if (!isMountedRef.current) return;
-      if (error?.response?.status === 429 && error?.response?.data?.retryAfterSeconds) {
-        setResendCooldownSeconds(Number(error.response.data.retryAfterSeconds));
+      if (isRateLimitError(error)) {
+        const waitSeconds = extractRetryAfterSeconds(error) || 60;
+        setIdentifyCooldownSeconds(waitSeconds);
+        setResendCooldownSeconds(waitSeconds);
+        setFormError(getRateLimitMessage(error, 'request another code'));
+        return;
       }
       const message = extractApiErrorMessage(
         error,
@@ -154,13 +186,17 @@ export default function ForgotPassword() {
       const cooldown = Number(meta.resendCooldownSeconds) || 60;
 
       setOtp('');
+      setResetCooldownSeconds(0);
       setOtpExpiresInSeconds(ttlMinutes * 60);
       setResendCooldownSeconds(cooldown);
       toast.info('Reset code refreshed. Check your inbox.');
     } catch (error) {
       if (!isMountedRef.current) return;
-      if (error?.response?.status === 429 && error?.response?.data?.retryAfterSeconds) {
-        setResendCooldownSeconds(Number(error.response.data.retryAfterSeconds));
+      if (isRateLimitError(error)) {
+        const waitSeconds = extractRetryAfterSeconds(error) || 60;
+        setResendCooldownSeconds(waitSeconds);
+        setFormError(getRateLimitMessage(error, 'request another code'));
+        return;
       }
       const message = extractApiErrorMessage(
         error,
@@ -177,7 +213,7 @@ export default function ForgotPassword() {
 
   const handleResetSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmittingRef.current) return;
+    if (isSubmittingRef.current || resetCooldownSeconds > 0) return;
 
     setFormError('');
     const errors = {};
@@ -213,6 +249,21 @@ export default function ForgotPassword() {
       toast.success('Password updated successfully.');
     } catch (error) {
       if (!isMountedRef.current) return;
+      if (isRateLimitError(error)) {
+        const waitSeconds = extractRetryAfterSeconds(error);
+        if (waitSeconds) {
+          setResetCooldownSeconds(waitSeconds);
+          setFormError(getRateLimitMessage(error, 'reset your password'));
+        } else {
+          setFormError(
+            extractApiErrorMessage(
+              error,
+              'Too many incorrect verification attempts. Please request a new reset code.'
+            )
+          );
+        }
+        return;
+      }
       const message = extractApiErrorMessage(
         error,
         'Unable to update password. Please check your verification code.'
@@ -443,11 +494,19 @@ export default function ForgotPassword() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || identifyCooldownSeconds > 0}
               className="w-full min-h-[42px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
-              <span>{isSubmitting ? 'Sending Reset Code...' : 'Send Reset Code'}</span>
-              {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+              <span>
+                {isSubmitting
+                  ? 'Sending Reset Code...'
+                  : identifyCooldownSeconds > 0
+                    ? `Retry in ${formatCooldownTime(identifyCooldownSeconds)}`
+                    : 'Send Reset Code'}
+              </span>
+              {!isSubmitting && identifyCooldownSeconds <= 0 && (
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </button>
           </motion.form>
         )}
@@ -475,7 +534,7 @@ export default function ForgotPassword() {
                   setFieldErrors({});
                   setStage('identify');
                 }}
-                className="shrink-0 min-h-[32px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                className="shrink-0 min-h-[40px] sm:min-h-[34px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
                 Change email
               </button>
@@ -546,11 +605,19 @@ export default function ForgotPassword() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || resetCooldownSeconds > 0}
               className="w-full min-h-[42px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
-              <span>{isSubmitting ? 'Updating Password...' : 'Update Password'}</span>
-              {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+              <span>
+                {isSubmitting
+                  ? 'Updating Password...'
+                  : resetCooldownSeconds > 0
+                    ? `Retry in ${formatCooldownTime(resetCooldownSeconds)}`
+                    : 'Update Password'}
+              </span>
+              {!isSubmitting && resetCooldownSeconds <= 0 && (
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </button>
           </motion.form>
         )}

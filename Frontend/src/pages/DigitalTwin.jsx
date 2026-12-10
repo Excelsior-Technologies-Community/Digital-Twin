@@ -8,6 +8,7 @@ import MarketingLayout from '../components/MarketingLayout';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO } from '../hooks/useSEO';
+import { getRateLimitMessage, isRateLimitError } from '../utils/rateLimit';
 
 const SkillGraph3D = React.lazy(() => import('../components/SkillGraph3D'));
 
@@ -125,10 +126,10 @@ const formatDigitalTwinError = (err) => {
     };
   }
 
-  if (status === 429) {
+  if (isRateLimitError(err)) {
     return {
       title: 'Too Many Requests',
-      message: rawMsg || 'Too many requests right now. Please pause briefly and try again.',
+      message: getRateLimitMessage(err, 'load your Digital Twin'),
       canRetry: true
     };
   }
@@ -151,8 +152,11 @@ const formatAnalyticsError = (err) => {
   if (!err?.response) {
     return 'Cannot reach the server to refresh recruiter analytics.';
   }
-  if (status === 429) {
-    return rawMsg || 'Too many refresh requests. Please pause briefly and retry.';
+  if (isRateLimitError(err)) {
+    return getRateLimitMessage(err, 'refresh recruiter analytics');
+  }
+  if (status === 401 || status === 403) {
+    return rawMsg || 'Authorization is required to view recruiter analytics.';
   }
   if (status === 400 || status === 404) {
     return rawMsg || 'Analytics records could not be found for this Digital Twin.';
@@ -270,7 +274,7 @@ export default function DigitalTwin() {
     };
   }, [isQrModalOpen]);
 
-  const fetchAnalytics = async (targetId, externalSignal) => {
+  const fetchAnalytics = async (targetId, externalSignal, explicitSlug) => {
     const idToUse = targetId || twinProfile?.resumeId || twinProfile?.publicSlug;
     if (!idToUse) return false;
 
@@ -289,7 +293,16 @@ export default function DigitalTwin() {
       setIsLoadingHistory(true);
     }
     try {
-      const res = await api.get(`/twins/analytics/${idToUse}`, { signal: activeSignal });
+      const targetSlug =
+        explicitSlug ||
+        twinProfile?.publicSlug ||
+        twinProfile?.slug ||
+        safeGetStorageItem('activeTwinSlug');
+      const storedEditToken = targetSlug ? safeGetStorageItem(`twinEditToken:${targetSlug}`) : null;
+      const requestConfig = storedEditToken
+        ? { signal: activeSignal, headers: { 'x-edit-token': storedEditToken } }
+        : { signal: activeSignal };
+      const res = await api.get(`/twins/analytics/${idToUse}`, requestConfig);
       if (isMountedRef.current && !activeSignal.aborted && res.data?.success) {
         setChatHistory(res.data.conversations || res.data.analytics || []);
         return true;
@@ -299,7 +312,9 @@ export default function DigitalTwin() {
       if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError' || activeSignal.aborted) {
         return false;
       }
-      console.warn('Could not load chat history:', err.message);
+      if (import.meta.env.DEV) {
+        console.warn('Could not load chat history:', err.message);
+      }
       if (isMountedRef.current) {
         toast.error(formatAnalyticsError(err));
       }
@@ -320,7 +335,7 @@ export default function DigitalTwin() {
     if (!targetId) return;
     isRefreshingRef.current = true;
     try {
-      const refreshed = await fetchAnalytics(targetId);
+      const refreshed = await fetchAnalytics(targetId, undefined, resolvedSlug);
       if (refreshed && isMountedRef.current) {
         toast.success('Activity feed updated.');
       }
@@ -346,7 +361,11 @@ export default function DigitalTwin() {
         const analyticsId =
           stateResumeData.resumeId || stateResumeData.publicSlug || stateResumeData.id;
         if (analyticsId) {
-          fetchAnalytics(analyticsId, controller.signal);
+          fetchAnalytics(
+            analyticsId,
+            controller.signal,
+            stateResumeData.publicSlug || stateResumeData.slug
+          );
         }
 
         const liveLookupSlug =
@@ -402,7 +421,8 @@ export default function DigitalTwin() {
             setTwinProfile(profile);
             fetchAnalytics(
               profile.resumeId || profile.publicSlug || profile.id,
-              controller.signal
+              controller.signal,
+              profile.publicSlug || profile.slug
             );
           } else if (isMounted && !controller.signal.aborted) {
             const notFoundErr = new Error('Digital Twin profile not found');
@@ -417,7 +437,9 @@ export default function DigitalTwin() {
           ) {
             return;
           }
-          console.error('Error fetching stored twin profile:', err);
+          if (import.meta.env.DEV) {
+            console.error('Error fetching stored twin profile:', err);
+          }
           if (isMounted) {
             setError(formatDigitalTwinError(err));
           }
@@ -552,11 +574,12 @@ export default function DigitalTwin() {
     } catch (err) {
       if (isMountedRef.current) {
         setTwinProfile((prev) => (prev ? { ...prev, isIndexable: previousValue } : prev));
-        const serverMsg =
-          err?.response?.data?.message ||
-          err?.response?.data?.error ||
-          err?.message ||
-          'Unable to update search engine indexing setting.';
+        const serverMsg = isRateLimitError(err)
+          ? getRateLimitMessage(err, 'update search indexing settings')
+          : err?.response?.data?.message ||
+            err?.response?.data?.error ||
+            err?.message ||
+            'Unable to update search engine indexing setting.';
         toast.error(serverMsg);
       }
     } finally {
@@ -877,7 +900,7 @@ export default function DigitalTwin() {
                     aria-expanded={isActivityOpen}
                     aria-label={isActivityOpen ? 'Collapse recruiter activity feed' : 'Expand recruiter activity feed'}
                     title={isActivityOpen ? 'Collapse activity sidebar' : 'Expand activity sidebar'}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-sans font-medium text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-sans font-medium text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                   >
                     {isActivityOpen ? (
                       <>
@@ -936,7 +959,7 @@ export default function DigitalTwin() {
                       onClick={handleRefreshAnalytics}
                       disabled={isLoadingHistory}
                       aria-label="Refresh activity feed"
-                      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-[11px] font-medium rounded-xl border border-[#E2E5F0] dark:border-[#23293D] transition-colors disabled:opacity-50 shadow-xs shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-[11px] font-medium rounded-xl border border-[#E2E5F0] dark:border-[#23293D] transition-colors disabled:opacity-50 shadow-xs shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                       title="Refresh activity feed"
                     >
                       <RefreshCw aria-hidden="true" strokeWidth={1.75} className={`w-3 h-3 text-[#2D295E] dark:text-[#8DB9F0] ${isLoadingHistory ? 'animate-spin motion-reduce:animate-none' : ''}`} />
@@ -1084,7 +1107,7 @@ export default function DigitalTwin() {
                                 type="button"
                                 onClick={() => setActivitySearch('')}
                                 aria-label="Clear search"
-                                className="min-w-[36px] min-h-[36px] -mr-1.5 flex items-center justify-center rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#7A819E] dark:hover:text-[#F4F6FB] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                                className="min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] -mr-1.5 flex items-center justify-center rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#7A819E] dark:hover:text-[#F4F6FB] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                               >
                                 <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                               </button>
@@ -1110,7 +1133,7 @@ export default function DigitalTwin() {
                               <button
                                 type="button"
                                 onClick={() => setActivitySearch('')}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                                className="min-h-[40px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                               >
                                 <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                                 <span>Clear Search</span>
@@ -1537,7 +1560,7 @@ export default function DigitalTwin() {
                     <button
                       type="button"
                       onClick={() => navigate(`/digital-twin/${resolvedSlug}/resume-builder`)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 dark:bg-[#1B2032] dark:hover:bg-[#232940] text-white dark:text-[#F4F6FB] border border-white/20 dark:border-[#23293D] text-xs font-sans font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8DB9F0]"
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 dark:bg-[#1B2032] dark:hover:bg-[#232940] text-white dark:text-[#F4F6FB] border border-white/20 dark:border-[#23293D] text-xs font-sans font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8DB9F0]"
                     >
                       <FileText className="w-3.5 h-3.5 text-[#F5B69E]" strokeWidth={1.75} aria-hidden="true" />
                       <span>Customize A4 Resume</span>
@@ -1548,7 +1571,7 @@ export default function DigitalTwin() {
                     type="button"
                     onClick={() => resolvedSlug && navigate(`/twin/${resolvedSlug}`)}
                     disabled={!resolvedSlug}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#EEF0F8] text-[#2D295E] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold shadow-sm transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#8DB9F0]"
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#EEF0F8] text-[#2D295E] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold shadow-sm transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#8DB9F0]"
                   >
                     <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>Open Live Recruiter Chat</span>

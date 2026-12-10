@@ -8,6 +8,12 @@ import PasswordField from '../components/auth/PasswordField';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useSEO } from '../hooks/useSEO';
+import {
+  extractRetryAfterSeconds,
+  formatCooldownTime,
+  getRateLimitMessage,
+  isRateLimitError,
+} from '../utils/rateLimit';
 
 const PHONE_REGEX = /^[+\d][\d\s\-()]{6,19}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -74,6 +80,8 @@ export default function SignUp() {
     resumeEmailRaw ? null : 600
   );
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
+  const [submitCooldownSeconds, setSubmitCooldownSeconds] = useState(0);
+  const [verifyCooldownSeconds, setVerifyCooldownSeconds] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [confirmationEmailSent, setConfirmationEmailSent] = useState(true);
@@ -114,6 +122,26 @@ export default function SignUp() {
     return () => clearInterval(intervalId);
   }, [stage]);
 
+  useEffect(() => {
+    if (submitCooldownSeconds <= 0) return undefined;
+
+    const intervalId = setInterval(() => {
+      setSubmitCooldownSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [submitCooldownSeconds]);
+
+  useEffect(() => {
+    if (verifyCooldownSeconds <= 0) return undefined;
+
+    const intervalId = setInterval(() => {
+      setVerifyCooldownSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [verifyCooldownSeconds]);
+
   const normalizedEmail = formData.email.trim().toLowerCase();
   const normalizedName = formData.name.trim();
   const normalizedPhone = normalizePhoneInput(formData.phone);
@@ -150,7 +178,7 @@ export default function SignUp() {
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmittingRef.current) return;
+    if (isSubmittingRef.current || submitCooldownSeconds > 0) return;
 
     setFormError('');
     if (!validateDetails()) return;
@@ -180,8 +208,12 @@ export default function SignUp() {
       toast.info('Verification code sent to your email.');
     } catch (error) {
       if (!isMountedRef.current) return;
-      if (error?.response?.status === 429 && error?.response?.data?.retryAfterSeconds) {
-        setResendCooldownSeconds(Number(error.response.data.retryAfterSeconds));
+      if (isRateLimitError(error)) {
+        const waitSeconds = extractRetryAfterSeconds(error) || 60;
+        setSubmitCooldownSeconds(waitSeconds);
+        setResendCooldownSeconds(waitSeconds);
+        setFormError(getRateLimitMessage(error, 'request another code'));
+        return;
       }
       const message = extractApiErrorMessage(
         error,
@@ -198,7 +230,7 @@ export default function SignUp() {
 
   const handleVerifyOtpSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmittingRef.current) return;
+    if (isSubmittingRef.current || verifyCooldownSeconds > 0) return;
 
     setFormError('');
     if (!/^\d{6}$/.test(normalizedOtp)) {
@@ -231,6 +263,21 @@ export default function SignUp() {
       toast.success('Email verified. Your account is now active.');
     } catch (error) {
       if (!isMountedRef.current) return;
+      if (isRateLimitError(error)) {
+        const waitSeconds = extractRetryAfterSeconds(error);
+        if (waitSeconds) {
+          setVerifyCooldownSeconds(waitSeconds);
+          setFormError(getRateLimitMessage(error, 'verify your code'));
+        } else {
+          setFormError(
+            extractApiErrorMessage(
+              error,
+              'Too many incorrect verification attempts. Please request a new verification code.'
+            )
+          );
+        }
+        return;
+      }
       const message = extractApiErrorMessage(
         error,
         'Unable to verify this code. Please check the digits or request a new OTP.'
@@ -265,13 +312,17 @@ export default function SignUp() {
       const cooldown = Number(meta.resendCooldownSeconds) || 60;
 
       setOtp('');
+      setVerifyCooldownSeconds(0);
       setOtpExpiresInSeconds(ttlMinutes * 60);
       setResendCooldownSeconds(cooldown);
       toast.info('A fresh 6-digit verification code has been dispatched.');
     } catch (error) {
       if (!isMountedRef.current) return;
-      if (error?.response?.status === 429 && error?.response?.data?.retryAfterSeconds) {
-        setResendCooldownSeconds(Number(error.response.data.retryAfterSeconds));
+      if (isRateLimitError(error)) {
+        const waitSeconds = extractRetryAfterSeconds(error) || 60;
+        setResendCooldownSeconds(waitSeconds);
+        setFormError(getRateLimitMessage(error, 'request another code'));
+        return;
       }
       const message = extractApiErrorMessage(
         error,
@@ -636,11 +687,19 @@ export default function SignUp() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || submitCooldownSeconds > 0}
               className="w-full min-h-[42px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
-              <span>{isSubmitting ? 'Sending Verification Code...' : 'Send Verification Code'}</span>
-              {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+              <span>
+                {isSubmitting
+                  ? 'Sending Verification Code...'
+                  : submitCooldownSeconds > 0
+                    ? `Retry in ${formatCooldownTime(submitCooldownSeconds)}`
+                    : 'Send Verification Code'}
+              </span>
+              {!isSubmitting && submitCooldownSeconds <= 0 && (
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </button>
           </motion.form>
         )}
@@ -668,7 +727,7 @@ export default function SignUp() {
                   setFieldErrors({});
                   setStage('details');
                 }}
-                className="shrink-0 min-h-[32px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                className="shrink-0 min-h-[40px] sm:min-h-[34px] px-2.5 rounded-lg text-xs font-sans font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
                 Change details
               </button>
@@ -699,11 +758,19 @@ export default function SignUp() {
 
             <button
               type="submit"
-              disabled={isSubmitting || normalizedOtp.length !== 6}
+              disabled={isSubmitting || verifyCooldownSeconds > 0 || normalizedOtp.length !== 6}
               className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
             >
-              <span>{isSubmitting ? 'Verifying Credential...' : 'Verify & Create Account'}</span>
-              {!isSubmitting && <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+              <span>
+                {isSubmitting
+                  ? 'Verifying Credential...'
+                  : verifyCooldownSeconds > 0
+                    ? `Retry in ${formatCooldownTime(verifyCooldownSeconds)}`
+                    : 'Verify & Create Account'}
+              </span>
+              {!isSubmitting && verifyCooldownSeconds <= 0 && (
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </button>
           </motion.form>
         )}

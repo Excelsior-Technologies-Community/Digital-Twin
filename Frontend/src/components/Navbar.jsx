@@ -315,7 +315,7 @@ export default function Navbar() {
             <Link
               to="/studio"
               aria-current={isStudioActive ? 'page' : undefined}
-              className={`hidden sm:inline-flex items-center gap-2 text-xs sm:text-sm font-sans font-semibold px-3 lg:px-4 py-2 rounded-xl transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${studioButtonStyle}`}
+              className={`hidden sm:inline-flex items-center gap-2 min-h-[40px] text-xs sm:text-sm font-sans font-semibold px-3 lg:px-4 py-2 rounded-xl transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${studioButtonStyle}`}
             >
               {renderStudioButtonContent(false)}
             </Link>
@@ -385,7 +385,7 @@ export default function Navbar() {
                           <button
                             type="button"
                             onClick={openAvatarModal}
-                            className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                            className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-[32px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                           >
                             <Camera className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             <span>{user.avatarUrl ? 'Edit photo' : 'Add photo'}</span>
@@ -506,7 +506,7 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg border text-xs font-sans font-medium text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-800/60 dark:hover:bg-rose-950/65 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 rounded-lg border text-xs font-sans font-medium text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-800/60 dark:hover:bg-rose-950/65 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                       <LogOut className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Sign Out</span>
@@ -614,7 +614,7 @@ export default function Navbar() {
                           <button
                             type="button"
                             onClick={openAvatarModal}
-                            className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                            className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-[32px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                           >
                             <Camera className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             <span>{user.avatarUrl ? 'Manage photo' : 'Add photo'}</span>

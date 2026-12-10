@@ -13,26 +13,45 @@ const ALLOWED_IMAGE_MIME_TYPES = {
   'image/webp': '.webp',
 };
 
-fs.mkdirSync(AVATARS_DIR, { recursive: true });
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    fs.mkdirSync(AVATARS_DIR, { recursive: true });
-    cb(null, AVATARS_DIR);
-  },
-  filename: (req, file, cb) => {
-    const ext = ALLOWED_IMAGE_MIME_TYPES[file.mimetype];
-    if (!ext) {
-      const err = new Error('Only JPG, PNG, and WebP images are allowed.');
-      err.statusCode = 400;
-      return cb(err);
+const detectImageExtension = (buffer) => {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) {
+    return null;
+  }
+
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return '.jpg';
+  }
+
+  let isPng = true;
+  for (let i = 0; i < PNG_SIGNATURE.length; i += 1) {
+    if (buffer[i] !== PNG_SIGNATURE[i]) {
+      isPng = false;
+      break;
     }
+  }
+  if (isPng) {
+    return '.png';
+  }
 
-    const userKey = req.user?.id ? String(req.user.id) : 'user';
-    const randomSuffix = crypto.randomBytes(6).toString('hex');
-    return cb(null, `avatar-${userKey}-${Date.now()}-${randomSuffix}${ext}`);
-  },
-});
+  if (
+    buffer[0] === 0x52 &&
+    buffer[1] === 0x49 &&
+    buffer[2] === 0x46 &&
+    buffer[3] === 0x46 &&
+    buffer[8] === 0x57 &&
+    buffer[9] === 0x45 &&
+    buffer[10] === 0x42 &&
+    buffer[11] === 0x50
+  ) {
+    return '.webp';
+  }
+
+  return null;
+};
+
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
@@ -51,25 +70,58 @@ const upload = multer({
 });
 
 const handleAvatarUpload = (req, res, next) => {
-  upload.single('avatar')(req, res, (err) => {
-    if (!err) {
-      return next();
-    }
+  upload.single('avatar')(req, res, async (err) => {
+    if (err) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({
+          success: false,
+          message: 'Profile picture must be 2 MB or smaller.',
+          error: 'File too large.',
+        });
+      }
 
-    if (err.code === 'LIMIT_FILE_SIZE') {
+      const errorMessage = err.message || 'Invalid image upload.';
       return res.status(400).json({
         success: false,
-        message: 'Profile picture must be 2 MB or smaller.',
-        error: 'File too large.',
+        message: errorMessage,
+        error: errorMessage,
       });
     }
 
-    const errorMessage = err.message || 'Invalid image upload.';
-    return res.status(400).json({
-      success: false,
-      message: errorMessage,
-      error: errorMessage,
-    });
+    if (!req.file) {
+      return next();
+    }
+
+    const verifiedExtension = detectImageExtension(req.file.buffer);
+    if (!verifiedExtension) {
+      const invalidMessage = 'Uploaded file is not a valid JPEG, PNG, or WebP image.';
+      return res.status(400).json({
+        success: false,
+        message: invalidMessage,
+        error: invalidMessage,
+      });
+    }
+
+    try {
+      const userKey = req.user?.id ? String(req.user.id) : 'user';
+      const uniqueToken =
+        typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : crypto.randomBytes(16).toString('hex');
+      const filename = `avatar-${userKey}-${uniqueToken}${verifiedExtension}`;
+      const filePath = path.join(AVATARS_DIR, filename);
+
+      await fs.promises.mkdir(AVATARS_DIR, { recursive: true });
+      await fs.promises.writeFile(filePath, req.file.buffer);
+
+      req.file.filename = filename;
+      req.file.path = filePath;
+      delete req.file.buffer;
+
+      return next();
+    } catch (writeErr) {
+      return next(writeErr);
+    }
   });
 };
 

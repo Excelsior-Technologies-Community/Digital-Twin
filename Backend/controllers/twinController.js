@@ -39,6 +39,67 @@ const generateUniquePublicSlug = async (candidateName) => {
   return null;
 };
 
+const generateUniqueResumeId = async (baseResumeId) => {
+  const normalizedBase =
+    typeof baseResumeId === 'string' && baseResumeId.trim()
+      ? baseResumeId.trim().slice(0, 180)
+      : Date.now().toString();
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const suffix = crypto.randomBytes(4).toString('hex');
+    const candidate = `${normalizedBase}-${suffix}`;
+    const exists = await Twin.findOne({
+      where: { resumeId: candidate },
+      attributes: ['id'],
+    });
+    if (!exists) {
+      return candidate;
+    }
+  }
+
+  return `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+};
+
+const extractCandidateTokens = (req) => {
+  const tokens = [];
+  const headerEditToken = req.headers['x-edit-token'];
+  if (typeof headerEditToken === 'string' && headerEditToken.trim()) {
+    tokens.push(headerEditToken.trim());
+  }
+
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string') {
+    const match = /^Bearer\s+([^\s]+)$/i.exec(authHeader.trim());
+    if (match && match[1]) {
+      tokens.push(match[1]);
+    }
+  }
+
+  return tokens;
+};
+
+const hasMatchingEditToken = (tokens, twinRecord) => {
+  if (!twinRecord || typeof twinRecord !== 'object' || !Array.isArray(tokens)) {
+    return false;
+  }
+
+  for (const token of tokens) {
+    try {
+      const decoded = verifyEditToken(token);
+      if (
+        Number(decoded.twinId) === Number(twinRecord.id) &&
+        decoded.publicSlug === twinRecord.publicSlug
+      ) {
+        return true;
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return false;
+};
+
 const findOwnedTwinOrRespond = async ({
   slug,
   userId,
@@ -212,7 +273,7 @@ const buildGroundedCandidateContext = (twin) => {
   return sections.join('\n\n');
 };
 
-const createTwin = async (req, res) => {
+const createTwin = async (req, res, next) => {
   try {
     const { resumeId, name, tone, bio } = req.body;
 
@@ -313,25 +374,40 @@ ${boundedPdfText}
         ? parsedResume
         : {};
 
-    const activeResumeId = resumeId || Date.now().toString();
-    const existingTwin = await Twin.findOne({ where: { resumeId: activeResumeId } });
+    const activeResumeId =
+      resumeId || `${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+    const existingTwin = resumeId
+      ? await Twin.findOne({ where: { resumeId: activeResumeId } })
+      : null;
 
-    const hasForeignOwner = Boolean(
+    const isAuthenticatedOwner = Boolean(
       existingTwin &&
         existingTwin.userId &&
         req.user?.id &&
-        Number(existingTwin.userId) !== Number(req.user.id)
+        Number(existingTwin.userId) === Number(req.user.id)
     );
 
-    let twin = hasForeignOwner ? null : existingTwin;
-    let targetResumeId = activeResumeId;
-    if (hasForeignOwner) {
-      const collisionSuffix = crypto.randomBytes(3).toString('hex');
-      targetResumeId =
-        activeResumeId.length > 200
-          ? `${Date.now()}-${collisionSuffix}`
-          : `${activeResumeId}-${collisionSuffix}`;
-    }
+    const explicitEditTokens =
+      typeof req.headers['x-edit-token'] === 'string' && req.headers['x-edit-token'].trim()
+        ? [req.headers['x-edit-token'].trim()]
+        : [];
+
+    const hasValidEditToken = Boolean(
+      existingTwin &&
+        (!existingTwin.userId ||
+          (req.user?.id && Number(existingTwin.userId) === Number(req.user.id))) &&
+        hasMatchingEditToken(explicitEditTokens, existingTwin)
+    );
+
+    const canUpdateExistingTwin = Boolean(
+      existingTwin && (isAuthenticatedOwner || hasValidEditToken)
+    );
+
+    let twin = canUpdateExistingTwin ? existingTwin : null;
+    const targetResumeId =
+      existingTwin && !canUpdateExistingTwin
+        ? await generateUniqueResumeId(activeResumeId)
+        : activeResumeId;
 
     const publicSlug =
       twin?.publicSlug || (await generateUniquePublicSlug(extracted.name || name));
@@ -353,6 +429,7 @@ ${boundedPdfText}
       tone: tone || 'Professional',
     };
 
+    const wasUpdated = Boolean(twin);
     if (twin) {
       Object.assign(twin, twinDataToSave);
       if (!twin.publicSlug) {
@@ -372,6 +449,9 @@ ${boundedPdfText}
     }
 
     twinCache.invalidate({ publicSlug: twin.publicSlug, resumeId: twin.resumeId });
+    if (wasUpdated && Boolean(twin.isIndexable)) {
+      clearSitemapCache();
+    }
     const editToken = signEditToken({
       twinId: twin.id,
       resumeId: twin.resumeId,
@@ -380,16 +460,12 @@ ${boundedPdfText}
 
     return res.status(200).json({
       success: true,
-      twin,
+      twin: serializeTwinResponse(twin.toJSON(), true),
       editToken,
     });
   } catch (error) {
     console.error('Error creating or updating twin:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to create or update twin',
-      error: error.message,
-    });
+    return next(error);
   }
 };
 
@@ -406,35 +482,7 @@ const isAuthorizedTwinViewer = (req, twinRecord) => {
     return true;
   }
 
-  const candidateTokens = [];
-  const headerEditToken = req.headers['x-edit-token'];
-  if (typeof headerEditToken === 'string' && headerEditToken.trim()) {
-    candidateTokens.push(headerEditToken.trim());
-  }
-
-  const authHeader = req.headers.authorization;
-  if (typeof authHeader === 'string') {
-    const match = /^Bearer\s+([^\s]+)$/i.exec(authHeader.trim());
-    if (match && match[1]) {
-      candidateTokens.push(match[1]);
-    }
-  }
-
-  for (const token of candidateTokens) {
-    try {
-      const decoded = verifyEditToken(token);
-      if (
-        Number(decoded.twinId) === Number(twinRecord.id) &&
-        decoded.publicSlug === twinRecord.publicSlug
-      ) {
-        return true;
-      }
-    } catch {
-      continue;
-    }
-  }
-
-  return false;
+  return hasMatchingEditToken(extractCandidateTokens(req), twinRecord);
 };
 
 const serializeTwinResponse = (twinData, includePrivatePii) => {
@@ -451,12 +499,13 @@ const serializeTwinResponse = (twinData, includePrivatePii) => {
   if (!includePrivatePii) {
     delete payload.email;
     delete payload.phone;
+    delete payload.resumeId;
   }
 
   return payload;
 };
 
-const getTwinBySlug = async (req, res) => {
+const getTwinBySlug = async (req, res, next) => {
   try {
     const { slug } = req.params;
     const cachedTwin = twinCache.get(slug);
@@ -492,11 +541,7 @@ const getTwinBySlug = async (req, res) => {
     });
   } catch (error) {
     console.error('Error fetching twin by slug:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to fetch twin',
-      error: error.message,
-    });
+    return next(error);
   }
 };
 
@@ -656,13 +701,15 @@ RESPONSE RULES:
   }
 };
 
-const getTwinAnalytics = async (req, res) => {
+const getTwinAnalytics = async (req, res, next) => {
   try {
     const { resumeId } = req.params;
 
     const twins = await Twin.findAll({
-      where: { resumeId },
-      attributes: ['id', 'resumeId', 'publicSlug'],
+      where: {
+        [Op.or]: [{ resumeId }, { publicSlug: resumeId }],
+      },
+      attributes: ['id', 'userId', 'resumeId', 'publicSlug'],
       order: [['id', 'DESC']],
     });
 
@@ -674,7 +721,38 @@ const getTwinAnalytics = async (req, res) => {
       });
     }
 
-    const twinIds = twins.map((t) => t.id);
+    const authorizedTwins = twins.filter((twin) => isAuthorizedTwinViewer(req, twin));
+    if (authorizedTwins.length === 0) {
+      const candidateTokens = extractCandidateTokens(req);
+      let hasDecodedEditToken = false;
+      for (const token of candidateTokens) {
+        try {
+          verifyEditToken(token);
+          hasDecodedEditToken = true;
+          break;
+        } catch {
+          continue;
+        }
+      }
+
+      if (!req.user?.id && !hasDecodedEditToken) {
+        const unauthMsg = 'Authentication or valid edit token is required to view analytics.';
+        return res.status(401).json({
+          success: false,
+          message: unauthMsg,
+          error: unauthMsg,
+        });
+      }
+
+      const forbiddenMsg = 'You are not authorized to view analytics for this twin.';
+      return res.status(403).json({
+        success: false,
+        message: forbiddenMsg,
+        error: forbiddenMsg,
+      });
+    }
+
+    const twinIds = authorizedTwins.map((t) => t.id);
 
     const parsedLimit = Number.parseInt(req.query.limit, 10);
     const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 250) : 100;
@@ -690,19 +768,15 @@ const getTwinAnalytics = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      twinId: twins[0].id,
-      resumeId: twins[0].resumeId,
-      publicSlug: twins[0].publicSlug,
+      twinId: authorizedTwins[0].id,
+      resumeId: authorizedTwins[0].resumeId,
+      publicSlug: authorizedTwins[0].publicSlug,
       totalQueries: count,
       analytics: rows,
     });
   } catch (error) {
     console.error('Error in getTwinAnalytics:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to retrieve twin analytics',
-      error: error.message,
-    });
+    return next(error);
   }
 };
 

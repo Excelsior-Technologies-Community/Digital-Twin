@@ -7,6 +7,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO } from '../hooks/useSEO';
+import { getRateLimitMessage, isRateLimitError } from '../utils/rateLimit';
 import {
   Check,
   Printer,
@@ -173,10 +174,10 @@ const formatLoadTwinError = (error) => {
     };
   }
 
-  if (status === 429) {
+  if (isRateLimitError(error)) {
     return {
       title: 'Too Many Requests',
-      message: rawMsg || 'Too many requests right now. Please pause briefly and try again.',
+      message: getRateLimitMessage(error, 'load this resume'),
       canRetry: true
     };
   }
@@ -205,8 +206,8 @@ const formatSaveTwinError = (err) => {
   if (status === 400) {
     return rawMsg || 'Invalid resume fields. Check summary length and skill entries.';
   }
-  if (status === 429) {
-    return rawMsg || 'Too many updates right now. Please wait a few minutes and try again.';
+  if (isRateLimitError(err)) {
+    return getRateLimitMessage(err, 'save your edits');
   }
   return rawMsg || 'Unable to save changes right now. Please try again.';
 };
@@ -330,7 +331,9 @@ const ResumeBuilder = () => {
         ) {
           return;
         }
-        console.error('Error fetching twin data for resume:', error);
+        if (import.meta.env.DEV) {
+          console.error('Error fetching twin data for resume:', error);
+        }
         if (isMounted) {
           const formatted = formatLoadTwinError(error);
           setLoadError(formatted);
@@ -520,7 +523,9 @@ const ResumeBuilder = () => {
       ) {
         return;
       }
-      console.error('Error saving edits to twin:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error saving edits to twin:', err);
+      }
       if (isMountedRef.current) {
         const errorMsg = formatSaveTwinError(err);
         setSaveFeedback({ type: 'error', message: errorMsg });
@@ -876,7 +881,7 @@ const ResumeBuilder = () => {
                 onClick={handleResetEdits}
                 title="Reset to Original"
                 aria-label="Reset to Original"
-                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#111322] dark:text-[#F5B69E] dark:hover:text-[#FFF1EB] transition-colors py-1 px-2 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] shrink-0"
+                className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-[32px] font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#111322] dark:text-[#F5B69E] dark:hover:text-[#FFF1EB] transition-colors py-1 px-2.5 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Reset</span>
@@ -975,7 +980,7 @@ const ResumeBuilder = () => {
                         <button
                           type="button"
                           onClick={() => setEditedSummary(originalSummary)}
-                          className="font-mono text-[10px] uppercase tracking-widest font-bold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
+                          className="inline-flex items-center min-h-[36px] px-2.5 sm:min-h-[32px] font-mono text-[10px] uppercase tracking-widest font-bold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
                         >
                           Revert
                         </button>
@@ -1042,7 +1047,7 @@ const ResumeBuilder = () => {
                             type="button"
                             onClick={() => handleRemoveSkill(index)}
                             aria-label={`Remove skill ${skill}`}
-                            className="text-[#6E748F] hover:text-rose-700 dark:text-[#7A819E] dark:hover:text-rose-300 transition-colors min-w-[28px] min-h-[28px] inline-flex items-center justify-center -mr-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                            className="text-[#6E748F] hover:text-rose-700 dark:text-[#7A819E] dark:hover:text-rose-300 transition-colors min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] inline-flex items-center justify-center -mr-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                           >
                             <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                           </button>
@@ -1248,7 +1253,7 @@ const ResumeBuilder = () => {
                     aria-label={`Select ${palette.name} accent color`}
                     title={palette.name}
                     aria-pressed={isSelected}
-                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                    className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] inline-flex items-center justify-center rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                   >
                     <span
                       style={{ backgroundColor: palette.hex }}
@@ -1426,7 +1431,7 @@ const ResumeBuilder = () => {
                     <button
                       type="button"
                       onClick={handleResetEdits}
-                      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#111322] dark:text-[#F5B69E] dark:hover:text-[#FFF1EB] py-1 px-2 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                      className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-[32px] font-mono text-[10px] uppercase tracking-widest font-bold text-[#8C3F24] hover:text-[#111322] dark:text-[#F5B69E] dark:hover:text-[#FFF1EB] py-1 px-2.5 rounded-xl hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                     >
                       <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>Reset</span>
@@ -1468,7 +1473,7 @@ const ResumeBuilder = () => {
                       <button
                         type="button"
                         onClick={() => setEditedSummary(originalSummary)}
-                        className="font-mono text-[10px] uppercase tracking-widest font-bold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
+                        className="inline-flex items-center min-h-[36px] px-2.5 sm:min-h-[32px] font-mono text-[10px] uppercase tracking-widest font-bold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
                       >
                         Revert
                       </button>
@@ -1513,7 +1518,7 @@ const ResumeBuilder = () => {
                           type="button"
                           onClick={() => handleRemoveSkill(index)}
                           aria-label={`Remove skill ${skill}`}
-                          className="text-[#6E748F] hover:text-rose-700 dark:text-[#7A819E] dark:hover:text-rose-300 transition-colors min-w-[28px] min-h-[28px] inline-flex items-center justify-center -mr-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                          className="text-[#6E748F] hover:text-rose-700 dark:text-[#7A819E] dark:hover:text-rose-300 transition-colors min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] inline-flex items-center justify-center -mr-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                         >
                           <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                         </button>

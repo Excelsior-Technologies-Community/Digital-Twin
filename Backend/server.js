@@ -62,7 +62,14 @@ app.use(
       corsError.statusCode = 403;
       return callback(corsError);
     },
-    exposedHeaders: ['RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset', 'Retry-After'],
+    exposedHeaders: [
+      'RateLimit',
+      'RateLimit-Policy',
+      'RateLimit-Limit',
+      'RateLimit-Remaining',
+      'RateLimit-Reset',
+      'Retry-After',
+    ],
   })
 );
 
@@ -115,6 +122,46 @@ app.use(
   })
 );
 app.get('/sitemap.xml', getSitemapXml);
+
+const shouldExposeApiDocs =
+  process.env.NODE_ENV !== 'production' || process.env.ENABLE_API_DOCS === 'true';
+
+if (shouldExposeApiDocs) {
+  const swaggerUi = require('swagger-ui-express');
+  const openApiSpec = require('./docs/openapi');
+  const docsCsp = helmet.contentSecurityPolicy({
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'blob:'],
+      fontSrc: ["'self'", 'data:'],
+      connectSrc: ["'self'", ...allowedOrigins],
+      objectSrc: ["'none'"],
+      upgradeInsecureRequests: null,
+    },
+  });
+
+  app.get('/api/docs.json', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json(openApiSpec);
+  });
+
+  app.use(
+    '/api/docs',
+    docsCsp,
+    swaggerUi.serve,
+    swaggerUi.setup(openApiSpec, {
+      explorer: false,
+      customSiteTitle: 'Digital Twin API Docs',
+      swaggerOptions: {
+        persistAuthorization: true,
+        displayRequestDuration: true,
+        docExpansion: 'list',
+      },
+    })
+  );
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);

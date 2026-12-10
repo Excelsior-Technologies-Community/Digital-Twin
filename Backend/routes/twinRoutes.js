@@ -16,9 +16,14 @@ const {
   validateSlugParam,
 } = require('../middlewares/validateRequest');
 
+const MAX_RESUME_PDF_BYTES = 5 * 1024 * 1024;
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: {
+    fileSize: MAX_RESUME_PDF_BYTES,
+    files: 1,
+  },
   fileFilter: (req, file, cb) => {
     if (file.mimetype === 'application/pdf') {
       cb(null, true);
@@ -44,7 +49,7 @@ const handleResumeUpload = (req, res, next) => {
     if (err) {
       const errorMessage =
         err.code === 'LIMIT_FILE_SIZE'
-          ? 'File size exceeds 10MB limit. Please upload a smaller PDF.'
+          ? 'PDF file exceeds the 5 MB limit.'
           : err.message || 'Error processing uploaded file';
       return res.status(400).json({
         success: false,
@@ -60,7 +65,7 @@ router.post('/create', createTwinLimiter, optionalAuthUser, handleResumeUpload, 
 router.get('/my-twins', standardReadLimiter, requireAuthUser, getMyTwins);
 router.post('/my-twins/:slug/edit-token', updateTwinLimiter, requireAuthUser, validateSlugParam, issueOwnerTwinEditToken);
 router.delete('/my-twins/:slug', updateTwinLimiter, requireAuthUser, validateSlugParam, deleteMyTwin);
-router.get('/analytics/:resumeId', standardReadLimiter, validateSlugParam, getTwinAnalytics);
+router.get('/analytics/:resumeId', standardReadLimiter, optionalAuthUser, validateSlugParam, getTwinAnalytics);
 router.get('/:slug', standardReadLimiter, optionalAuthUser, validateSlugParam, getTwinBySlug);
 router.patch('/:slug', updateTwinLimiter, validateSlugParam, requireEditToken, validateUpdateTwin, updateTwinBySlug);
 router.post('/:slug/chat', chatTwinLimiter, validateSlugParam, validateChatRequest, chatWithTwin);

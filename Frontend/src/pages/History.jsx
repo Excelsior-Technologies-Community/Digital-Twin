@@ -27,6 +27,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO } from '../hooks/useSEO';
+import { getRateLimitMessage, isRateLimitError } from '../utils/rateLimit';
 
 const TONE_OPTIONS = [
   { value: 'ALL', label: 'All' },
@@ -139,9 +140,12 @@ const countStructuredItems = (rawValue) => {
   return 0;
 };
 
-const extractErrorMessage = (error, fallback) => {
+const extractErrorMessage = (error, fallback, actionLabel = 'continue') => {
   if (!error?.response) {
     return 'Cannot reach the server. Check your connection or ensure the backend is running.';
+  }
+  if (isRateLimitError(error)) {
+    return getRateLimitMessage(error, actionLabel);
   }
   const backendMessage = error?.response?.data?.message || error?.response?.data?.error;
   if (typeof backendMessage === 'string' && backendMessage.trim()) {
@@ -298,7 +302,11 @@ export default function History() {
         }
         if (isMountedRef.current) {
           setErrorMessage(
-            extractErrorMessage(error, 'Unable to load your resume archive right now.')
+            extractErrorMessage(
+              error,
+              'Unable to load your resume archive right now.',
+              'reload your archive'
+            )
           );
         }
       } finally {
@@ -363,7 +371,11 @@ export default function History() {
     } catch (error) {
       if (isMountedRef.current) {
         toast.error(
-          extractErrorMessage(error, 'Unable to open Resume Builder for this Digital Twin.')
+          extractErrorMessage(
+            error,
+            'Unable to open Resume Builder for this Digital Twin.',
+            'open Resume Builder'
+          )
         );
       }
     } finally {
@@ -434,7 +446,11 @@ export default function History() {
     } catch (error) {
       if (isMountedRef.current) {
         toast.error(
-          extractErrorMessage(error, 'Failed to delete this Digital Twin from your archive.')
+          extractErrorMessage(
+            error,
+            'Failed to delete this Digital Twin from your archive.',
+            'delete a Digital Twin'
+          )
         );
       }
     } finally {
@@ -919,7 +935,7 @@ export default function History() {
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2 pt-1">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
                           <button
                             type="button"
                             onClick={() => handleCopyPublicLink(twin)}
@@ -955,7 +971,7 @@ export default function History() {
                             type="button"
                             onClick={() => setPendingDeleteTwin(twin)}
                             aria-label={`Delete ${twin.name} from archive`}
-                            className="min-h-[44px] px-2.5 rounded-xl border text-xs font-sans font-medium text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-800/60 dark:hover:bg-rose-950/65 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                            className="col-span-2 sm:col-span-1 min-h-[44px] px-2.5 rounded-xl border text-xs font-sans font-medium text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-800/60 dark:hover:bg-rose-950/65 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                           >
                             <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             <span>Delete</span>

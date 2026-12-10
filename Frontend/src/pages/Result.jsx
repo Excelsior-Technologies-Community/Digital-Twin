@@ -9,6 +9,12 @@ import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useSEO } from '../hooks/useSEO';
 import {
+  extractRetryAfterSeconds,
+  formatCooldownTime,
+  getRateLimitMessage,
+  isRateLimitError,
+} from '../utils/rateLimit';
+import {
   FileUp,
   UploadCloud,
   FileText,
@@ -194,8 +200,8 @@ const formatCreateTwinError = (error) => {
     return 'This PDF exceeds the maximum allowed file size. Please upload a smaller resume PDF.';
   }
 
-  if (status === 429) {
-    return rawMessage || 'Too many resume uploads right now. Please wait a few minutes and try again.';
+  if (isRateLimitError(error)) {
+    return getRateLimitMessage(error, 'analyze another resume');
   }
 
   if (status === 502) {
@@ -255,6 +261,7 @@ export default function Result() {
   const [fileError, setFileError] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadCooldownSeconds, setUploadCooldownSeconds] = useState(0);
   const [errorMsg, setErrorMsg] = useState(null);
   const [activeStage, setActiveStage] = useState(0);
   const [mountHeroScene, setMountHeroScene] = useState(false);
@@ -300,6 +307,16 @@ export default function Result() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (uploadCooldownSeconds <= 0) return undefined;
+
+    const intervalId = setInterval(() => {
+      setUploadCooldownSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [uploadCooldownSeconds]);
 
   useEffect(() => {
     clearStageTimers();
@@ -428,7 +445,7 @@ export default function Result() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmittingRef.current) return;
+    if (isSubmittingRef.current || uploadCooldownSeconds > 0) return;
     setErrorMsg(null);
 
     const candidateName = formData.name.trim();
@@ -508,8 +525,13 @@ export default function Result() {
       ) {
         return;
       }
-      console.error('Upload Error:', error);
+      if (import.meta.env.DEV) {
+        console.error('Upload Error:', error);
+      }
       if (isMountedRef.current) {
+        if (isRateLimitError(error)) {
+          setUploadCooldownSeconds(extractRetryAfterSeconds(error) || 60);
+        }
         const errorMessage = formatCreateTwinError(error);
         setErrorMsg(errorMessage);
         toast.error(errorMessage);
@@ -590,7 +612,14 @@ export default function Result() {
                 id="resume-pdf-upload"
               />
 
-              <div className="relative flex-1 flex flex-col justify-center min-h-[240px] py-2" style={{ perspective: '1200px' }}>
+              <div
+                className="relative flex-1 flex flex-col justify-center min-h-[240px] py-2"
+                style={{ perspective: '1200px' }}
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
                 <div className="relative flex-1 flex flex-col justify-center" style={{ transformStyle: 'preserve-3d' }}>
                   <div
                     aria-hidden="true"
@@ -635,17 +664,12 @@ export default function Result() {
                           if (!isSubmitting) fileInputRef.current?.click();
                         }}
                         onKeyDown={(e) => {
-                          if (e.target.closest('button')) return;
                           if ((e.key === 'Enter' || e.key === ' ') && !isSubmitting) {
                             e.preventDefault();
                             fileInputRef.current?.click();
                           }
                         }}
                         aria-label="Upload PDF resume"
-                        onDragEnter={handleDragEnter}
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
                         className={`relative flex-1 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] min-h-[220px] ${
                           fileError || (errorMsg && !file)
                             ? 'border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40'
@@ -714,7 +738,7 @@ export default function Result() {
                         animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.985 }}
                         transition={{ duration: 0.22, ease: 'easeOut' }}
-                        className="relative flex-1 flex flex-col justify-center bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.1)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.55)] overflow-hidden min-h-[220px]"
+                        className="relative flex-1 flex flex-col justify-center cursor-default bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.1)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.55)] overflow-hidden min-h-[220px]"
                         style={{ transform: 'translateZ(0px)' }}
                       >
                         <StudioScannerBeam
@@ -889,6 +913,7 @@ export default function Result() {
                   id="name"
                   type="text"
                   name="name"
+                  autoComplete="name"
                   value={formData.name}
                   onChange={handleInputChange}
                   placeholder="e.g. Manav Patel"
@@ -968,7 +993,7 @@ export default function Result() {
               <button
                 id="activate-twin-btn"
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || uploadCooldownSeconds > 0}
                 className="w-full bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-semibold font-sans py-3.5 sm:py-4 min-h-[48px] rounded-xl transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 shadow-sm hover:shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
                 {isSubmitting ? (
@@ -976,6 +1001,8 @@ export default function Result() {
                     <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>Stage {activeStage + 1}/{INGESTION_STAGES.length} &middot; Synthesizing...</span>
                   </>
+                ) : uploadCooldownSeconds > 0 ? (
+                  <span>Retry in {formatCooldownTime(uploadCooldownSeconds)}</span>
                 ) : (
                   <>
                     <span>Activate Digital Twin</span>
