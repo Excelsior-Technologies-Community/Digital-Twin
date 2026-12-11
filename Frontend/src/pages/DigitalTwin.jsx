@@ -13,28 +13,17 @@ import { getRateLimitMessage, isRateLimitError } from '../utils/rateLimit';
 const SkillGraph3D = React.lazy(() => import('../components/SkillGraph3D'));
 
 import {
-  Network,
   Copy,
   Check,
   ExternalLink,
   UploadCloud,
-  ShieldCheck,
   Radio,
-  User,
-  UserCheck,
   FileText,
-  Sliders,
   RefreshCw,
   AlertCircle,
   MessageSquare,
-  Clock,
   PanelRightClose,
   PanelRightOpen,
-  Link2,
-  Activity,
-  Layers,
-  Briefcase,
-  GraduationCap,
   Mail,
   Phone,
   QrCode,
@@ -745,9 +734,6 @@ export default function DigitalTwin() {
         ) : error ? (
           error.isEmptyTwin ? (
             <div className="max-w-xl mx-auto bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-sm dark:shadow-black/25 my-10">
-              <div className="w-12 h-12 rounded-2xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center mx-auto shadow-xs" aria-hidden="true">
-                <FileText className="w-6 h-6 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-              </div>
               <div className="space-y-2">
                 <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
                   DIGITAL TWIN WORKSPACE
@@ -772,9 +758,7 @@ export default function DigitalTwin() {
             </div>
           ) : (
             <div className="max-w-lg mx-auto bg-white dark:bg-[#131724] border border-rose-200 dark:border-rose-800/60 rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm dark:shadow-black/25 my-10">
-              <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-center justify-center mx-auto" aria-hidden="true">
-                <AlertCircle className="w-6 h-6 text-rose-700 dark:text-rose-300" strokeWidth={1.75} aria-hidden="true" />
-              </div>
+              <AlertCircle className="w-6 h-6 text-[#8C3F24] dark:text-[#F5B69E] mx-auto" strokeWidth={1.75} aria-hidden="true" />
               <h1 className="text-xl font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB]">
                 {error.title || 'Digital Twin Profile'}
               </h1>
@@ -887,12 +871,9 @@ export default function DigitalTwin() {
                 }`}
               >
                 <div className="w-full bg-white dark:bg-[#131724] border-b border-[#E2E5F0] dark:border-[#23293D] px-4 py-3 sm:px-6 flex items-center justify-between shrink-0">
-                  <div className="flex items-center gap-2">
-                    <Network className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                    <h2 className="text-base sm:text-lg font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB]">
-                      Interactive 3D Skill Architecture
-                    </h2>
-                  </div>
+                  <h2 className="text-base sm:text-lg font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB]">
+                    Interactive 3D Skill Architecture
+                  </h2>
 
                   <button
                     type="button"
@@ -947,12 +928,9 @@ export default function DigitalTwin() {
               {isActivityOpen && (
                 <div className="lg:col-span-4 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-4 sm:p-5 shadow-sm dark:shadow-black/25 flex flex-col lg:h-[520px]">
                   <div className="flex items-center justify-between pb-3 border-b border-[#E2E5F0] dark:border-[#23293D] shrink-0">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <MessageSquare className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <h3 className="text-sm font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate">
-                        Recruiter Feed
-                      </h3>
-                    </div>
+                    <h3 className="text-sm font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate min-w-0">
+                      Recruiter Feed
+                    </h3>
 
                     <button
                       type="button"
@@ -1001,47 +979,32 @@ export default function DigitalTwin() {
                             </p>
                           </div>
 
-                          <div className="relative space-y-3 pl-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E2E5F0] dark:before:bg-[#23293D]">
-                            <div className="relative">
-                              <div aria-hidden="true" className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-white dark:bg-[#131724] border border-[#2D295E] dark:border-[#8DB9F0] flex items-center justify-center text-[#2D295E] dark:text-[#8DB9F0] shadow-xs">
-                                <Link2 className="w-2.5 h-2.5" strokeWidth={1.75} aria-hidden="true" />
-                              </div>
-                              <div>
-                                <h5 className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB]">
-                                  1. Share Your Public Link
-                                </h5>
-                                <p className="text-[11px] text-[#6E748F] dark:text-[#7A819E] mt-0.5 leading-relaxed">
-                                  Add your Digital Twin URL to applications or LinkedIn.
-                                </p>
-                              </div>
+                          <div className="space-y-3">
+                            <div>
+                              <h5 className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB]">
+                                1. Share Your Public Link
+                              </h5>
+                              <p className="text-[11px] text-[#6E748F] dark:text-[#7A819E] mt-0.5 leading-relaxed">
+                                Add your Digital Twin URL to applications or LinkedIn.
+                              </p>
                             </div>
 
-                            <div className="relative">
-                              <div aria-hidden="true" className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-white dark:bg-[#131724] border border-[#2D295E] dark:border-[#8DB9F0] flex items-center justify-center text-[#2D295E] dark:text-[#8DB9F0] shadow-xs">
-                                <MessageSquare className="w-2.5 h-2.5" strokeWidth={1.75} aria-hidden="true" />
-                              </div>
-                              <div>
-                                <h5 className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB]">
-                                  2. Hiring Managers Interview 24/7
-                                </h5>
-                                <p className="text-[11px] text-[#6E748F] dark:text-[#7A819E] mt-0.5 leading-relaxed">
-                                  Recruiters verify your projects and skills anytime.
-                                </p>
-                              </div>
+                            <div>
+                              <h5 className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB]">
+                                2. Hiring Managers Interview 24/7
+                              </h5>
+                              <p className="text-[11px] text-[#6E748F] dark:text-[#7A819E] mt-0.5 leading-relaxed">
+                                Recruiters verify your projects and skills anytime.
+                              </p>
                             </div>
 
-                            <div className="relative">
-                              <div aria-hidden="true" className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-white dark:bg-[#131724] border border-[#2D295E] dark:border-[#8DB9F0] flex items-center justify-center text-[#2D295E] dark:text-[#8DB9F0] shadow-xs">
-                                <Activity className="w-2.5 h-2.5" strokeWidth={1.75} aria-hidden="true" />
-                              </div>
-                              <div>
-                                <h5 className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB]">
-                                  3. Transcripts Stream Here Live
-                                </h5>
-                                <p className="text-[11px] text-[#6E748F] dark:text-[#7A819E] mt-0.5 leading-relaxed">
-                                  Review every recruiter question and reply in real time.
-                                </p>
-                              </div>
+                            <div>
+                              <h5 className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB]">
+                                3. Transcripts Stream Here Live
+                              </h5>
+                              <p className="text-[11px] text-[#6E748F] dark:text-[#7A819E] mt-0.5 leading-relaxed">
+                                Review every recruiter question and reply in real time.
+                              </p>
                             </div>
                           </div>
 
@@ -1149,12 +1112,10 @@ export default function DigitalTwin() {
                                 className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3.5 space-y-2.5 shadow-xs transition-colors hover:border-[#CFD4E6] dark:hover:border-[#323A54]"
                               >
                                 <div className="flex items-center justify-between text-xs text-[#4E536B] dark:text-[#A3A9C2] gap-2">
-                                  <span className="font-semibold text-[#8C3F24] dark:text-[#F5B69E] flex items-center gap-1.5 truncate">
-                                    <User className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                                    <span className="truncate">{item.visitorName || 'Anonymous Recruiter'}</span>
+                                  <span className="font-semibold text-[#8C3F24] dark:text-[#F5B69E] truncate">
+                                    {item.visitorName || 'Anonymous Recruiter'}
                                   </span>
-                                  <span className="flex items-center gap-1 font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E] shrink-0">
-                                    <Clock className="w-3 h-3 text-[#6E748F] dark:text-[#7A819E]" strokeWidth={1.75} aria-hidden="true" />
+                                  <span className="font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E] shrink-0">
                                     {formatHistoryTimestamp(item.createdAt)}
                                   </span>
                                 </div>
@@ -1169,9 +1130,8 @@ export default function DigitalTwin() {
                                 </div>
 
                                 <div className="space-y-1 pt-0.5">
-                                  <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-[#2D295E] dark:text-[#8DB9F0] flex items-center gap-1">
-                                    <MessageSquare className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                                    <span>TWIN REPLIED:</span>
+                                  <span className="block font-mono font-bold text-[10px] uppercase tracking-wider text-[#2D295E] dark:text-[#8DB9F0]">
+                                    TWIN REPLIED:
                                   </span>
                                   <div className="text-[11px] text-white dark:text-[#F4F6FB] leading-relaxed bg-[#2D295E] dark:bg-[#131724] p-3 rounded-xl shadow-xs whitespace-pre-wrap break-words [overflow-wrap:anywhere] border border-[#2D295E] dark:border-[#23293D]">
                                     {item.aiResponse || 'No response recorded.'}
@@ -1206,9 +1166,8 @@ export default function DigitalTwin() {
                   </div>
 
                   <div>
-                    <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] flex items-center gap-1.5 mb-2">
-                      <FileText className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Executive Persona Bio</span>
+                    <span className="block font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-2">
+                      Executive Persona Bio
                     </span>
                     <p className="text-sm text-[#4E536B] dark:text-[#A3A9C2] bg-[#EEF0F8] dark:bg-[#1B2032] p-4 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] leading-relaxed">
                       {twinProfile?.bio || 'No bio provided.'}
@@ -1219,9 +1178,8 @@ export default function DigitalTwin() {
                 <div className="space-y-3 sm:space-y-4 pt-4">
                   <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
                     <div className="bg-[#EEF0F8] dark:bg-[#1B2032] p-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D]">
-                      <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5 flex items-center gap-1.5">
-                        <Sliders className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                        <span>Speaking Tone</span>
+                      <span className="block font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5">
+                        Speaking Tone
                       </span>
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
                         {twinProfile?.tone || 'Professional'}
@@ -1229,9 +1187,8 @@ export default function DigitalTwin() {
                     </div>
 
                     <div className="bg-[#EEF0F8] dark:bg-[#1B2032] p-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D]">
-                      <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5 flex items-center gap-1.5">
-                        <Radio className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                        <span>Public Slug</span>
+                      <span className="block font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5">
+                        Public Slug
                       </span>
                       <span className="text-sm font-mono text-[#2D295E] dark:text-[#8DB9F0] font-semibold truncate block">
                         {resolvedSlug}
@@ -1290,9 +1247,8 @@ export default function DigitalTwin() {
 
               <div className="lg:col-span-5 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 space-y-5 flex flex-col justify-between shadow-sm dark:shadow-black/25 h-full">
                 <div>
-                  <h3 className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB] mb-4 flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Twin Telemetry</span>
+                  <h3 className="block font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB] mb-4">
+                    Twin Telemetry
                   </h3>
 
                   <div className="space-y-3.5">
@@ -1329,8 +1285,7 @@ export default function DigitalTwin() {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] flex items-start gap-3">
-                  <ShieldCheck className="w-5 h-5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                <div className="p-4 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
                   <p className="text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
                     All candidate interview responses are strictly grounded in your validated resume facts.
                   </p>
@@ -1361,12 +1316,9 @@ export default function DigitalTwin() {
               </div>
 
               <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25">
-                <div className="flex items-center gap-2.5 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-4">
-                  <Layers className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                  <h3 className="font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
-                    Verified Competency Matrix
-                  </h3>
-                </div>
+                <h3 className="pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-4 font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
+                  Verified Competency Matrix
+                </h3>
 
                 {verifiedSkills.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
@@ -1390,12 +1342,9 @@ export default function DigitalTwin() {
                 <div className="lg:col-span-7 lg:relative">
                   <div className="lg:absolute lg:inset-0 flex flex-col bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25">
                     <div className="shrink-0 flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-4">
-                      <div className="flex items-center gap-2.5">
-                        <GraduationCap className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                        <h3 className="font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB]">
-                          Education
-                        </h3>
-                      </div>
+                      <h3 className="font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB]">
+                        Education
+                      </h3>
 
                       <span className="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D] shrink-0">
                         {verifiedEducation.length} {verifiedEducation.length === 1 ? 'DEGREE' : 'DEGREES'}
@@ -1436,12 +1385,9 @@ export default function DigitalTwin() {
                 </div>
 
                 <div className="lg:col-span-5 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25 space-y-4">
-                  <div className="flex items-center gap-2.5 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
-                    <UserCheck className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                    <h3 className="font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB]">
-                      Parsed Contact Details
-                    </h3>
-                  </div>
+                  <h3 className="pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB]">
+                    Parsed Contact Details
+                  </h3>
 
                   <div className="space-y-3 text-xs sm:text-sm">
                     {twinProfile?.title && (
@@ -1492,12 +1438,9 @@ export default function DigitalTwin() {
 
               <div className="w-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-5">
-                  <div className="flex items-center gap-2.5">
-                    <Briefcase className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                    <h3 className="font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
-                      Experience &amp; Career Impact
-                    </h3>
-                  </div>
+                  <h3 className="font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
+                    Experience &amp; Career Impact
+                  </h3>
 
                   <span className="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D]">
                     {verifiedExperience.length} {verifiedExperience.length === 1 ? 'ROLE' : 'ROLES'}

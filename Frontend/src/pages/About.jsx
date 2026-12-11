@@ -1,14 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Cpu,
-  FileCheck2,
-  FileText,
-  Network,
-  ShieldCheck,
-  UploadCloud
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import MarketingLayout from '../components/MarketingLayout';
 import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
@@ -31,21 +23,18 @@ const SPEC_LEDGER_ROWS = [
 const PHILOSOPHY_PRINCIPLES = [
   {
     code: '01 / GROUNDED INTEGRITY',
-    icon: FileCheck2,
     title: 'Verified Document Boundaries',
     summary:
       'Every response cites verified milestones, roles, and outcomes extracted strictly from the uploaded 5 MB resume PDF—declining unlisted claims rather than fabricating metrics.'
   },
   {
     code: '02 / SPATIAL SKILLS',
-    icon: Network,
     title: 'Interactive Depth Beyond Bullets',
     summary:
       'Technical and leadership competencies are structured into an interactive 3D constellation so recruiters inspect real skill depth and domain clusters at a glance.'
   },
   {
     code: '03 / PRINT DISCIPLINE',
-    icon: FileText,
     title: 'Unified Digital & A4 Fidelity',
     summary:
       'Digital interactivity never compromises physical hiring standards—live edits sync directly to crisp Classic and Modern A4 PDF templates across four accent palettes.'
@@ -55,7 +44,6 @@ const PHILOSOPHY_PRINCIPLES = [
 const CONTRACT_STAGES = [
   {
     id: '01',
-    icon: UploadCloud,
     title: 'PDF Ingestion',
     subtitle: 'In-memory multipart validation up to 5 MB',
     scopeLabel: 'IN-MEMORY VALIDATION',
@@ -72,7 +60,6 @@ const CONTRACT_STAGES = [
   },
   {
     id: '02',
-    icon: Cpu,
     title: 'Strict Schema Extraction',
     subtitle: 'Normalized bio, STAR experience, and skills',
     scopeLabel: 'STRICT JSON CONTRACT',
@@ -92,7 +79,6 @@ const CONTRACT_STAGES = [
   },
   {
     id: '03',
-    icon: FileCheck2,
     title: 'STAR Grounding Guard',
     subtitle: 'Context-locked inference bounded to resume text',
     scopeLabel: 'CITATION BOUNDARY',
@@ -109,7 +95,6 @@ const CONTRACT_STAGES = [
   },
   {
     id: '04',
-    icon: Network,
     title: 'Live Proxy & Sync',
     subtitle: 'Public /twin/:slug chat, 3D constellation & A4 studio',
     scopeLabel: 'PUBLIC PROXY ROUTE',
@@ -251,6 +236,66 @@ export default function About() {
         </section>
 
         <section
+          aria-label="Engineering manifesto editorial"
+          className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-5 space-y-5">
+              <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
+                THE MANIFESTO
+              </span>
+
+              <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-[1.15]">
+                Software should clarify real work, not exaggerate it.
+              </h2>
+
+              <p className="font-sans text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                Most career tools optimize for buzzword stuffing and synthetic cover letters. Digital Twin was engineered around the opposite premise: keep the candidate&apos;s actual PDF as the single source of truth, strip away noise, and let recruiters verify real experience directly.
+              </p>
+
+              <dl className="border-t border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D]">
+                <div className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                    SOURCE OF TRUTH
+                  </dt>
+                  <dd className="font-mono text-xs font-medium text-[#111322] dark:text-[#F4F6FB] sm:text-right">
+                    Candidate-uploaded PDF only
+                  </dd>
+                </div>
+                <div className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                    DESIGN STANDARD
+                  </dt>
+                  <dd className="font-mono text-xs font-medium text-[#111322] dark:text-[#F4F6FB] sm:text-right">
+                    Zero synthetic metrics, zero visual clutter
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="lg:col-span-7 min-w-0">
+              <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+                <div className="aspect-[16/9] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#1B2032]">
+                  <img
+                    src="/images/about-manifesto-desk.png"
+                    width={1400}
+                    height={788}
+                    loading="lazy"
+                    decoding="async"
+                    alt="Minimalist software architect desk in soft morning window light with an open dot-grid notebook showing hand-drawn system diagrams beside a closed aluminum laptop and stoneware mug"
+                    className="w-full h-full object-cover dark:brightness-[0.88] dark:contrast-[1.06]"
+                  />
+                </div>
+                <figcaption className="px-4 py-3 border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#6E748F] dark:text-[#7A819E]">
+                  <span>FIG 05 &mdash; STUDIO NOTE</span>
+                  <span>VERIFIABLE TECHNICAL DEPTH</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section
           aria-label="Core engineering principles"
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
@@ -264,32 +309,24 @@ export default function About() {
           </div>
 
           <div className="mt-10 border-y border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E5F0] dark:divide-[#23293D]">
-            {PHILOSOPHY_PRINCIPLES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.code}
-                  className="py-7 md:py-8 md:px-7 first:md:pl-0 last:md:pr-0 space-y-3"
-                >
-                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
-                    <Icon
-                      className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>{item.code}</span>
-                  </div>
+            {PHILOSOPHY_PRINCIPLES.map((item) => (
+              <div
+                key={item.code}
+                className="py-7 md:py-8 md:px-7 first:md:pl-0 last:md:pr-0 space-y-3"
+              >
+                <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
+                  {item.code}
+                </span>
 
-                  <h3 className="font-display text-lg font-semibold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                    {item.title}
-                  </h3>
+                <h3 className="font-display text-lg font-semibold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                  {item.title}
+                </h3>
 
-                  <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                    {item.summary}
-                  </p>
-                </div>
-              );
-            })}
+                <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                  {item.summary}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -314,7 +351,6 @@ export default function About() {
                 className="flex-1 flex flex-col rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
               >
                 {CONTRACT_STAGES.map((stage, idx) => {
-                  const Icon = stage.icon;
                   const isActive = activeStage === idx;
                   return (
                     <button
@@ -341,15 +377,6 @@ export default function About() {
                         >
                           {stage.id}
                         </span>
-                        <Icon
-                          className={`w-4 h-4 shrink-0 ${
-                            isActive
-                              ? 'text-[#2D295E] dark:text-[#8DB9F0]'
-                              : 'text-[#4E536B] dark:text-[#A3A9C2]'
-                          }`}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
                         <span className="font-display font-semibold text-sm sm:text-base text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                           {stage.title}
                         </span>
@@ -413,12 +440,7 @@ export default function About() {
                       ))}
                     </dl>
 
-                    <div className="pt-3 border-t border-[#E2E5F0] dark:border-[#23293D] flex items-start gap-2.5 text-xs text-[#4E536B] dark:text-[#A3A9C2]">
-                      <ShieldCheck
-                        className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-0.5"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
+                    <div className="pt-3 border-t border-[#E2E5F0] dark:border-[#23293D] text-xs text-[#4E536B] dark:text-[#A3A9C2]">
                       <p className="leading-relaxed">{currentStage.blockedRule}</p>
                     </div>
                   </motion.div>
@@ -479,8 +501,28 @@ export default function About() {
           aria-label="Creator studio note"
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
-          <div className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-            <div className="lg:col-span-8 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-5 min-w-0">
+              <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] max-w-md mx-auto lg:max-w-none w-full shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+                <div className="aspect-[4/5] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#1B2032]">
+                  <img
+                    src="/images/about-maker-craft.png"
+                    width={960}
+                    height={1200}
+                    loading="lazy"
+                    decoding="async"
+                    alt="Sunlit pale stone desk with an open deep-indigo linen grid notebook, matte black technical pen, and heavyweight off-white cotton paper sheet"
+                    className="w-full h-full object-cover dark:brightness-[0.88] dark:contrast-[1.06]"
+                  />
+                </div>
+                <figcaption className="px-4 py-3 border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#6E748F] dark:text-[#7A819E]">
+                  <span>FIG 06 &mdash; SYSTEMS CRAFT</span>
+                  <span>PRINT &amp; WEB DISCIPLINE</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div className="lg:col-span-7 min-w-0 space-y-6">
               <span className="block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
                 ARCHITECTURAL BUILD &middot; CREATOR STUDIO
               </span>
@@ -493,7 +535,7 @@ export default function About() {
                   MP
                 </div>
                 <div className="min-w-0">
-                  <h2 className="font-display font-bold text-2xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                  <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                     Manav Patel
                   </h2>
                   <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] mt-0.5">
@@ -502,30 +544,36 @@ export default function About() {
                 </div>
               </div>
 
-              <p className="font-sans text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed max-w-2xl">
+              <p className="font-sans text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
                 I designed Digital Twin to bridge static technical resumes with verifiable, recruiter-ready interactive systems. From deterministic PDF extraction to real-time 3D skill exploration and print-exact A4 layout export, every layer keeps candidate evidence transparent and verifiable.
               </p>
-            </div>
 
-            <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#E2E5F0] dark:border-[#23293D] pt-6 lg:pt-0 lg:pl-8">
-              <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-3">
-                WORKSPACE DESTINATIONS
-              </span>
-              <div className="divide-y divide-[#E2E5F0] dark:divide-[#23293D] border-y border-[#E2E5F0] dark:border-[#23293D]">
-                {WORKSPACE_DESTINATIONS.map((dest) => (
-                  <Link
-                    key={dest.to}
-                    to={dest.to}
-                    className="group min-h-[44px] py-2.5 flex items-center justify-between gap-3 text-sm font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                  >
-                    <span>{dest.label}</span>
-                    <ArrowRight
-                      className="w-4 h-4 text-[#4E536B] dark:text-[#A3A9C2] group-hover:text-[#2D295E] dark:group-hover:text-[#8DB9F0] group-hover:translate-x-0.5 transition-all shrink-0"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ))}
+              <blockquote className="border-l-2 border-[#2D295E] dark:border-[#8DB9F0] pl-4 py-0.5">
+                <p className="font-sans text-sm text-[#111322] dark:text-[#F4F6FB] leading-relaxed font-medium">
+                  Built end-to-end with strict document grounding, spatial WebGL visualization, and print-grade typography &mdash; designed to respect both the engineer&rsquo;s craft and the recruiter&rsquo;s time.
+                </p>
+              </blockquote>
+
+              <div className="pt-1">
+                <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-3">
+                  WORKSPACE DESTINATIONS
+                </span>
+                <div className="rounded-xl bg-[#FFFFFF] dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden">
+                  {WORKSPACE_DESTINATIONS.map((dest) => (
+                    <Link
+                      key={dest.to}
+                      to={dest.to}
+                      className="group min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] hover:bg-[#F7F8FC] dark:hover:bg-[#1B2032] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                    >
+                      <span>{dest.label}</span>
+                      <ArrowRight
+                        className="w-4 h-4 text-[#4E536B] dark:text-[#A3A9C2] group-hover:text-[#2D295E] dark:group-hover:text-[#8DB9F0] group-hover:translate-x-0.5 transition-all shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

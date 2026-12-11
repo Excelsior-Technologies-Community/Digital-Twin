@@ -61,12 +61,11 @@ class ErrorBoundary extends Component {
             aria-labelledby="error-boundary-heading"
             className="w-full max-w-md bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 sm:p-8 text-center shadow-[0_10px_30px_-14px_rgba(17,19,34,0.08)] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.5)]"
           >
-            <div
+            <AlertTriangle
+              className="w-6 h-6 text-[#8C3F24] dark:text-[#F5B69E] mx-auto mb-4"
+              strokeWidth={1.75}
               aria-hidden="true"
-              className="w-12 h-12 rounded-2xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center mx-auto mb-5"
-            >
-              <AlertTriangle className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-            </div>
+            />
 
             <h1
               id="error-boundary-heading"

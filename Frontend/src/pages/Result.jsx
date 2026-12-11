@@ -15,20 +15,13 @@ import {
   isRateLimitError,
 } from '../utils/rateLimit';
 import {
-  FileUp,
   UploadCloud,
-  FileText,
-  User,
-  Sliders,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle,
   X,
   FileCheck,
-  Loader2,
-  Layers,
-  MessageSquare
+  Loader2
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
@@ -154,21 +147,18 @@ const TONE_CALIBRATION_PREVIEWS = {
 const STUDIO_GROUNDING_SPECS = [
   {
     code: '01 / 5 MB IN-MEMORY BUFFER',
-    icon: FileText,
     title: 'Vector PDF Validation',
     description:
       'Accepts selectable application/pdf resumes up to 5 MB routed strictly through memory buffers (multer.memoryStorage) for vector text extraction.'
   },
   {
     code: '02 / STRICT STAR GROUNDING',
-    icon: ShieldCheck,
     title: 'Deterministic Schema Synthesis',
     description:
       'Extracts career roles, up to 36 skills[], and calibrated dialogue posture without inventing metrics absent from your resume.'
   },
   {
     code: '03 / ZERO RAW PDF STORAGE',
-    icon: Layers,
     title: 'Unified Multi-Surface Sync',
     description:
       'Raw PDF binaries are never saved to disk while immediately hydrating your 3D Skill Graph, public /twin/:slug chat, and A4 Resume Builder.'
@@ -567,8 +557,7 @@ export default function Result() {
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto lg:max-w-none grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-stretch">
           <div className="lg:col-span-7 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] p-5 sm:p-6 lg:p-7 xl:p-8 rounded-2xl relative overflow-hidden flex flex-col h-full min-w-0">
             <div className="shrink-0">
-              <div className="inline-flex items-center gap-2 bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 px-3.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest mb-3 self-start">
-                <FileUp className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="inline-flex items-center bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 px-3.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest mb-3 self-start">
                 <span>Resume-to-AI Parser</span>
               </div>
 
@@ -594,12 +583,9 @@ export default function Result() {
             <div className="flex-1 flex flex-col justify-center">
               <label
                 htmlFor="resume-pdf-upload"
-                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2.5 flex items-center gap-1.5 shrink-0"
+                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2.5 shrink-0"
               >
-                <FileText className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  Upload PDF Resume <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
-                </span>
+                Upload PDF Resume <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
               </label>
 
               <input
@@ -704,19 +690,13 @@ export default function Result() {
                           }`}
                         />
 
-                        <div
-                          aria-hidden="true"
-                          className={`relative w-14 h-14 rounded-2xl bg-[#EEF0F8] dark:bg-[#1B2032] border flex items-center justify-center mx-auto mb-3.5 shadow-sm transition-all duration-200 shrink-0 ${
-                            isDragging
-                              ? 'border-[#2D295E] dark:border-[#8DB9F0] -translate-y-1 scale-105'
-                              : 'border-[#E2E5F0] dark:border-[#23293D]'
+                        <UploadCloud
+                          className={`w-7 h-7 text-[#2D295E] dark:text-[#8DB9F0] mx-auto mb-3.5 transition-transform duration-200 ${
+                            isDragging ? '-translate-y-1 scale-105' : ''
                           }`}
-                        >
-                          <UploadCloud className="w-6 h-6 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center shadow-xs">
-                            <FileText className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                          </div>
-                        </div>
+                          strokeWidth={1.6}
+                          aria-hidden="true"
+                        />
 
                         <h3 className="text-sm sm:text-base font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mb-1">
                           {isDragging ? 'Release to Lock PDF Buffer' : 'Click to upload your PDF Resume'}
@@ -749,13 +729,10 @@ export default function Result() {
 
                         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
-                            <div aria-hidden="true" className="w-11 h-11 rounded-xl bg-[#2D295E] dark:bg-[#8DB9F0] flex items-center justify-center text-white dark:text-[#0B0E17] shrink-0 shadow-xs">
-                              <FileCheck className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-                            </div>
+                            <FileCheck className="w-5 h-5 shrink-0 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                             <div className="min-w-0 flex-1 space-y-1.5">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
-                                <CheckCircle2 className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                                <span>PDF BUFFER VERIFIED</span>
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
+                                PDF BUFFER VERIFIED
                               </span>
                               <h4
                                 title={file.name}
@@ -880,10 +857,7 @@ export default function Result() {
             </div>
 
             <div className="mt-auto pt-4 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#4E536B] dark:text-[#A3A9C2] shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <ShieldCheck className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>AI-Grounded Executive Synthesis</span>
-              </div>
+              <span>AI-Grounded Executive Synthesis</span>
               <span className="font-mono font-medium text-[11px] text-[#6E748F] dark:text-[#7A819E] shrink-0">
                 Semantic Extraction Ready
               </span>
@@ -902,12 +876,9 @@ export default function Result() {
               <div>
                 <label
                   htmlFor="name"
-                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2 flex items-center gap-1.5"
+                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
                 >
-                  <User className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>
-                    Full Candidate Name <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
-                  </span>
+                  Full Candidate Name <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
                 </label>
                 <input
                   id="name"
@@ -931,10 +902,9 @@ export default function Result() {
               <div>
                 <span
                   id="tone-selector-label"
-                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2.5 flex items-center gap-1.5"
+                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2.5"
                 >
-                  <Sliders className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Speaking Persona Tone</span>
+                  Speaking Persona Tone
                 </span>
                 <div
                   role="group"
@@ -959,19 +929,8 @@ export default function Result() {
                             : 'bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] border-[#E2E5F0] dark:border-[#23293D] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54]'
                         }`}
                       >
-                        <span className="font-display font-bold text-xs sm:text-sm mb-1 flex items-center justify-between gap-2 w-full min-w-0 tracking-tight">
-                          <span className="min-w-0 break-words">{tone.label}</span>
-                          {isSelected ? (
-                            <span
-                              aria-hidden="true"
-                              className="w-2 h-2 rounded-full bg-[#F5B69E] dark:bg-[#0B0E17] shrink-0"
-                            />
-                          ) : (
-                            <span
-                              aria-hidden="true"
-                              className="w-1.5 h-1.5 rounded-full bg-[#CFD4E6] dark:bg-[#323A54] shrink-0"
-                            />
-                          )}
+                        <span className="font-display font-bold text-xs sm:text-sm mb-1 block w-full min-w-0 break-words tracking-tight">
+                          {tone.label}
                         </span>
                         <span
                           className={
@@ -1072,22 +1031,18 @@ export default function Result() {
 
             <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <MessageSquare className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-1" strokeWidth={1.75} aria-hidden="true" />
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block">
-                      RECRUITER INQUIRY
-                    </span>
-                    <p className="text-sm sm:text-base font-display font-semibold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-0.5">
-                      &ldquo;Tell me about a time you solved a major backend bottleneck.&rdquo;
-                    </p>
-                  </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block">
+                    RECRUITER INQUIRY
+                  </span>
+                  <p className="text-sm sm:text-base font-display font-semibold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-0.5">
+                    &ldquo;Tell me about a time you solved a major backend bottleneck.&rdquo;
+                  </p>
                 </div>
 
                 {previewTone === formData.tone ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 shrink-0 self-start sm:self-center">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Active in Workbench</span>
+                  <span className="inline-flex items-center px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 shrink-0 self-start sm:self-center">
+                    Active in Workbench
                   </span>
                 ) : (
                   <button
@@ -1138,27 +1093,19 @@ export default function Result() {
               GROUNDING &amp; INGESTION SPECIFICATION
             </span>
             <div className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-              {STUDIO_GROUNDING_SPECS.map((spec) => {
-                const Icon = spec.icon;
-                return (
-                  <div key={spec.code} className="p-5 sm:p-6 space-y-2.5">
-                    <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
-                      <Icon
-                        className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      <span>{spec.code}</span>
-                    </div>
-                    <h3 className="font-display font-bold text-base text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                      {spec.title}
-                    </h3>
-                    <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                      {spec.description}
-                    </p>
-                  </div>
-                );
-              })}
+              {STUDIO_GROUNDING_SPECS.map((spec) => (
+                <div key={spec.code} className="p-5 sm:p-6 space-y-2.5">
+                  <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
+                    {spec.code}
+                  </span>
+                  <h3 className="font-display font-bold text-base text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                    {spec.title}
+                  </h3>
+                  <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                    {spec.description}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

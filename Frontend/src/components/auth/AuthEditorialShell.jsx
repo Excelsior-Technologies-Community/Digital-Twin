@@ -63,8 +63,7 @@ export default function AuthEditorialShell({
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {stampLabel && (
-              <div className="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0]" />
+              <div className="hidden md:inline-flex items-center px-3 py-1 rounded-full border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
                 <span>{stampLabel}</span>
               </div>
             )}

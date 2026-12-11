@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, ArrowRight, CheckCircle2, Mail } from 'lucide-react';
+import { AlertCircle, ArrowRight, Mail } from 'lucide-react';
 import AuthEditorialShell from '../components/auth/AuthEditorialShell';
 import OtpInputGrid from '../components/auth/OtpInputGrid';
 import PasswordField from '../components/auth/PasswordField';
@@ -781,8 +781,7 @@ export default function SignUp() {
             {...stageMotion}
             className="space-y-4 pt-1"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono font-bold text-[10px] uppercase tracking-widest">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono font-bold text-[10px] uppercase tracking-widest">
               <span>EMAIL VERIFIED &amp; REGISTERED</span>
             </div>
 

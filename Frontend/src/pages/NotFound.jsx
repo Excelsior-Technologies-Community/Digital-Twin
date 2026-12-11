@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Compass, ArrowLeft, UploadCloud, UserCheck } from 'lucide-react';
+import { ArrowLeft, UploadCloud, UserCheck } from 'lucide-react';
 import MarketingLayout from '../components/MarketingLayout';
 import { useSEO } from '../hooks/useSEO';
 
@@ -35,13 +35,6 @@ export default function NotFound() {
     <MarketingLayout>
       <section className="w-full min-h-[calc(100dvh-12rem)] bg-[#F7F8FC] dark:bg-[#0B0E17] px-4 sm:px-6 py-12 sm:py-20 flex items-center justify-center font-sans transition-colors">
         <div className="w-full max-w-xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 sm:p-10 text-center space-y-6 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-          <div
-            aria-hidden="true"
-            className="w-14 h-14 rounded-2xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center mx-auto shadow-2xs"
-          >
-            <Compass className="w-7 h-7 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-          </div>
-
           <div className="space-y-3">
             <span className="inline-block font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 px-3 py-1 rounded-full">
               404 // ROUTE NOT FOUND

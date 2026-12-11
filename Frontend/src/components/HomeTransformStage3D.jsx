@@ -1,5 +1,4 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { Cpu, FileCheck2, Layers, TrendingUp } from 'lucide-react';
 import gsap from 'gsap';
 import BrandLogo from './BrandLogo';
 
@@ -25,35 +24,32 @@ const HOLO_NODES = [
     title: '3D Skill Graph',
     subtitle: '36 Nodes · 9 Domains',
     accent: 'peach',
-    stemHeight: 'h-7',
+    stemHeight: 'h-6 sm:h-7',
     isFocal: true
   },
   {
     id: 'holoNode2',
-    positionClass: 'top-[8%] left-2.5 sm:left-4 z-20',
+    positionClass: 'top-[8%] left-3 sm:left-4 z-20',
     title: 'Node.js & REST APIs',
     subtitle: 'Backend Core',
-    icon: Cpu,
     accent: 'indigo',
-    stemHeight: 'h-6'
+    stemHeight: 'h-5 sm:h-6'
   },
   {
     id: 'holoNode3',
-    positionClass: 'top-[14%] right-2.5 sm:right-4 z-20',
+    positionClass: 'top-[15%] right-3 sm:right-4 z-20',
     title: '64% Latency Cut',
     subtitle: 'STAR Proof',
-    icon: TrendingUp,
     accent: 'peach',
-    stemHeight: 'h-6'
+    stemHeight: 'h-5 sm:h-6'
   },
   {
     id: 'holoNode4',
-    positionClass: 'bottom-[10%] right-2.5 sm:right-4 z-20',
+    positionClass: 'bottom-[10%] right-3 sm:right-4 z-20',
     title: 'React.js & UI Systems',
     subtitle: 'Frontend',
-    icon: Layers,
     accent: 'indigo',
-    stemHeight: 'h-6'
+    stemHeight: 'h-5 sm:h-6'
   }
 ];
 
@@ -111,7 +107,7 @@ const HomeTransformStage3D = forwardRef(function HomeTransformStage3D(props, ref
 
   return (
     <div
-      className="relative flex items-center justify-center w-full select-none"
+      className="relative flex items-center justify-center w-full max-w-full select-none"
       style={{ perspective: '1800px' }}
     >
       <div
@@ -319,9 +315,8 @@ const HomeTransformStage3D = forwardRef(function HomeTransformStage3D(props, ref
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-[#201C47] dark:bg-[#1B2032] border border-white/10 dark:border-[#23293D] px-3 py-2 flex items-center gap-2">
-                  <FileCheck2 className="w-3.5 h-3.5 text-[#F5B69E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="font-mono text-[9px] sm:text-[10px] font-medium text-[#E2E5F0] dark:text-[#A3A9C2] truncate">
+                <div className="rounded-xl bg-[#201C47] dark:bg-[#1B2032] border border-white/10 dark:border-[#23293D] px-3 py-2">
+                  <span className="block font-mono text-[9px] sm:text-[10px] font-medium text-[#E2E5F0] dark:text-[#A3A9C2] truncate">
                     100% PDF Grounded &middot; Zero Fabrication
                   </span>
                 </div>
@@ -331,9 +326,8 @@ const HomeTransformStage3D = forwardRef(function HomeTransformStage3D(props, ref
                 <span className="text-[#E2E5F0] dark:text-[#A3A9C2] truncate">
                   Tone: Direct &amp; Technical
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[#8DB9F0] font-semibold shrink-0">
-                  <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#F5B69E]" />
-                  <span>24/7 Active</span>
+                <span className="text-[#8DB9F0] font-semibold shrink-0">
+                  24/7 Active
                 </span>
               </div>
             </div>
@@ -379,7 +373,6 @@ const HomeTransformStage3D = forwardRef(function HomeTransformStage3D(props, ref
             </div>
 
             {HOLO_NODES.map((node, idx) => {
-              const Icon = node.icon;
               const isPeach = node.accent === 'peach';
               const cardBorderClass = node.isFocal
                 ? 'border-[#CFD4E6] dark:border-[#8DB9F0]/45 px-3 py-2'
@@ -412,16 +405,8 @@ const HomeTransformStage3D = forwardRef(function HomeTransformStage3D(props, ref
                     <div
                       className={`bg-white dark:bg-[#131724] border ${cardBorderClass} rounded-xl shadow-lg dark:shadow-black/50 whitespace-nowrap`}
                     >
-                      <div className="flex items-center gap-1.5">
-                        {Icon ? (
-                          <Icon
-                            className={`w-3 h-3 shrink-0 ${
-                              isPeach ? 'text-[#8C3F24] dark:text-[#F5B69E]' : 'text-[#2D295E] dark:text-[#8DB9F0]'
-                            }`}
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        ) : (
+                      <div className={node.isFocal ? 'flex items-center gap-1.5' : ''}>
+                        {node.isFocal && (
                           <span className="w-2 h-2 rounded-full bg-[#D98263] dark:bg-[#F5B69E] shrink-0" />
                         )}
                         <span

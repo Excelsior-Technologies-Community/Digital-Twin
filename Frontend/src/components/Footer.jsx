@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Box, FileText } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 export default function Footer() {
@@ -8,17 +7,14 @@ export default function Footer() {
 
   const standards = [
     {
-      icon: ShieldCheck,
       title: 'Strict PDF Grounding',
       subtitle: 'Zero-hallucination STAR responses'
     },
     {
-      icon: Box,
       title: 'Interactive 3D WebGL',
       subtitle: 'Spatial skill architecture explorer'
     },
     {
-      icon: FileText,
       title: 'Native A4 Print Engine',
       subtitle: 'Live customizable resume studio'
     }
@@ -86,26 +82,16 @@ export default function Footer() {
               Architecture &amp; Standards
             </span>
             <div className="divide-y divide-[#E2E5F0] dark:divide-[#23293D]">
-              {standards.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.title} className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0">
-                    <Icon
-                      className="w-4 h-4 text-[#4E536B] dark:text-[#A3A9C2] shrink-0 mt-0.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <span className="font-display text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] block tracking-tight">
-                        {item.title}
-                      </span>
-                      <span className="font-sans text-[11px] text-[#6E748F] dark:text-[#7A819E] block mt-0.5">
-                        {item.subtitle}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+              {standards.map((item) => (
+                <div key={item.title} className="py-2.5 first:pt-0 last:pb-0">
+                  <span className="font-display text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] block tracking-tight">
+                    {item.title}
+                  </span>
+                  <span className="font-sans text-[11px] text-[#6E748F] dark:text-[#7A819E] block mt-0.5">
+                    {item.subtitle}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

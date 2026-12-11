@@ -196,14 +196,6 @@ export default function Navbar() {
 
   const renderStudioButtonContent = (isMobile = false) => (
     <>
-      {isStudioActive && (
-        <span
-          className={`w-1.5 h-1.5 rounded-full bg-[#F5B69E] dark:bg-[#2D295E] shrink-0 ${
-            shouldReduceMotion ? '' : 'animate-pulse motion-reduce:animate-none'
-          }`}
-          aria-hidden="true"
-        />
-      )}
       <span>{isStudioActive ? 'In Studio' : 'Launch Studio'}</span>
       {!isStudioActive && (
         <ArrowRight
@@ -227,7 +219,7 @@ export default function Navbar() {
             transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
             onClick={() => setIsMobileMenuOpen(false)}
             aria-hidden="true"
-            className="fixed inset-0 z-40 bg-[#111322]/20 dark:bg-[#0B0E17]/60 backdrop-blur-[1px] md:hidden"
+            className="fixed inset-0 z-40 bg-[#111322]/45 dark:bg-[#0B0E17]/75 lg:hidden"
           />
         )}
       </AnimatePresence>
@@ -235,20 +227,20 @@ export default function Navbar() {
       <div className="relative z-50 max-w-6xl mx-auto">
         <nav
           aria-label="Primary navigation"
-          className="relative z-50 rounded-2xl bg-white/90 dark:bg-[#131724]/90 backdrop-blur-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_8px_30px_-14px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55)] px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-4 transition-colors"
+          className="relative z-50 w-full min-w-0 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_8px_30px_-14px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55)] px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-4 transition-colors"
         >
           <Link
             to="/"
             aria-label="Digital Twin Home"
-            className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-xl p-1 -m-1"
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded-xl p-1 -m-1"
           >
-            <BrandLogo className="w-8 h-8 sm:w-9 sm:h-9" />
-            <span className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+            <BrandLogo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
+            <span className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight whitespace-nowrap">
               Digital Twin
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-0.5 lg:gap-1">
+          <div className="hidden lg:flex items-center lg:gap-1 xl:gap-2 min-w-0">
             {navLinks.map((link) => {
               const isActive = link.isActive(location.pathname);
               return (
@@ -256,7 +248,7 @@ export default function Navbar() {
                   key={link.path}
                   to={link.path}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex items-center px-2 lg:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-sans whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                  className={`inline-flex items-center lg:px-2.5 xl:px-3.5 py-1.5 rounded-xl text-sm font-sans whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                     isActive
                       ? 'bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] font-semibold'
                       : 'text-[#4E536B] dark:text-[#A3A9C2] hover:text-[#111322] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8]/70 dark:hover:bg-[#1B2032]/70'
@@ -268,29 +260,32 @@ export default function Navbar() {
             })}
           </div>
 
-          <div className="relative self-stretch flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="relative self-stretch flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
             <ThemeToggle />
 
             {!isInitializing && !isAuthenticated && (
               <Link
                 to="/sign-in"
                 aria-current={location.pathname === '/sign-in' ? 'page' : undefined}
-                className="hidden md:inline-flex items-center justify-center min-h-[40px] px-2.5 lg:px-3.5 rounded-xl text-sm font-sans font-medium border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] text-[#111322] dark:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                className="hidden md:inline-flex items-center justify-center min-h-[40px] px-3 lg:px-3.5 rounded-xl text-xs lg:text-sm font-sans font-medium border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] text-[#111322] dark:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
               >
                 Sign In
               </Link>
             )}
 
             {!isInitializing && isAuthenticated && user && (
-              <div className="hidden md:block">
+              <div className="hidden md:block shrink-0">
                 <button
                   ref={profileTriggerRef}
                   type="button"
-                  onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setIsProfileMenuOpen((prev) => !prev);
+                  }}
                   aria-expanded={isProfileMenuOpen}
                   aria-controls="desktop-profile-menu"
                   aria-label="Account overview and shortcuts"
-                  className="inline-flex items-center gap-2 min-h-[40px] pl-1.5 pr-2.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] hover:bg-[#EEF0F8]/70 dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                  className="inline-flex items-center gap-2 min-h-[40px] pl-1.5 pr-2.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] hover:bg-[#EEF0F8]/70 dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                 >
                   <UserAvatar
                     name={user.name}
@@ -298,7 +293,7 @@ export default function Navbar() {
                     size="sm"
                     variant="trigger"
                   />
-                  <span className="hidden lg:inline max-w-[100px] truncate text-sm font-sans font-medium text-[#111322] dark:text-[#F4F6FB]">
+                  <span className="hidden lg:inline max-w-[84px] xl:max-w-[110px] truncate text-sm font-sans font-medium text-[#111322] dark:text-[#F4F6FB]">
                     {firstName}
                   </span>
                   <ChevronDown
@@ -315,18 +310,21 @@ export default function Navbar() {
             <Link
               to="/studio"
               aria-current={isStudioActive ? 'page' : undefined}
-              className={`hidden sm:inline-flex items-center gap-2 min-h-[40px] text-xs sm:text-sm font-sans font-semibold px-3 lg:px-4 py-2 rounded-xl transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${studioButtonStyle}`}
+              className={`hidden sm:inline-flex items-center gap-2 min-h-[40px] text-xs xl:text-sm font-sans font-semibold px-3.5 xl:px-4 py-2 rounded-xl transition-all active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${studioButtonStyle}`}
             >
               {renderStudioButtonContent(false)}
             </Link>
 
             <button
               type="button"
-              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              onClick={() => {
+                setIsProfileMenuOpen(false);
+                setIsMobileMenuOpen((prev) => !prev);
+              }}
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-[#111322] dark:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+              className="lg:hidden flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] rounded-xl text-[#111322] dark:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
             >
               {isMobileMenuOpen ? (
                 <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
@@ -350,7 +348,7 @@ export default function Navbar() {
                     duration: shouldReduceMotion ? 0.1 : 0.18,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="hidden md:block absolute right-0 top-full mt-3 w-[340px] max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl shadow-[0_20px_44px_-16px_rgba(17,19,34,0.18)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.65)] overflow-hidden z-50"
+                  className="hidden md:block absolute right-0 top-full mt-3 w-[340px] max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] shadow-[0_20px_44px_-16px_rgba(17,19,34,0.18)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.65)] overflow-hidden z-50"
                 >
                   <div className="relative px-4 py-3.5 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8]/70 dark:bg-[#1B2032]/70 overflow-hidden">
                     <InteractiveGridPattern cellSize={24} />
@@ -385,10 +383,9 @@ export default function Navbar() {
                           <button
                             type="button"
                             onClick={openAvatarModal}
-                            className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-[32px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                            className="inline-flex items-center min-h-[40px] sm:min-h-[32px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                           >
-                            <Camera className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                            <span>{user.avatarUrl ? 'Edit photo' : 'Add photo'}</span>
+                            {user.avatarUrl ? 'Edit photo' : 'Add photo'}
                           </button>
                         </div>
                       </div>
@@ -407,15 +404,9 @@ export default function Navbar() {
                       {effectiveActiveTwinSlug ? (
                         <span
                           title={effectiveActiveTwinSlug}
-                          className="mt-1 flex items-center gap-1.5 min-w-0"
+                          className="mt-1 block font-mono text-[11px] font-medium text-[#111322] dark:text-[#F4F6FB] truncate"
                         >
-                          <span
-                            aria-hidden="true"
-                            className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] shrink-0"
-                          />
-                          <span className="font-mono text-[11px] font-medium text-[#111322] dark:text-[#F4F6FB] truncate">
-                            {effectiveActiveTwinSlug}
-                          </span>
+                          {effectiveActiveTwinSlug}
                         </span>
                       ) : (
                         <span className="mt-1 block font-mono text-[11px] text-[#6E748F] dark:text-[#7A819E]">
@@ -465,17 +456,9 @@ export default function Navbar() {
                               }`}
                             />
                             <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-sm font-sans font-medium text-[#111322] dark:text-[#F4F6FB] leading-tight truncate">
-                                  {item.label}
-                                </span>
-                                {item.isActive && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] shrink-0"
-                                  />
-                                )}
-                              </div>
+                              <span className="text-sm font-sans font-medium text-[#111322] dark:text-[#F4F6FB] leading-tight truncate block">
+                                {item.label}
+                              </span>
                               <p className="text-[11px] font-sans text-[#6E748F] dark:text-[#7A819E] truncate leading-snug mt-0.5">
                                 {item.subtitle}
                               </p>
@@ -528,7 +511,7 @@ export default function Navbar() {
               animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="absolute inset-x-0 top-full mt-2 md:hidden z-50 rounded-2xl bg-white/95 dark:bg-[#131724]/95 backdrop-blur-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_18px_40px_-14px_rgba(17,19,34,0.18)] dark:shadow-[0_22px_45px_-14px_rgba(0,0,0,0.65)] p-4 flex flex-col gap-1.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
+              className="absolute inset-x-0 top-full mt-2 lg:hidden z-50 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_18px_40px_-14px_rgba(17,19,34,0.18)] dark:shadow-[0_22px_45px_-14px_rgba(0,0,0,0.65)] p-4 flex flex-col gap-1.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
             >
               {navLinks.map((link) => {
                 const isActive = link.isActive(location.pathname);
@@ -614,10 +597,9 @@ export default function Navbar() {
                           <button
                             type="button"
                             onClick={openAvatarModal}
-                            className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-[32px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                            className="inline-flex items-center min-h-[40px] sm:min-h-[32px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                           >
-                            <Camera className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                            <span>{user.avatarUrl ? 'Manage photo' : 'Add photo'}</span>
+                            {user.avatarUrl ? 'Manage photo' : 'Add photo'}
                           </button>
                         </div>
                       </div>
@@ -627,18 +609,8 @@ export default function Navbar() {
                     </div>
 
                     <div className="pt-2 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E]">
-                      <span className="inline-flex items-center gap-1.5 min-w-0 max-w-full">
-                        <span
-                          aria-hidden="true"
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            effectiveActiveTwinSlug
-                              ? 'bg-[#2D295E] dark:bg-[#8DB9F0]'
-                              : 'bg-[#6E748F]/50 dark:bg-[#7A819E]/50'
-                          }`}
-                        />
-                        <span className="truncate">
-                          {effectiveActiveTwinSlug ? `Twin: ${effectiveActiveTwinSlug}` : 'No active twin'}
-                        </span>
+                      <span className="truncate min-w-0 max-w-full">
+                        {effectiveActiveTwinSlug ? `Twin: ${effectiveActiveTwinSlug}` : 'No active twin'}
                       </span>
                       {formattedLastLogin && (
                         <span className="truncate">Last sign-in: {formattedLastLogin}</span>

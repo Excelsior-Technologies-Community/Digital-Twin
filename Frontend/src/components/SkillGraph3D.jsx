@@ -777,9 +777,7 @@ function SkillGraph3D({ resumeData }) {
         className="relative w-full h-full flex items-center justify-center p-6 bg-[#F7F8FC] dark:bg-[#0B0E17] transition-colors duration-300"
       >
         <div className="max-w-sm w-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 text-center space-y-3 shadow-sm dark:shadow-black/25">
-          <div aria-hidden="true" className="w-11 h-11 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[#2D295E] dark:text-[#8DB9F0] flex items-center justify-center mx-auto">
-            <Network className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-          </div>
+          <Network className="w-5 h-5 text-[#2D295E] dark:text-[#8DB9F0] mx-auto" strokeWidth={1.75} aria-hidden="true" />
           <h3 className="font-display font-bold tracking-tight text-base text-[#111322] dark:text-[#F4F6FB]">
             Skill Constellation Pending
           </h3>

@@ -2,15 +2,9 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  CheckCircle2,
+  Check,
   ChevronDown,
-  FileCheck2,
-  Layers,
-  MessageSquare,
-  Network,
-  Printer,
   QrCode,
-  ShieldCheck,
   SlidersHorizontal,
   UploadCloud,
   X
@@ -34,7 +28,6 @@ const MONOLITH_BEATS = [
     isHero: true,
     badge: 'NEXT-GEN CANDIDATE REPRESENTATION',
     badgeVariant: 'peach',
-    icon: Layers,
     title: 'Your Resume, Engineered to Speak.',
     body: 'Static PDFs sit silent in recruiter inboxes. Upload your resume once to build a verified 3D career identity and a 24/7 digital twin grounded in your real work.',
     hasHeroCtas: true
@@ -43,10 +36,8 @@ const MONOLITH_BEATS = [
     id: '02',
     badge: '02 · SEMANTIC EXTRACTION',
     badgeVariant: 'indigo',
-    icon: UploadCloud,
     title: 'Every Metric Read. Zero Fabrication.',
     body: 'Upload any PDF up to 5 MB. Structured ingestion reads your experience, education, and measurable impact into a STAR-grounded knowledge base.',
-    calloutIcon: ShieldCheck,
     calloutLabel: '100% PDF Grounded ·',
     calloutText: 'Answers cite verified lines from your document.'
   },
@@ -54,7 +45,6 @@ const MONOLITH_BEATS = [
     id: '03',
     badge: '03 · LIVE DIGITAL TWIN',
     badgeVariant: 'peach',
-    icon: MessageSquare,
     title: 'Static Paper Flips Into a 24/7 Proxy.',
     body: 'Your resume turns into an interactive conversational twin that explains technical architecture, project tradeoffs, and career outcomes in your chosen voice.',
     calloutIcon: SlidersHorizontal,
@@ -66,7 +56,6 @@ const MONOLITH_BEATS = [
     isTabletopTop: true,
     badge: '04 · 3D SKILL CONSTELLATION',
     badgeVariant: 'indigo',
-    icon: Network,
     title: 'Skills Projected in Interactive Depth.',
     body: 'Up to 36 verified competencies cluster across 9 technical and leadership domains — filterable and clickable in WebGL 3D.'
   }
@@ -293,25 +282,43 @@ export default function Home() {
     const getMobileMetrics = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const baseWidth = vw < 640 ? 300 : 340;
       const baseHeight = vw < 640 ? 400 : 445;
-      const mobileScale = Math.min(
-        vw < 640 ? 0.58 : 0.72,
-        Math.max(0.44, (vh * 0.34) / baseHeight)
+      const maxWidthScale = (vw - 28) / (baseWidth * 1.06);
+      const heroHeightLimit = Math.max(210, vh - 310);
+      const heroScale = Math.min(
+        vw < 640 ? 0.8 : 0.92,
+        maxWidthScale,
+        Math.max(0.56, heroHeightLimit / baseHeight)
       );
-      const carrierY = vw < 640 ? -(vh * 0.18) : -(vh * 0.16);
-      const tabletopY = vw < 640 ? -(vh * 0.15) : -(vh * 0.13);
-      return { mobileScale, carrierY, tabletopY };
+      const activeHeightLimit = Math.max(280, vh - 112);
+      const activeScale = Math.min(
+        vw < 640 ? 0.96 : 1.06,
+        maxWidthScale,
+        Math.max(0.66, activeHeightLimit / baseHeight)
+      );
+      const heroY = vw < 640 ? -(vh * 0.13) : -(vh * 0.11);
+      const activeY = vh < 640 ? 22 : 28;
+      const tabletopY = vh < 640 ? 26 : 32;
+      return { heroScale, activeScale, heroY, activeY, tabletopY };
     };
 
     const buildMonolithTimeline = (isDesktop) => {
       const { desktopBaseScale, desktopY, tabletopY } = getDesktopMetrics();
-      const { mobileScale, carrierY, tabletopY: mobileTabletopY } = getMobileMetrics();
-      const baseScale = isDesktop ? desktopBaseScale : mobileScale;
+      const {
+        heroScale,
+        activeScale,
+        heroY,
+        activeY,
+        tabletopY: mobileTabletopY
+      } = getMobileMetrics();
+      const initialScale = isDesktop ? desktopBaseScale : heroScale;
+      const midScale = isDesktop ? desktopBaseScale : activeScale;
 
       if (isDesktop) {
         gsap.set(carrier, { x: getDesktopOffsetX(), y: desktopY });
       } else {
-        gsap.set(carrier, { x: 0, y: carrierY });
+        gsap.set(carrier, { x: 0, y: heroY });
       }
 
       beats.forEach((beatEl, idx) => {
@@ -331,7 +338,7 @@ export default function Home() {
         rotateY: isDesktop ? -14 : -10,
         rotateX: isDesktop ? 6 : 5,
         rotateZ: isDesktop ? -1 : 0,
-        scale: baseScale,
+        scale: initialScale,
         transformOrigin: 'center center'
       });
 
@@ -370,19 +377,32 @@ export default function Home() {
       tl.to(beats[0], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.14)
         .to(beatInners[0], { y: -16, ease: 'sine.inOut', duration: 0.06 }, 0.14)
         .to(beats[1], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.075 }, 0.175)
-        .to(beatInners[1], { y: 0, ease: 'power2.out', duration: 0.075 }, 0.175)
-        .to(
-          assembly,
+        .to(beatInners[1], { y: 0, ease: 'power2.out', duration: 0.075 }, 0.175);
+
+      if (!isDesktop) {
+        tl.to(
+          carrier,
           {
-            rotateY: isDesktop ? -4 : -2,
-            rotateX: 2,
-            rotateZ: 0,
-            scale: baseScale * 1.07,
+            y: activeY,
             ease: 'power2.inOut',
             duration: 0.13
           },
           0.14
-        )
+        );
+      }
+
+      tl.to(
+        assembly,
+        {
+          rotateY: isDesktop ? -4 : -2,
+          rotateX: 2,
+          rotateZ: 0,
+          scale: isDesktop ? desktopBaseScale * 1.07 : midScale * 1.04,
+          ease: 'power2.inOut',
+          duration: 0.13
+        },
+        0.14
+      )
         .to(scanner, { autoAlpha: 1, duration: 0.025 }, 0.18)
         .fromTo(
           scanner,
@@ -418,7 +438,7 @@ export default function Home() {
             rotateY: isDesktop ? 12 : 6,
             rotateX: 6,
             rotateZ: 0,
-            scale: baseScale,
+            scale: midScale,
             ease: 'sine.inOut',
             duration: 0.19
           },
@@ -454,7 +474,7 @@ export default function Home() {
             rotateX: isDesktop ? 56 : 44,
             rotateY: 0,
             rotateZ: isDesktop ? -6 : -4,
-            scale: baseScale * (isDesktop ? 0.85 : 0.92),
+            scale: midScale * (isDesktop ? 0.85 : 0.92),
             ease: 'power2.inOut',
             duration: 0.16
           },
@@ -466,7 +486,7 @@ export default function Home() {
         tl.to(holoGrid, { autoAlpha: 1, scale: 1, ease: 'power2.out', duration: 0.09 }, 0.79);
       }
 
-      const targetZ = isDesktop ? [48, 76, 70, 62] : [30, 50, 44, 38];
+      const targetZ = isDesktop ? [48, 76, 70, 62] : [28, 46, 40, 34];
       validHoloNodes.forEach((nodeEl, idx) => {
         tl.to(
           nodeEl,
@@ -563,12 +583,12 @@ export default function Home() {
     mm.add('(prefers-reduced-motion: reduce)', () => {
       const isDesktop = window.innerWidth >= 1024;
       const { desktopBaseScale, desktopY } = getDesktopMetrics();
-      const { mobileScale, carrierY } = getMobileMetrics();
+      const { heroScale, activeScale, heroY, activeY } = getMobileMetrics();
 
       if (isDesktop) {
         gsap.set(carrier, { x: getDesktopOffsetX(), y: desktopY });
       } else {
-        gsap.set(carrier, { x: 0, y: carrierY });
+        gsap.set(carrier, { x: 0, y: heroY });
       }
 
       if (surfaceCards.length > 0) {
@@ -590,7 +610,7 @@ export default function Home() {
         rotateY: 0,
         rotateX: 0,
         rotateZ: 0,
-        scale: isDesktop ? desktopBaseScale : mobileScale,
+        scale: isDesktop ? desktopBaseScale : heroScale,
         transformOrigin: 'center center'
       });
 
@@ -620,8 +640,15 @@ export default function Home() {
         }
       });
 
+      reducedTl.to(beats[0], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.16);
+
+      if (!isDesktop) {
+        reducedTl
+          .to(carrier, { y: activeY, duration: 0.06 }, 0.16)
+          .to(assembly, { scale: activeScale, duration: 0.06 }, 0.16);
+      }
+
       reducedTl
-        .to(beats[0], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.16)
         .to(beats[1], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.06 }, 0.22)
         .to(beats[1], { autoAlpha: 0, pointerEvents: 'none', duration: 0.06 }, 0.44)
         .to(beats[2], { autoAlpha: 1, pointerEvents: 'auto', duration: 0.06 }, 0.5)
@@ -698,7 +725,6 @@ export default function Home() {
             </div>
 
             {MONOLITH_BEATS.map((beat, idx) => {
-              const BadgeIcon = beat.icon;
               const CalloutIcon = beat.calloutIcon;
               const badgeClasses =
                 beat.badgeVariant === 'peach'
@@ -709,6 +735,11 @@ export default function Home() {
               const desktopPositionClass = isTabletopTop
                 ? 'lg:top-[92px] lg:bottom-auto lg:left-1/2 lg:-translate-x-1/2 lg:w-full lg:max-w-[680px] z-30'
                 : 'lg:inset-y-0 lg:h-full lg:left-10 xl:left-16 lg:translate-x-0 lg:w-[42%] lg:max-w-[460px] lg:flex lg:flex-row lg:items-center lg:pt-16 z-20';
+              const mobileVisibilityClass = beat.isHero
+                ? ''
+                : isTabletopTop
+                  ? 'hidden lg:block'
+                  : 'hidden lg:flex';
 
               const badgeAlignClass = isTabletopTop ? 'mx-auto' : 'mx-auto lg:mx-0';
               const copyAlignClass = isTabletopTop ? 'mx-auto max-w-xl' : 'mx-auto lg:mx-0 max-w-md';
@@ -720,7 +751,7 @@ export default function Home() {
                   ref={(el) => {
                     beatRefs.current[idx] = el;
                   }}
-                  className={`absolute w-[92%] sm:w-[86%] bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 ${desktopPositionClass} ${
+                  className={`${mobileVisibilityClass} absolute w-[92%] sm:w-[86%] bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 ${desktopPositionClass} ${
                     idx === 0 ? 'pointer-events-auto' : 'pointer-events-none opacity-0'
                   }`}
                 >
@@ -731,9 +762,8 @@ export default function Home() {
                     className={`w-full flex flex-col justify-center text-center ${innerAlignClass} rounded-2xl p-3.5 sm:p-5 lg:p-0 bg-white dark:bg-[#131724] lg:bg-transparent dark:lg:bg-transparent border border-[#E2E5F0] dark:border-[#23293D] lg:border-0 will-change-transform`}
                   >
                     <div
-                      className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold tracking-wider uppercase ${badgeClasses} mb-2 sm:mb-4 w-fit ${badgeAlignClass}`}
+                      className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold tracking-wider uppercase ${badgeClasses} mb-2 sm:mb-4 w-fit ${badgeAlignClass}`}
                     >
-                      <BadgeIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>{beat.badge}</span>
                     </div>
 
@@ -782,13 +812,15 @@ export default function Home() {
                       </>
                     )}
 
-                    {CalloutIcon && beat.calloutText && (
+                    {beat.calloutText && (
                       <div className="mt-3 sm:mt-5 flex items-start gap-2.5 sm:gap-3 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-2.5 sm:p-3 max-w-md mx-auto lg:mx-0 text-left shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-                        <CalloutIcon
-                          className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-0.5"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
+                        {CalloutIcon && (
+                          <CalloutIcon
+                            className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0 mt-0.5"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        )}
                         <p className="font-sans text-[11px] sm:text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-snug sm:leading-relaxed">
                           <strong className="text-[#111322] dark:text-[#F4F6FB] font-semibold">
                             {beat.calloutLabel}
@@ -811,8 +843,7 @@ export default function Home() {
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 mb-3">
-              <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <div className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 mb-3">
               <span>THE PLATFORM ARCHITECTURE</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
@@ -828,9 +859,8 @@ export default function Home() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
-                      <UploadCloud className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>01 &middot; INGESTION STUDIO</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                      01 &middot; INGESTION STUDIO
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-[#6E748F] dark:text-[#7A819E]">
                       PDF &middot; 5 MB LIMIT
@@ -850,9 +880,8 @@ export default function Home() {
                       <UploadCloud className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                       <span>resume_2026.pdf &middot; 1.4 MB</span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#8C3F24] dark:text-[#F5B69E]">
-                      <SlidersHorizontal className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>VOICE CALIBRATION</span>
+                    <span className="font-mono text-[10px] font-semibold text-[#8C3F24] dark:text-[#F5B69E]">
+                      VOICE CALIBRATION
                     </span>
                   </div>
 
@@ -890,9 +919,8 @@ export default function Home() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
-                      <MessageSquare className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>02 &middot; PUBLIC RECRUITER CHAT</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
+                      02 &middot; PUBLIC RECRUITER CHAT
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-[#6E748F] dark:text-[#7A819E]">
                       NO LOGIN REQUIRED
@@ -925,9 +953,8 @@ export default function Home() {
                         Leadership Scope
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 font-mono text-[10px] font-semibold">
-                      <FileCheck2 className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Verified Credentials</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 font-mono text-[10px] font-semibold">
+                      Verified Credentials
                     </span>
                   </div>
                 </div>
@@ -941,9 +968,8 @@ export default function Home() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
-                      <QrCode className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>03 &middot; RECRUITER ACCESS PASS</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                      03 &middot; RECRUITER ACCESS PASS
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-[#6E748F] dark:text-[#7A819E]">
                       PRINT &amp; DIGITAL PASS
@@ -1005,9 +1031,8 @@ export default function Home() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
-                      <Printer className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>04 &middot; COMMAND CENTER &amp; A4 STUDIO</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
+                      04 &middot; COMMAND CENTER &amp; A4 STUDIO
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-[#6E748F] dark:text-[#7A819E]">
                       SYNCED ARCHIVE
@@ -1023,9 +1048,8 @@ export default function Home() {
 
                 <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-4 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0]" />
-                      <span>ACTIVE TWIN</span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
+                      ACTIVE TWIN
                     </span>
                     <span className="font-mono text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] tabular-nums">
                       24 Inquiries &middot; 3 Stored Twins
@@ -1060,6 +1084,66 @@ export default function Home() {
         </div>
       </section>
 
+      <section
+        aria-label="Real-world hiring context"
+        className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-5 space-y-5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C3F24] dark:text-[#F5B69E]">
+                01 / REAL-WORLD HIRING CONTEXT
+              </p>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-tight">
+                Built for the 90 seconds a hiring manager actually has.
+              </h2>
+              <p className="font-sans text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                Recruiters rarely have time to decode dense bullet lists across dozens of tabs. Share a single verified link or scannable QR pass so hiring teams can inspect your real architecture decisions, project impact, and technical depth on their own schedule.
+              </p>
+
+              <dl className="pt-1 border-t border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D]">
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                    ACCESS MODEL
+                  </dt>
+                  <dd className="font-sans text-xs sm:text-sm font-medium text-[#111322] dark:text-[#F4F6FB] sm:text-right">
+                    Zero-login public link (/twin/:slug) &amp; QR pass
+                  </dd>
+                </div>
+                <div className="py-3.5 pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                    RESPONSE DISCIPLINE
+                  </dt>
+                  <dd className="font-sans text-xs sm:text-sm font-medium text-[#111322] dark:text-[#F4F6FB] sm:text-right">
+                    Strictly cited from your uploaded 5 MB PDF
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="lg:col-span-7">
+              <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#131724] shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+                <div className="aspect-[16/9] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#131724]">
+                  <img
+                    src="/images/home-hiring-context.png"
+                    width={1600}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                    alt="Minimalist sunlit desk with a laptop showing a clean recruiter review interface beside a printed resume and access card"
+                    className="w-full h-full object-cover dark:brightness-[0.88] dark:contrast-[1.06]"
+                  />
+                </div>
+                <figcaption className="px-4 py-3 border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#6E748F] dark:text-[#7A819E]">
+                  <span>FIG 01 &mdash; ZERO-LOGIN RECRUITER REVIEW</span>
+                  <span>/TWIN/:SLUG</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 lg:py-28">
           <section className="overflow-x-clip">
@@ -1070,8 +1154,7 @@ export default function Home() {
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="text-center max-w-2xl mx-auto"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] border border-[#E2E5F0] dark:border-[#23293D] mb-4">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] border border-[#E2E5F0] dark:border-[#23293D] mb-4">
                 <span>THE PARADIGM SHIFT</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
@@ -1108,12 +1191,7 @@ export default function Home() {
                   <ul className="mt-6 space-y-4">
                     {COMPARISON_LEFT_FRICTION.map((text, idx) => (
                       <li key={idx} className="flex items-start gap-3">
-                        <div
-                          aria-hidden="true"
-                          className="w-5 h-5 rounded-full bg-[#EEF0F8] text-[#6E748F] border border-[#E2E5F0] dark:bg-[#1B2032] dark:text-[#7A819E] dark:border-[#23293D] flex items-center justify-center shrink-0 mt-0.5"
-                        >
-                          <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                        </div>
+                        <X className="w-4 h-4 shrink-0 mt-0.5 text-[#6E748F] dark:text-[#7A819E]" strokeWidth={1.75} aria-hidden="true" />
                         <span className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-snug">
                           {text}
                         </span>
@@ -1148,12 +1226,7 @@ export default function Home() {
                   <ul className="mt-6 space-y-4">
                     {COMPARISON_RIGHT_ADVANTAGE.map((text, idx) => (
                       <li key={idx} className="flex items-start gap-3">
-                        <div
-                          aria-hidden="true"
-                          className="w-5 h-5 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 flex items-center justify-center shrink-0 mt-0.5"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                        </div>
+                        <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={2} aria-hidden="true" />
                         <span className="font-sans text-xs sm:text-sm text-[#111322] dark:text-[#F4F6FB] leading-snug font-medium">
                           {text}
                         </span>
@@ -1164,14 +1237,78 @@ export default function Home() {
               </motion.div>
             </div>
           </section>
+        </div>
+      </div>
 
+      <section
+        aria-label="Print and digital parity"
+        className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#131724] shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#131724]">
+                  <img
+                    src="/images/home-print-craft.png"
+                    width={1200}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                    alt="Overhead studio view of layered heavyweight cotton A4 sheets with subtle grid margins beside a deep indigo folder and matte black technical pen"
+                    className="w-full h-full object-cover dark:brightness-[0.88] dark:contrast-[1.06]"
+                  />
+                </div>
+                <figcaption className="px-4 py-3 border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#6E748F] dark:text-[#7A819E]">
+                  <span>FIG 02 &mdash; LIVE A4 PRINT DISCIPLINE</span>
+                  <span>CLASSIC &amp; MODERN TEMPLATES</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div className="lg:col-span-6 order-1 lg:order-2 space-y-5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C3F24] dark:text-[#F5B69E]">
+                02 / PRINT &amp; DIGITAL PARITY
+              </p>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight leading-tight">
+                Interactive online. Uncompromising on A4 paper.
+              </h2>
+              <p className="font-sans text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                Traditional ATS pipelines still demand a clean PDF. Edit your executive summary, highlights, and accent palette once, and export print-calibrated A4 sheets that stay in complete sync with your live Digital Twin.
+              </p>
+
+              <dl className="pt-1 border-t border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D]">
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                    TYPOGRAPHIC TEMPLATES
+                  </dt>
+                  <dd className="font-sans text-xs sm:text-sm font-medium text-[#111322] dark:text-[#F4F6FB] sm:text-right">
+                    Classic executive &amp; Modern split A4 layouts
+                  </dd>
+                </div>
+                <div className="py-3.5 pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4">
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                    LIVE SYNC
+                  </dt>
+                  <dd className="font-sans text-xs sm:text-sm font-medium text-[#111322] dark:text-[#F4F6FB] sm:text-right">
+                    Edits update both printable PDF and live twin
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-24">
           <motion.section
             aria-label="Get started with Digital Twin"
             initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-20 sm:mt-28 mb-4 rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
+            className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
           >
             <div className="max-w-xl">
               <span className="text-xs font-mono font-bold tracking-widest text-[#F5B69E] uppercase mb-2.5 block">

@@ -13,11 +13,8 @@ import {
   Check,
   Trash2,
   UploadCloud,
-  Layers,
   AlertCircle,
   Loader2,
-  Briefcase,
-  GraduationCap,
   ShieldAlert,
 } from 'lucide-react';
 import api from '../services/api';
@@ -552,18 +549,12 @@ export default function History() {
                 Active Workspace
               </span>
               {activeTwinDisplay ? (
-                <div className="mt-1.5 flex items-center gap-2 min-w-0">
-                  <span
-                    aria-hidden="true"
-                    className="w-2 h-2 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] shrink-0"
-                  />
-                  <span
-                    title={activeTwinSlug || undefined}
-                    className="font-sans text-sm font-semibold text-[#111322] dark:text-[#F4F6FB] truncate"
-                  >
-                    {activeTwinDisplay}
-                  </span>
-                </div>
+                <p
+                  title={activeTwinSlug || undefined}
+                  className="mt-1.5 font-sans text-sm font-semibold text-[#111322] dark:text-[#F4F6FB] truncate"
+                >
+                  {activeTwinDisplay}
+                </p>
               ) : (
                 <p className="mt-1.5 font-mono text-xs text-[#6E748F] dark:text-[#7A819E]">
                   None selected
@@ -714,9 +705,6 @@ export default function History() {
             </div>
           ) : twins.length === 0 && hasActiveFilters ? (
             <div className="rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] p-8 sm:p-12 text-center space-y-4">
-              <div className="w-11 h-11 rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] flex items-center justify-center mx-auto">
-                <Search className="w-5 h-5 text-[#6E748F] dark:text-[#7A819E]" strokeWidth={1.75} aria-hidden="true" />
-              </div>
               <div className="space-y-1.5 max-w-md mx-auto">
                 <h2 className="font-display font-bold text-xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                   No Matching Resumes Found
@@ -735,9 +723,6 @@ export default function History() {
             </div>
           ) : twins.length === 0 ? (
             <div className="rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] p-8 sm:p-14 text-center space-y-5 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-              <div className="w-12 h-12 rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] flex items-center justify-center mx-auto">
-                <Layers className="w-5 h-5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-              </div>
               <div className="space-y-2 max-w-md mx-auto">
                 <h2 className="font-display font-bold text-2xl text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                   Your archive is ready for its first resume.
@@ -791,11 +776,7 @@ export default function History() {
                         </span>
 
                         {isActiveTwin && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
-                            <span
-                              aria-hidden="true"
-                              className="w-1.5 h-1.5 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0]"
-                            />
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
                             Active Twin
                           </span>
                         )}
@@ -815,17 +796,14 @@ export default function History() {
                         <span>Updated {formatShortDate(twin.updatedAt)}</span>
                         <span className="hidden sm:inline">Uploaded {formatShortDate(twin.createdAt)}</span>
                         <span
-                          className={`inline-flex items-center gap-1 font-semibold tabular-nums ${
+                          className={`font-semibold tabular-nums ${
                             conversationCount > 0
                               ? 'text-[#2D295E] dark:text-[#8DB9F0]'
                               : 'text-[#6E748F] dark:text-[#7A819E]'
                           }`}
                         >
-                          <MessageSquare className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <span>
-                            {conversationCount} recruiter{' '}
-                            {conversationCount === 1 ? 'inquiry' : 'inquiries'}
-                          </span>
+                          {conversationCount} recruiter{' '}
+                          {conversationCount === 1 ? 'inquiry' : 'inquiries'}
                         </span>
                       </div>
                     </div>
@@ -869,22 +847,21 @@ export default function History() {
                           )}
 
                           {(experienceCount > 0 || educationCount > 0) && (
-                            <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#6E748F] dark:text-[#7A819E] pt-0.5">
+                            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#6E748F] dark:text-[#7A819E] pt-0.5 tabular-nums">
                               {experienceCount > 0 && (
-                                <span className="inline-flex items-center gap-1.5">
-                                  <Briefcase className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                                  <span className="tabular-nums">
-                                    {experienceCount} {experienceCount === 1 ? 'role' : 'roles'}
-                                  </span>
+                                <span>
+                                  {experienceCount} {experienceCount === 1 ? 'role' : 'roles'}
+                                </span>
+                              )}
+                              {experienceCount > 0 && educationCount > 0 && (
+                                <span aria-hidden="true" className="text-[#CFD4E6] dark:text-[#323A54]">
+                                  &middot;
                                 </span>
                               )}
                               {educationCount > 0 && (
-                                <span className="inline-flex items-center gap-1.5">
-                                  <GraduationCap className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                                  <span className="tabular-nums">
-                                    {educationCount}{' '}
-                                    {educationCount === 1 ? 'credential' : 'credentials'}
-                                  </span>
+                                <span>
+                                  {educationCount}{' '}
+                                  {educationCount === 1 ? 'credential' : 'credentials'}
                                 </span>
                               )}
                             </div>
@@ -1013,13 +990,8 @@ export default function History() {
                   className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-6 shadow-[0_24px_56px_-16px_rgba(17,19,34,0.22)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.75)] space-y-5 outline-none"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <div
-                        aria-hidden="true"
-                        className="w-10 h-10 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center shrink-0"
-                      >
-                        <ShieldAlert className="w-5 h-5 text-rose-700 dark:text-rose-300" strokeWidth={1.75} />
-                      </div>
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <ShieldAlert className="w-5 h-5 shrink-0 mt-1 text-[#8C3F24] dark:text-[#F5B69E]" strokeWidth={1.75} aria-hidden="true" />
                       <div className="min-w-0">
                         <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-rose-700 dark:text-rose-300 block">
                           Permanent Removal

@@ -890,9 +890,8 @@ const ResumeBuilder = () => {
           </div>
           {hasEdits && (
             <div className="flex items-center">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E]" />
-                <span>Unsaved edits</span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                Unsaved edits
               </span>
             </div>
           )}
@@ -910,27 +909,25 @@ const ResumeBuilder = () => {
               type="button"
               onClick={() => setTemplate('modern')}
               aria-pressed={template === 'modern'}
-              className={`py-2.5 px-3.5 rounded-xl border text-left font-sans font-medium text-xs transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${
+              className={`py-2.5 px-3.5 rounded-xl border text-left font-sans font-medium text-xs transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${
                 template === 'modern'
                   ? 'border-[#2D295E] dark:border-[#8DB9F0] bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-sm'
                   : 'border-[#E2E5F0] bg-[#EEF0F8] text-[#111322] dark:border-[#23293D] dark:bg-[#1B2032] dark:text-[#A3A9C2] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] dark:hover:bg-[#232940] dark:hover:border-[#323A54]'
               }`}
             >
-              <span>Modern (Executive Theme)</span>
-              {template === 'modern' && <Check className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+              Modern (Executive Theme)
             </button>
             <button
               type="button"
               onClick={() => setTemplate('classic')}
               aria-pressed={template === 'classic'}
-              className={`py-2.5 px-3.5 rounded-xl border text-left font-sans font-medium text-xs transition-all duration-150 ease-out active:scale-[0.98] flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${
+              className={`py-2.5 px-3.5 rounded-xl border text-left font-sans font-medium text-xs transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724] ${
                 template === 'classic'
                   ? 'border-[#2D295E] dark:border-[#8DB9F0] bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-sm'
                   : 'border-[#E2E5F0] bg-[#EEF0F8] text-[#111322] dark:border-[#23293D] dark:bg-[#1B2032] dark:text-[#A3A9C2] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] dark:hover:bg-[#232940] dark:hover:border-[#323A54]'
               }`}
             >
-              <span>Classic (Minimalist)</span>
-              {template === 'classic' && <Check className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+              Classic (Minimalist)
             </button>
           </div>
         </div>
@@ -1188,9 +1185,8 @@ const ResumeBuilder = () => {
           <span>Download PDF</span>
         </button>
 
-        <div className="mt-3 bg-[#EEF0F8] dark:bg-[#1B2032] rounded-xl p-3 flex items-start gap-2.5 text-xs text-[#4E536B] dark:text-[#A3A9C2] print:hidden border border-[#E2E5F0] dark:border-[#23293D]">
-          <Printer className="w-4 h-4 shrink-0 text-[#2D295E] dark:text-[#8DB9F0] mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-          <span className="leading-relaxed">
+        <div className="mt-3 bg-[#EEF0F8] dark:bg-[#1B2032] rounded-xl p-3 text-xs text-[#4E536B] dark:text-[#A3A9C2] print:hidden border border-[#E2E5F0] dark:border-[#23293D]">
+          <span className="leading-relaxed block">
             Recommended print setting: Margins: None &amp; Background Graphics: Enabled
           </span>
         </div>
@@ -1271,16 +1267,17 @@ const ResumeBuilder = () => {
             <button
               type="button"
               onClick={() => setIsEditDrawerOpen(true)}
-              aria-label="Edit Resume Content"
+              aria-label={hasEdits ? 'Edit Resume Content (Unsaved edits)' : 'Edit Resume Content'}
               aria-expanded={isEditDrawerOpen}
               aria-controls="quick-edit-drawer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] rounded-xl text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] shadow-xs transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#131724] border rounded-xl text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] shadow-xs transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                hasEdits
+                  ? 'border-[#D98263]/60 dark:border-[#F5B69E]/50 hover:border-[#D98263] dark:hover:border-[#F5B69E]'
+                  : 'border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54]'
+              }`}
             >
               <Pencil className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-              <span>Edit</span>
-              {hasEdits && (
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E]" />
-              )}
+              <span>{hasEdits ? 'Edit · Unsaved' : 'Edit'}</span>
             </button>
           </div>
         </div>
@@ -1323,27 +1320,25 @@ const ResumeBuilder = () => {
             type="button"
             onClick={() => setTemplate('modern')}
             aria-pressed={template === 'modern'}
-            className={`min-h-[44px] px-2.5 xs:px-3.5 py-2 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out active:scale-95 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+            className={`min-h-[44px] px-2.5 xs:px-3.5 py-2 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out active:scale-95 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
               template === 'modern'
                 ? 'bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-xs'
                 : 'text-[#4E536B] dark:text-[#7A819E] hover:text-[#111322] dark:hover:text-[#F4F6FB]'
             }`}
           >
-            {template === 'modern' && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-            <span>Modern</span>
+            Modern
           </button>
           <button
             type="button"
             onClick={() => setTemplate('classic')}
             aria-pressed={template === 'classic'}
-            className={`min-h-[44px] px-2.5 xs:px-3.5 py-2 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out active:scale-95 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+            className={`min-h-[44px] px-2.5 xs:px-3.5 py-2 rounded-xl text-xs font-sans font-semibold transition-all duration-150 ease-out active:scale-95 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
               template === 'classic'
                 ? 'bg-[#2D295E] text-white dark:bg-[#8DB9F0] dark:text-[#0B0E17] shadow-xs'
                 : 'text-[#4E536B] dark:text-[#7A819E] hover:text-[#111322] dark:hover:text-[#F4F6FB]'
             }`}
           >
-            {template === 'classic' && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-            <span>Classic</span>
+            Classic
           </button>
         </div>
 
@@ -1410,19 +1405,15 @@ const ResumeBuilder = () => {
             >
               <div className="p-4 sm:p-5 border-b border-[#E2E5F0] dark:border-[#23293D] flex items-start justify-between gap-2">
                 <div className="min-w-0 space-y-1.5">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Pencil className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <h2
-                      id="quick-edit-drawer-title"
-                      className="font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB] truncate"
-                    >
-                      Quick Edit Resume
-                    </h2>
-                  </div>
+                  <h2
+                    id="quick-edit-drawer-title"
+                    className="font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB] truncate"
+                  >
+                    Quick Edit Resume
+                  </h2>
                   {hasEdits && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
-                      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E]" />
-                      <span>Unsaved edits</span>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                      Unsaved edits
                     </span>
                   )}
                 </div>

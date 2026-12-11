@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { SlidersHorizontal } from 'lucide-react';
 import gsap from 'gsap';
 
 const TONE_POSTURES = {
@@ -242,9 +241,8 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
 
             <div className="rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] p-2.5 sm:p-3 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5 min-w-0">
-                <span className="inline-flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] shrink-0">
-                  <SlidersHorizontal className="w-2.5 h-2.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} />
-                  <span>Voice Calibration</span>
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                  Voice Calibration
                 </span>
                 <span className="font-mono text-[10px] font-semibold bg-[#FFF1EB] text-[#8C3F24] border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 px-2 py-0.5 rounded-xl border break-words max-w-full">
                   {tone}

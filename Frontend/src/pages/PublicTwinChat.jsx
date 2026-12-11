@@ -16,13 +16,9 @@ import {
   ArrowLeft,
   FileCheck2,
   AlertCircle,
-  HelpCircle,
   Loader2,
   ArrowDown,
-  ArrowUpRight,
   X,
-  Briefcase,
-  GraduationCap,
   RotateCcw,
   RefreshCw,
   Home
@@ -836,9 +832,7 @@ export default function PublicTwinChat() {
           </div>
         ) : twinError ? (
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4 max-w-md mx-auto">
-            <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center text-[#8C3F24] dark:text-[#F5B69E] shadow-sm">
-              <AlertCircle className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
-            </div>
+            <AlertCircle className="w-6 h-6 text-[#8C3F24] dark:text-[#F5B69E] mx-auto" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <h2 className="text-lg font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 {twinError.title || 'Digital Twin Unavailable'}
@@ -893,15 +887,8 @@ export default function PublicTwinChat() {
                 onScroll={handleChatScroll}
                 className="flex-1 overflow-y-auto scroll-smooth space-y-5 px-4 sm:px-6 py-4"
               >
-                <div className="flex items-center gap-2 pb-2.5 border-b border-[#E2E5F0] dark:border-[#23293D] text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E]">
-                  <FileCheck2
-                    className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">
-                    RESUME-GROUNDED SESSION &middot; ANSWERS CITED FROM VERIFIED DOCUMENT
-                  </span>
+                <div className="pb-2.5 border-b border-[#E2E5F0] dark:border-[#23293D] text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] truncate">
+                  RESUME-GROUNDED SESSION &middot; ANSWERS CITED FROM VERIFIED DOCUMENT
                 </div>
                 <AnimatePresence initial={false}>
                   {messages.map((msg) => {
@@ -1105,9 +1092,8 @@ export default function PublicTwinChat() {
 
             <div role="region" aria-label="Message composer" className="shrink-0 overflow-visible border-t border-[#E2E5F0] dark:border-[#23293D] px-4 sm:px-6 pt-3 pb-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2">
               <div>
-                <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-1.5 flex items-center gap-1.5">
-                  <HelpCircle className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Suggested Recruiter Inquiries</span>
+                <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-1.5">
+                  Suggested Recruiter Inquiries
                 </span>
 
                 <div
@@ -1144,7 +1130,6 @@ export default function PublicTwinChat() {
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <span className="block truncate min-w-0">{q}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-[#2D295E] dark:text-[#8DB9F0] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     ))}
                   </div>
@@ -1273,9 +1258,8 @@ export default function PublicTwinChat() {
                         <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1.5">
                           Persona Speaking Tone
                         </span>
-                        <span className="inline-flex items-center gap-1.5 max-w-full bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 text-xs font-mono font-medium px-2.5 py-1 rounded-md break-words [overflow-wrap:anywhere]">
-                          <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E] shrink-0" />
-                          <span>{twinData.tone} Tone</span>
+                        <span className="inline-flex items-center max-w-full bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 text-xs font-mono font-medium px-2.5 py-1 rounded-md break-words [overflow-wrap:anywhere]">
+                          {twinData.tone} Tone
                         </span>
                       </div>
                     )}
@@ -1300,9 +1284,8 @@ export default function PublicTwinChat() {
                 )}
                 {verifiedExperience.length > 0 && (
                   <div className="py-4">
-                    <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] flex items-center gap-1.5 mb-3">
-                      <Briefcase className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Experience ({verifiedExperience.length})</span>
+                    <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-3">
+                      Experience ({verifiedExperience.length})
                     </span>
                     <div className="pl-3.5 border-l border-[#E2E5F0] dark:border-[#23293D] space-y-4">
                       {verifiedExperience.map((exp, idx) => (
@@ -1338,9 +1321,8 @@ export default function PublicTwinChat() {
                 )}
                 {verifiedEducation.length > 0 && (
                   <div className="py-4">
-                    <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] flex items-center gap-1.5 mb-2.5">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Education ({verifiedEducation.length})</span>
+                    <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2.5">
+                      Education ({verifiedEducation.length})
                     </span>
                     <div className="divide-y divide-[#E2E5F0] dark:divide-[#23293D]">
                       {verifiedEducation.map((edu, idx) => (
@@ -1370,10 +1352,7 @@ export default function PublicTwinChat() {
                 )}
               </div>
               <div className="px-5 py-3.5 border-t border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E748F] dark:text-[#7A819E]">
-                <div className="flex items-center gap-2 min-w-0">
-                  <FileCheck2 className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="truncate font-sans">Grounded in Verified Candidate Resume</span>
-                </div>
+                <span className="truncate font-sans min-w-0">Grounded in Verified Candidate Resume</span>
                 {twinData?.publicSlug && (
                   <span className="font-mono text-[10px] text-[#2D295E] dark:text-[#8DB9F0] break-all min-w-0">
                     {twinData.publicSlug}
