@@ -9,12 +9,13 @@ import {
   UploadCloud,
   X
 } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MarketingLayout from '../components/MarketingLayout';
 import HomeTransformStage3D from '../components/HomeTransformStage3D';
+import { ScrollReveal, StaggerItem } from '../components/MotionReveal';
 import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
 
 const HeroScene3D = lazy(() => import('../components/HeroScene3D'));
@@ -1090,7 +1091,11 @@ export default function Home() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
+            <ScrollReveal
+              className="lg:col-span-5 min-w-0"
+              innerClassName="space-y-5"
+              distance={22}
+            >
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C3F24] dark:text-[#F5B69E]">
                 01 / REAL-WORLD HIRING CONTEXT
               </p>
@@ -1119,9 +1124,9 @@ export default function Home() {
                   </dd>
                 </div>
               </dl>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-7">
+            <ScrollReveal className="lg:col-span-7 min-w-0" delay={0.1} distance={22}>
               <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#131724] shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#131724]">
                   <img
@@ -1139,7 +1144,7 @@ export default function Home() {
                   <span>/TWIN/:SLUG</span>
                 </figcaption>
               </figure>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -1147,13 +1152,7 @@ export default function Home() {
       <div className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 lg:py-28">
           <section className="overflow-x-clip">
-            <motion.div
-              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="text-center max-w-2xl mx-auto"
-            >
+            <ScrollReveal className="text-center max-w-2xl mx-auto" distance={20}>
               <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider bg-[#EEF0F8] dark:bg-[#1B2032] text-[#2D295E] dark:text-[#8DB9F0] border border-[#E2E5F0] dark:border-[#23293D] mb-4">
                 <span>THE PARADIGM SHIFT</span>
               </div>
@@ -1163,78 +1162,80 @@ export default function Home() {
               <p className="font-sans text-sm sm:text-base text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-3.5">
                 Modern engineering impact is too complex for two flat pages. See how a conversational 3D proxy replaces static document friction.
               </p>
-            </motion.div>
+            </ScrollReveal>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12 sm:mt-16 items-stretch">
-              <motion.div
-                initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
+              <StaggerItem
+                index={0}
+                className="h-full min-w-0"
+                innerClassName="h-full"
+                distance={22}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
-                    <div className="min-w-0">
-                      <h3 className="font-display font-bold text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                        Static PDF Resume
-                      </h3>
-                      <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] mt-0.5">
-                        Traditional flat paper artifact
-                      </p>
+                <div className="h-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
+                      <div className="min-w-0">
+                        <h3 className="font-display font-bold text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                          Static PDF Resume
+                        </h3>
+                        <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] mt-0.5">
+                          Traditional flat paper artifact
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D] shrink-0">
+                        PASSIVE
+                      </span>
                     </div>
-                    <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D] shrink-0">
-                      PASSIVE
-                    </span>
+
+                    <ul className="mt-6 space-y-4">
+                      {COMPARISON_LEFT_FRICTION.map((text, idx) => (
+                        <li key={idx} className="flex items-start gap-3">
+                          <X className="w-4 h-4 shrink-0 mt-0.5 text-[#6E748F] dark:text-[#7A819E]" strokeWidth={1.75} aria-hidden="true" />
+                          <span className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-snug">
+                            {text}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-
-                  <ul className="mt-6 space-y-4">
-                    {COMPARISON_LEFT_FRICTION.map((text, idx) => (
-                      <li key={idx} className="flex items-start gap-3">
-                        <X className="w-4 h-4 shrink-0 mt-0.5 text-[#6E748F] dark:text-[#7A819E]" strokeWidth={1.75} aria-hidden="true" />
-                        <span className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-snug">
-                          {text}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-              </motion.div>
+              </StaggerItem>
 
-              <motion.div
-                initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="bg-white dark:bg-[#131724] border-2 border-[#2D295E]/40 dark:border-[#8DB9F0]/45 rounded-2xl p-6 sm:p-8 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] flex flex-col justify-between relative overflow-hidden"
+              <StaggerItem
+                index={1}
+                className="h-full min-w-0"
+                innerClassName="h-full"
+                distance={22}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
-                    <div className="min-w-0">
-                      <h3 className="font-display font-bold text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                        Digital Twin Proxy
-                      </h3>
-                      <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] mt-0.5">
-                        Autonomous interactive representation
-                      </p>
+                <div className="h-full bg-white dark:bg-[#131724] border-2 border-[#2D295E]/40 dark:border-[#8DB9F0]/45 rounded-2xl p-6 sm:p-8 shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] flex flex-col justify-between relative overflow-hidden">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
+                      <div className="min-w-0">
+                        <h3 className="font-display font-bold text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                          Digital Twin Proxy
+                        </h3>
+                        <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] mt-0.5">
+                          Autonomous interactive representation
+                        </p>
+                      </div>
+                      <span className="text-[10px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 shrink-0">
+                        RECOMMENDED
+                      </span>
                     </div>
-                    <span className="text-[10px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 shrink-0">
-                      RECOMMENDED
-                    </span>
-                  </div>
 
-                  <ul className="mt-6 space-y-4">
-                    {COMPARISON_RIGHT_ADVANTAGE.map((text, idx) => (
-                      <li key={idx} className="flex items-start gap-3">
-                        <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={2} aria-hidden="true" />
-                        <span className="font-sans text-xs sm:text-sm text-[#111322] dark:text-[#F4F6FB] leading-snug font-medium">
-                          {text}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                    <ul className="mt-6 space-y-4">
+                      {COMPARISON_RIGHT_ADVANTAGE.map((text, idx) => (
+                        <li key={idx} className="flex items-start gap-3">
+                          <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={2} aria-hidden="true" />
+                          <span className="font-sans text-xs sm:text-sm text-[#111322] dark:text-[#F4F6FB] leading-snug font-medium">
+                            {text}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              </motion.div>
+              </StaggerItem>
             </div>
           </section>
         </div>
@@ -1246,7 +1247,7 @@ export default function Home() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 order-2 lg:order-1">
+            <ScrollReveal className="lg:col-span-6 order-2 lg:order-1 min-w-0" distance={22}>
               <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#131724] shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
                 <div className="aspect-[4/3] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#131724]">
                   <img
@@ -1264,9 +1265,14 @@ export default function Home() {
                   <span>CLASSIC &amp; MODERN TEMPLATES</span>
                 </figcaption>
               </figure>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-6 order-1 lg:order-2 space-y-5">
+            <ScrollReveal
+              className="lg:col-span-6 order-1 lg:order-2 min-w-0"
+              innerClassName="space-y-5"
+              delay={0.1}
+              distance={22}
+            >
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C3F24] dark:text-[#F5B69E]">
                 02 / PRINT &amp; DIGITAL PARITY
               </p>
@@ -1295,49 +1301,44 @@ export default function Home() {
                   </dd>
                 </div>
               </dl>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
       <div className="relative z-20 bg-[#F7F8FC] dark:bg-[#0B0E17] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors duration-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-24">
-          <motion.section
-            aria-label="Get started with Digital Twin"
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
-          >
-            <div className="max-w-xl">
-              <span className="text-xs font-mono font-bold tracking-widest text-[#F5B69E] uppercase mb-2.5 block">
-                READY TO DEPLOY
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white dark:text-[#F4F6FB] font-bold tracking-tight leading-tight">
-                Turn Your Next Application Into a Conversation.
-              </h2>
-              <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed mt-3">
-                Upload your resume to synthesize your interactive 3D skill architecture and public interview twin in under 60 seconds.
-              </p>
-            </div>
+          <ScrollReveal as="section" aria-label="Get started with Digital Twin" distance={22}>
+            <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]">
+              <div className="max-w-xl">
+                <span className="text-xs font-mono font-bold tracking-widest text-[#F5B69E] uppercase mb-2.5 block">
+                  READY TO DEPLOY
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white dark:text-[#F4F6FB] font-bold tracking-tight leading-tight">
+                  Turn Your Next Application Into a Conversation.
+                </h2>
+                <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed mt-3">
+                  Upload your resume to synthesize your interactive 3D skill architecture and public interview twin in under 60 seconds.
+                </p>
+              </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto shrink-0">
-              <Link
-                to="/studio"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
-              >
-                <span>Open Ingestion Studio</span>
-                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
-              <Link
-                to="/how-it-works"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-3.5 text-sm font-sans font-semibold text-[#E2E5F0] hover:text-white dark:text-[#A3A9C2] dark:hover:text-[#F4F6FB] transition-colors underline-offset-4 hover:underline rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0]"
-              >
-                <span>Explore How It Works</span>
-              </Link>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto shrink-0">
+                <Link
+                  to="/studio"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
+                >
+                  <span>Open Ingestion Studio</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/how-it-works"
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-3.5 text-sm font-sans font-semibold text-[#E2E5F0] hover:text-white dark:text-[#A3A9C2] dark:hover:text-[#F4F6FB] transition-colors underline-offset-4 hover:underline rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0]"
+                >
+                  <span>Explore How It Works</span>
+                </Link>
+              </div>
             </div>
-          </motion.section>
+          </ScrollReveal>
         </div>
       </div>
     </MarketingLayout>

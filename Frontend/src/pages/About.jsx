@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import MarketingLayout from '../components/MarketingLayout';
+import { ScrollReveal, StaggerItem } from '../components/MotionReveal';
 import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
 
 const SPEC_LEDGER_ROWS = [
@@ -215,7 +216,7 @@ export default function About() {
               </p>
             </div>
 
-            <div className="lg:col-span-5">
+            <ScrollReveal className="lg:col-span-5 min-w-0" distance={16} duration={0.52} delay={0.06}>
               <dl className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
                 {SPEC_LEDGER_ROWS.map((row) => (
                   <div
@@ -231,7 +232,7 @@ export default function About() {
                   </div>
                 ))}
               </dl>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -240,7 +241,11 @@ export default function About() {
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
+            <ScrollReveal
+              className="lg:col-span-5 min-w-0"
+              innerClassName="space-y-5"
+              distance={22}
+            >
               <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
                 THE MANIFESTO
               </span>
@@ -271,9 +276,9 @@ export default function About() {
                   </dd>
                 </div>
               </dl>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-7 min-w-0">
+            <ScrollReveal className="lg:col-span-7 min-w-0" delay={0.1} distance={22}>
               <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#1B2032]">
                   <img
@@ -291,7 +296,7 @@ export default function About() {
                   <span>VERIFIABLE TECHNICAL DEPTH</span>
                 </figcaption>
               </figure>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -299,20 +304,25 @@ export default function About() {
           aria-label="Core engineering principles"
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
-          <div>
+          <ScrollReveal distance={20}>
             <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
               CORE PHILOSOPHY
             </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-2">
               Three Engineering Principles.
             </h2>
-          </div>
+          </ScrollReveal>
 
           <div className="mt-10 border-y border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E5F0] dark:divide-[#23293D]">
-            {PHILOSOPHY_PRINCIPLES.map((item) => (
-              <div
+            {PHILOSOPHY_PRINCIPLES.map((item, idx) => (
+              <StaggerItem
                 key={item.code}
-                className="py-7 md:py-8 md:px-7 first:md:pl-0 last:md:pr-0 space-y-3"
+                index={idx}
+                step={0.06}
+                maxDelay={0.18}
+                distance={20}
+                className="h-full min-w-0 py-7 md:py-8 md:px-7 first:md:pl-0 last:md:pr-0"
+                innerClassName="h-full space-y-3"
               >
                 <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
                   {item.code}
@@ -325,7 +335,7 @@ export default function About() {
                 <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
                   {item.summary}
                 </p>
-              </div>
+              </StaggerItem>
             ))}
           </div>
         </section>
@@ -334,16 +344,17 @@ export default function About() {
           aria-label="Grounding architecture contract inspector"
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
-          <div>
+          <ScrollReveal distance={20}>
             <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
               GROUNDING ARCHITECTURE
             </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-2">
               How Verification Is Enforced at Every Stage.
             </h2>
-          </div>
+          </ScrollReveal>
 
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          <ScrollReveal delay={0.08} distance={20} className="mt-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             <div className="lg:col-span-5 flex flex-col">
               <div
                 role="tablist"
@@ -447,21 +458,22 @@ export default function About() {
                 </AnimatePresence>
               </div>
             </div>
-          </div>
+            </div>
+          </ScrollReveal>
         </section>
 
         <section
           aria-label="System architecture layers"
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
-          <div>
+          <ScrollReveal distance={20}>
             <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
               SYSTEM ARCHITECTURE
             </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-2">
               Four-Layer Technical Stack.
             </h2>
-          </div>
+          </ScrollReveal>
 
           <div className="mt-10 rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
             {STACK_LAYERS.map((layer, idx) => {
@@ -475,9 +487,14 @@ export default function About() {
                 .join(' ');
 
               return (
-                <div
+                <StaggerItem
                   key={layer.index}
-                  className={`p-6 flex flex-col justify-between gap-4 border-[#E2E5F0] dark:border-[#23293D] ${borderClasses}`}
+                  index={idx}
+                  step={0.06}
+                  maxDelay={0.18}
+                  distance={20}
+                  className={`h-full min-w-0 border-[#E2E5F0] dark:border-[#23293D] ${borderClasses}`}
+                  innerClassName="h-full p-6 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
                     <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
@@ -491,7 +508,7 @@ export default function About() {
                   <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
                     {layer.description}
                   </p>
-                </div>
+                </StaggerItem>
               );
             })}
           </div>
@@ -502,7 +519,7 @@ export default function About() {
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-5 min-w-0">
+            <ScrollReveal className="lg:col-span-5 min-w-0" distance={22}>
               <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] max-w-md mx-auto lg:max-w-none w-full shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
                 <div className="aspect-[4/5] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#1B2032]">
                   <img
@@ -520,9 +537,14 @@ export default function About() {
                   <span>PRINT &amp; WEB DISCIPLINE</span>
                 </figcaption>
               </figure>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-7 min-w-0 space-y-6">
+            <ScrollReveal
+              className="lg:col-span-7 min-w-0"
+              innerClassName="space-y-6"
+              delay={0.1}
+              distance={22}
+            >
               <span className="block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
                 ARCHITECTURAL BUILD &middot; CREATOR STUDIO
               </span>
@@ -575,40 +597,42 @@ export default function About() {
                   ))}
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
         <section aria-label="Start building your Digital Twin" className="pb-16 lg:pb-24">
-          <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#201C47] dark:border-[#23293D] p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]">
-            <div className="max-w-xl">
-              <span className="font-mono text-xs font-bold tracking-widest text-[#F5B69E] uppercase mb-2.5 block">
-                START BUILDING
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white dark:text-[#F4F6FB] font-bold tracking-tight leading-tight">
-                Turn Your Resume Into a Verifiable Digital Twin.
-              </h2>
-              <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed mt-3">
-                Upload a 5 MB resume PDF to generate your 3D skill architecture, grounded chat proxy, and A4 Studio.
-              </p>
-            </div>
+          <ScrollReveal distance={22}>
+            <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#201C47] dark:border-[#23293D] p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]">
+              <div className="max-w-xl">
+                <span className="font-mono text-xs font-bold tracking-widest text-[#F5B69E] uppercase mb-2.5 block">
+                  START BUILDING
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white dark:text-[#F4F6FB] font-bold tracking-tight leading-tight">
+                  Turn Your Resume Into a Verifiable Digital Twin.
+                </h2>
+                <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed mt-3">
+                  Upload a 5 MB resume PDF to generate your 3D skill architecture, grounded chat proxy, and A4 Studio.
+                </p>
+              </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto shrink-0">
-              <Link
-                to="/studio"
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
-              >
-                <span>Launch Ingestion Studio</span>
-                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
-              <Link
-                to="/how-it-works"
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl border border-white/25 dark:border-[#323A54] text-sm font-sans font-semibold text-white hover:bg-white/10 dark:text-[#F4F6FB] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0]"
-              >
-                <span>View How It Works</span>
-              </Link>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto shrink-0">
+                <Link
+                  to="/studio"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
+                >
+                  <span>Launch Ingestion Studio</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/how-it-works"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl border border-white/25 dark:border-[#323A54] text-sm font-sans font-semibold text-white hover:bg-white/10 dark:text-[#F4F6FB] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0]"
+                >
+                  <span>View How It Works</span>
+                </Link>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </div>
     </MarketingLayout>

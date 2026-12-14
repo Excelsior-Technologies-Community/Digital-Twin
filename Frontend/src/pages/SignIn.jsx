@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
 import AuthEditorialShell from '../components/auth/AuthEditorialShell';
+import GoogleAuthButton from '../components/auth/GoogleAuthButton';
 import PasswordField from '../components/auth/PasswordField';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
@@ -38,6 +39,7 @@ export default function SignIn() {
   const [unverifiedEmailTarget, setUnverifiedEmailTarget] = useState('');
   const [loginCooldownSeconds, setLoginCooldownSeconds] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleBusy, setIsGoogleBusy] = useState(false);
 
   const isSubmittingRef = useRef(false);
   const isMountedRef = useRef(true);
@@ -81,7 +83,7 @@ export default function SignIn() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmittingRef.current || loginCooldownSeconds > 0) return;
+    if (isSubmittingRef.current || isGoogleBusy || loginCooldownSeconds > 0) return;
 
     setFormError('');
     setUnverifiedEmailTarget('');
@@ -258,11 +260,38 @@ export default function SignIn() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <GoogleAuthButton
+        label="Continue with Google"
+        disabled={isSubmitting}
+        cooldownSeconds={loginCooldownSeconds}
+        onBusyChange={setIsGoogleBusy}
+        onSuccess={(result) => {
+          setFormError('');
+          setUnverifiedEmailTarget('');
+          setFieldErrors({});
+          toast.success('Signed in with Google.');
+          const destination =
+            location.state?.from || (result?.activeTwinSlug ? '/digital-twin' : '/studio');
+          navigate(destination, { replace: true });
+        }}
+        onError={(message) => {
+          setFormError(message);
+          if (message) {
+            setUnverifiedEmailTarget('');
+          }
+        }}
+        onRateLimit={({ message, retryAfterSeconds }) => {
+          setUnverifiedEmailTarget('');
+          setLoginCooldownSeconds(retryAfterSeconds || 60);
+          setFormError(message);
+        }}
+      />
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
         <div>
           <label
             htmlFor="signin-email"
-            className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2"
+            className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1.5"
           >
             Email Address <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
           </label>
@@ -272,7 +301,7 @@ export default function SignIn() {
             type="email"
             autoComplete="email"
             required
-            disabled={isSubmitting}
+            disabled={isSubmitting || isGoogleBusy}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -318,7 +347,7 @@ export default function SignIn() {
             placeholder="Enter your password"
             autoComplete="current-password"
             error={fieldErrors.password}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isGoogleBusy}
             showRules={false}
             required={true}
           />
@@ -326,8 +355,8 @@ export default function SignIn() {
 
         <button
           type="submit"
-          disabled={isSubmitting || loginCooldownSeconds > 0}
-          className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-3 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+          disabled={isSubmitting || isGoogleBusy || loginCooldownSeconds > 0}
+          className="w-full min-h-[44px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm sm:text-base px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
         >
           <span>
             {isSubmitting

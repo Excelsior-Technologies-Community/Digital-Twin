@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, ArrowRight, Mail } from 'lucide-react';
 import AuthEditorialShell from '../components/auth/AuthEditorialShell';
+import GoogleAuthButton from '../components/auth/GoogleAuthButton';
 import OtpInputGrid from '../components/auth/OtpInputGrid';
 import PasswordField from '../components/auth/PasswordField';
 import { useAuth } from '../hooks/useAuth';
@@ -83,6 +84,7 @@ export default function SignUp() {
   const [submitCooldownSeconds, setSubmitCooldownSeconds] = useState(0);
   const [verifyCooldownSeconds, setVerifyCooldownSeconds] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleBusy, setIsGoogleBusy] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [confirmationEmailSent, setConfirmationEmailSent] = useState(true);
 
@@ -178,7 +180,7 @@ export default function SignUp() {
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmittingRef.current || submitCooldownSeconds > 0) return;
+    if (isSubmittingRef.current || isGoogleBusy || submitCooldownSeconds > 0) return;
 
     setFormError('');
     if (!validateDetails()) return;
@@ -566,142 +568,160 @@ export default function SignUp() {
 
       <AnimatePresence mode="wait">
         {stage === 'details' && (
-          <motion.form
-            key="signup-stage-details"
-            onSubmit={handleRegisterSubmit}
-            noValidate
-            {...stageMotion}
-            className="space-y-3"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label
-                  htmlFor="signup-name"
-                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
-                >
-                  Full Name <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
-                </label>
-                <input
-                  id="signup-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  disabled={isSubmitting}
-                  value={formData.name}
-                  onChange={handleFieldChange}
-                  placeholder="e.g. Manav Patel"
-                  aria-invalid={Boolean(fieldErrors.name)}
-                  aria-describedby={fieldErrors.name ? 'signup-name-error' : undefined}
-                  className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
-                    fieldErrors.name
-                      ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                      : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
-                  }`}
-                />
-                {fieldErrors.name && (
-                  <p id="signup-name-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
-                    {fieldErrors.name}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="signup-phone"
-                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
-                >
-                  Phone Number <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
-                </label>
-                <input
-                  id="signup-phone"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  required
-                  disabled={isSubmitting}
-                  value={formData.phone}
-                  onChange={handleFieldChange}
-                  placeholder="e.g. +91 98765 43210"
-                  aria-invalid={Boolean(fieldErrors.phone)}
-                  aria-describedby={fieldErrors.phone ? 'signup-phone-error' : undefined}
-                  className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
-                    fieldErrors.phone
-                      ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                      : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
-                  }`}
-                />
-                {fieldErrors.phone && (
-                  <p id="signup-phone-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
-                    {fieldErrors.phone}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="signup-email"
-                className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
-              >
-                Email Address <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
-              </label>
-              <input
-                id="signup-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                disabled={isSubmitting}
-                value={formData.email}
-                onChange={handleFieldChange}
-                placeholder="you@domain.com"
-                aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? 'signup-email-error' : undefined}
-                className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
-                  fieldErrors.email
-                    ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                    : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
-                }`}
-              />
-              {fieldErrors.email && (
-                <p id="signup-email-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
-                  {fieldErrors.email}
-                </p>
-              )}
-            </div>
-
-            <PasswordField
-              id="signup-password"
-              name="password"
-              label="Temporary Password"
-              value={formData.password}
-              onChange={handleFieldChange}
-              placeholder="Create a strong password"
-              autoComplete="new-password"
-              error={fieldErrors.password}
+          <motion.div key="signup-stage-details" {...stageMotion}>
+            <GoogleAuthButton
+              compact
+              label="Continue with Google"
+              dividerLabel="or register with email"
               disabled={isSubmitting}
-              showRules={true}
-              required={true}
+              cooldownSeconds={submitCooldownSeconds}
+              onBusyChange={setIsGoogleBusy}
+              onSuccess={(result) => {
+                setFormError('');
+                setFieldErrors({});
+                toast.success('Signed in with Google.');
+                const destination =
+                  location.state?.from || (result?.activeTwinSlug ? '/digital-twin' : '/studio');
+                navigate(destination, { replace: true });
+              }}
+              onError={(message) => setFormError(message)}
+              onRateLimit={({ message, retryAfterSeconds }) => {
+                setSubmitCooldownSeconds(retryAfterSeconds || 60);
+                setFormError(message);
+              }}
             />
 
-            <button
-              type="submit"
-              disabled={isSubmitting || submitCooldownSeconds > 0}
-              className="w-full min-h-[42px] mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
-            >
-              <span>
-                {isSubmitting
-                  ? 'Sending Verification Code...'
-                  : submitCooldownSeconds > 0
-                    ? `Retry in ${formatCooldownTime(submitCooldownSeconds)}`
-                    : 'Send Verification Code'}
-              </span>
-              {!isSubmitting && submitCooldownSeconds <= 0 && (
-                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              )}
-            </button>
-          </motion.form>
+            <form onSubmit={handleRegisterSubmit} noValidate className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="signup-name"
+                    className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
+                  >
+                    Full Name <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
+                  </label>
+                  <input
+                    id="signup-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    disabled={isSubmitting || isGoogleBusy}
+                    value={formData.name}
+                    onChange={handleFieldChange}
+                    placeholder="e.g. Manav Patel"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    aria-describedby={fieldErrors.name ? 'signup-name-error' : undefined}
+                    className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                      fieldErrors.name
+                        ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
+                        : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+                    }`}
+                  />
+                  {fieldErrors.name && (
+                    <p id="signup-name-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+                      {fieldErrors.name}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="signup-phone"
+                    className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
+                  >
+                    Phone Number <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
+                  </label>
+                  <input
+                    id="signup-phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    required
+                    disabled={isSubmitting || isGoogleBusy}
+                    value={formData.phone}
+                    onChange={handleFieldChange}
+                    placeholder="e.g. +91 98765 43210"
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? 'signup-phone-error' : undefined}
+                    className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                      fieldErrors.phone
+                        ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
+                        : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+                    }`}
+                  />
+                  {fieldErrors.phone && (
+                    <p id="signup-phone-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+                      {fieldErrors.phone}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="signup-email"
+                  className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-1"
+                >
+                  Email Address <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
+                </label>
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  disabled={isSubmitting || isGoogleBusy}
+                  value={formData.email}
+                  onChange={handleFieldChange}
+                  placeholder="you@domain.com"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'signup-email-error' : undefined}
+                  className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                    fieldErrors.email
+                      ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
+                      : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+                  }`}
+                />
+                {fieldErrors.email && (
+                  <p id="signup-email-error" role="alert" className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+                    {fieldErrors.email}
+                  </p>
+                )}
+              </div>
+
+              <PasswordField
+                id="signup-password"
+                name="password"
+                label="Temporary Password"
+                value={formData.password}
+                onChange={handleFieldChange}
+                placeholder="Create a strong password"
+                autoComplete="new-password"
+                error={fieldErrors.password}
+                disabled={isSubmitting || isGoogleBusy}
+                showRules={true}
+                required={true}
+              />
+
+              <button
+                type="submit"
+                disabled={isSubmitting || isGoogleBusy || submitCooldownSeconds > 0}
+                className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
+              >
+                <span>
+                  {isSubmitting
+                    ? 'Sending Verification Code...'
+                    : submitCooldownSeconds > 0
+                      ? `Retry in ${formatCooldownTime(submitCooldownSeconds)}`
+                      : 'Send Verification Code'}
+                </span>
+                {!isSubmitting && submitCooldownSeconds <= 0 && (
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                )}
+              </button>
+            </form>
+          </motion.div>
         )}
 
         {stage === 'otp' && (

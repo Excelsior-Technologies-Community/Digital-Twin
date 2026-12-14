@@ -35,7 +35,11 @@ const configuredOrigins = process.env.CORS_ORIGINS
 
 const allowedOrigins = configuredOrigins.length > 0 ? configuredOrigins : DEFAULT_DEV_ORIGINS;
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+  })
+);
 
 app.use(
   compression({

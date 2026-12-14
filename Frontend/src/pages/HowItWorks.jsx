@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import MarketingLayout from '../components/MarketingLayout';
+import { ScrollReveal, StaggerItem } from '../components/MotionReveal';
 import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
 
 const SCHEMATIC_NODES = [
@@ -438,7 +439,7 @@ export default function HowItWorks() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <ScrollReveal className="lg:col-span-6 min-w-0" distance={16} duration={0.52} delay={0.08}>
               <div className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)] overflow-hidden">
                 <div className="px-5 py-3 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/60 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
@@ -502,7 +503,7 @@ export default function HowItWorks() {
                   </p>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -510,7 +511,8 @@ export default function HowItWorks() {
           aria-label="Workspace ingestion overview"
           className="pb-14 lg:pb-20"
         >
-          <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+          <ScrollReveal distance={18} duration={0.54}>
+            <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
             <div className="aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#1B2032]">
               <img
                 src="/images/howitworks-hero-plate.png"
@@ -551,7 +553,8 @@ export default function HowItWorks() {
                 </span>
               </div>
             </figcaption>
-          </figure>
+            </figure>
+          </ScrollReveal>
         </section>
 
         <section
@@ -559,7 +562,11 @@ export default function HowItWorks() {
           aria-label="Stage-by-stage specification"
           className="scroll-mt-24 border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
-          <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <ScrollReveal
+            distance={20}
+            className="mb-10"
+            innerClassName="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+          >
             <div>
               <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
                 STAGE-BY-STAGE SPECIFICATION
@@ -572,7 +579,7 @@ export default function HowItWorks() {
             <span className="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4E536B] dark:text-[#A3A9C2] shrink-0 self-start sm:self-auto">
               VIEWING: {activePerspective === 'candidates' ? 'CANDIDATE WORKFLOW' : 'RECRUITER EXPERIENCE'}
             </span>
-          </div>
+          </ScrollReveal>
 
           <AnimatePresence mode="wait">
             <motion.div
@@ -586,10 +593,14 @@ export default function HowItWorks() {
               transition={{ duration: shouldReduceMotion ? 0.1 : 0.2, ease: 'easeOut' }}
               className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
             >
-              {activeLedger.map((step) => (
-                <div
+              {activeLedger.map((step, idx) => (
+                <StaggerItem
                   key={step.num}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 p-6 lg:p-8 items-start"
+                  index={idx}
+                  step={0.05}
+                  maxDelay={0.2}
+                  distance={18}
+                  innerClassName="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 p-6 lg:p-8 items-start"
                 >
                   <div className="lg:col-span-2">
                     <span className="block font-mono text-2xl lg:text-3xl font-semibold text-[#2D295E] dark:text-[#8DB9F0] tabular-nums leading-none">
@@ -610,7 +621,7 @@ export default function HowItWorks() {
                   </div>
 
                   <div className="lg:col-span-5">{renderSpecimen(step.specimen)}</div>
-                </div>
+                </StaggerItem>
               ))}
             </motion.div>
           </AnimatePresence>
@@ -620,7 +631,7 @@ export default function HowItWorks() {
           aria-label="Live product output inspection"
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
-          <div>
+          <ScrollReveal distance={20}>
             <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
               LIVE OUTPUT INSPECTION
             </span>
@@ -630,10 +641,16 @@ export default function HowItWorks() {
             <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mt-3 max-w-2xl">
               Every stage terminates in inspectable interfaces built for technical reviewers rather than static summaries.
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 mt-10">
-            <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] flex flex-col shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 mt-10 items-stretch">
+            <StaggerItem
+              index={0}
+              className="h-full min-w-0"
+              innerClassName="h-full flex flex-col"
+              distance={22}
+            >
+              <figure className="h-full rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] flex flex-col shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
               <div className="p-4 sm:p-5 bg-[#EEF0F8] dark:bg-[#1B2032] border-b border-[#E2E5F0] dark:border-[#23293D]">
                 <div className="rounded-xl border border-[#CFD4E6] dark:border-[#323A54] bg-[#FFFFFF] dark:bg-[#0B0E17] p-3.5 sm:p-4 min-h-[220px] sm:min-h-0 sm:aspect-[16/10] flex flex-col justify-between overflow-hidden">
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E2E5F0] dark:border-[#23293D] font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E748F] dark:text-[#7A819E]">
@@ -727,9 +744,16 @@ export default function HowItWorks() {
                   </p>
                 </div>
               </figcaption>
-            </figure>
+              </figure>
+            </StaggerItem>
 
-            <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] flex flex-col shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
+            <StaggerItem
+              index={1}
+              className="h-full min-w-0"
+              innerClassName="h-full flex flex-col"
+              distance={22}
+            >
+              <figure className="h-full rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] flex flex-col shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
               <div className="p-4 sm:p-5 bg-[#EEF0F8] dark:bg-[#1B2032] border-b border-[#E2E5F0] dark:border-[#23293D]">
                 <div className="rounded-xl border border-[#CFD4E6] dark:border-[#323A54] bg-[#FFFFFF] dark:bg-[#0B0E17] p-3.5 sm:p-4 min-h-[220px] sm:min-h-0 sm:aspect-[16/10] flex flex-col justify-between gap-2.5 overflow-hidden">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E2E5F0] dark:border-[#23293D]">
@@ -782,7 +806,8 @@ export default function HowItWorks() {
                   </p>
                 </div>
               </figcaption>
-            </figure>
+              </figure>
+            </StaggerItem>
           </div>
         </section>
 
@@ -790,14 +815,14 @@ export default function HowItWorks() {
           aria-label="Engineering data boundaries"
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
-          <div className="mb-10">
+          <ScrollReveal distance={20} className="mb-10">
             <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
               DATA BOUNDARIES
             </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mt-2">
               Four Interfaces. Zero Black Boxes.
             </h2>
-          </div>
+          </ScrollReveal>
 
           <div className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
             {BOUNDARY_CONTRACTS.map((item, idx) => {
@@ -811,9 +836,14 @@ export default function HowItWorks() {
                 .join(' ');
 
               return (
-                <div
+                <StaggerItem
                   key={item.index}
-                  className={`p-6 flex flex-col justify-between gap-4 border-[#E2E5F0] dark:border-[#23293D] ${borderClasses}`}
+                  index={idx}
+                  step={0.06}
+                  maxDelay={0.18}
+                  distance={20}
+                  className={`h-full min-w-0 border-[#E2E5F0] dark:border-[#23293D] ${borderClasses}`}
+                  innerClassName="h-full p-6 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
                     <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
@@ -833,7 +863,7 @@ export default function HowItWorks() {
                   <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
                     {item.description}
                   </p>
-                </div>
+                </StaggerItem>
               );
             })}
           </div>
@@ -844,33 +874,35 @@ export default function HowItWorks() {
           className="border-t border-[#E2E5F0] dark:border-[#23293D] py-16 lg:py-24"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-4">
-              <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
-                TECHNICAL FAQ
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
-                Common Architecture Questions.
-              </h2>
-              <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                Key invariants covering upload limits, strict PDF grounding, live recruiter access, and print-ready A4 editing.
-              </p>
+            <div className="lg:col-span-4 lg:sticky lg:top-28">
+              <ScrollReveal distance={18} innerClassName="space-y-4">
+                <span className="block font-mono text-[11px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
+                  TECHNICAL FAQ
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
+                  Common Architecture Questions.
+                </h2>
+                <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                  Key invariants covering upload limits, strict PDF grounding, live recruiter access, and print-ready A4 editing.
+                </p>
 
-              <div className="pt-2 flex flex-col items-start gap-2">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-1.5 font-sans text-xs sm:text-sm font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                >
-                  <span>Read Engineering Philosophy</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/studio"
-                  className="inline-flex items-center gap-1.5 font-sans text-xs sm:text-sm font-semibold text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] hover:underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                >
-                  <span>Open Ingestion Studio</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              </div>
+                <div className="pt-2 flex flex-col items-start gap-2">
+                  <Link
+                    to="/about"
+                    className="inline-flex items-center gap-1.5 font-sans text-xs sm:text-sm font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                  >
+                    <span>Read Engineering Philosophy</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/studio"
+                    className="inline-flex items-center gap-1.5 font-sans text-xs sm:text-sm font-semibold text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] hover:underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                  >
+                    <span>Open Ingestion Studio</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                </div>
+              </ScrollReveal>
             </div>
 
             <div className="lg:col-span-8">
@@ -880,7 +912,13 @@ export default function HowItWorks() {
                   const triggerId = `faq-trigger-${index}`;
                   const panelId = `faq-panel-${index}`;
                   return (
-                    <div key={faq.question}>
+                    <StaggerItem
+                      key={faq.question}
+                      index={index}
+                      step={0.05}
+                      maxDelay={0.2}
+                      distance={18}
+                    >
                       <button
                         type="button"
                         id={triggerId}
@@ -920,7 +958,7 @@ export default function HowItWorks() {
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </StaggerItem>
                   );
                 })}
               </div>
@@ -929,35 +967,37 @@ export default function HowItWorks() {
         </section>
 
         <section aria-label="Deploy your Digital Twin" className="pb-16 lg:pb-24">
-          <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#201C47] dark:border-[#23293D] p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]">
-            <div className="max-w-xl">
-              <span className="font-mono text-xs font-bold tracking-widest text-[#F5B69E] uppercase mb-2.5 block">
-                READY TO BUILD
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white dark:text-[#F4F6FB] font-bold tracking-tight leading-tight">
-                Deploy Your Grounded Twin in Under a Minute.
-              </h2>
-              <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed mt-3">
-                Upload one 5 MB resume PDF to generate your interactive 3D skill graph, public recruiter chat, and printable A4 studio.
-              </p>
-            </div>
+          <ScrollReveal distance={22}>
+            <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#201C47] dark:border-[#23293D] p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-[0_20px_44px_-16px_rgba(17,19,34,0.2)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]">
+              <div className="max-w-xl">
+                <span className="font-mono text-xs font-bold tracking-widest text-[#F5B69E] uppercase mb-2.5 block">
+                  READY TO BUILD
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white dark:text-[#F4F6FB] font-bold tracking-tight leading-tight">
+                  Deploy Your Grounded Twin in Under a Minute.
+                </h2>
+                <p className="font-sans text-xs sm:text-sm text-[#E2E5F0] dark:text-[#A3A9C2] leading-relaxed mt-3">
+                  Upload one 5 MB resume PDF to generate your interactive 3D skill graph, public recruiter chat, and printable A4 studio.
+                </p>
+              </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto shrink-0">
-              <Link
-                to="/studio"
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
-              >
-                <span>Launch Ingestion Studio</span>
-                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
-              <Link
-                to="/about"
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl border border-white/25 dark:border-[#323A54] text-sm font-sans font-semibold text-white hover:bg-white/10 dark:text-[#F4F6FB] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0]"
-              >
-                <span>Explore About &amp; Architecture</span>
-              </Link>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto shrink-0">
+                <Link
+                  to="/studio"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-[#EEF0F8] text-[#111322] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm rounded-xl transition-all active:scale-[0.98] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#2D295E] dark:focus-visible:ring-offset-[#131724]"
+                >
+                  <span>Launch Ingestion Studio</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/about"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl border border-white/25 dark:border-[#323A54] text-sm font-sans font-semibold text-white hover:bg-white/10 dark:text-[#F4F6FB] dark:hover:bg-[#1B2032] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:focus-visible:ring-[#8DB9F0]"
+                >
+                  <span>Explore About &amp; Architecture</span>
+                </Link>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </div>
     </MarketingLayout>

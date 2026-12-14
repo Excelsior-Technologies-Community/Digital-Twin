@@ -136,6 +136,146 @@ const ensureTwinIndexableColumn = async (sequelize) => {
   }
 };
 
+const executeIdempotentAlter = async (sequelize, sql, logMessage) => {
+  try {
+    await sequelize.query(sql);
+    if (logMessage) {
+      console.log(logMessage);
+    }
+  } catch (err) {
+    const errorCode = err?.parent?.code || err?.original?.code;
+    if (errorCode === 'ER_DUP_FIELDNAME' || errorCode === 'ER_DUP_KEYNAME') {
+      return;
+    }
+    throw err;
+  }
+};
+
+const ensureUsersOAuthSchema = async (sequelize) => {
+  const expectedName = normalizeExpectedTableName(User.getTableName()).trim().toLowerCase();
+  if (!expectedName) {
+    return;
+  }
+
+  const tables = await sequelize.query(
+    `SELECT TABLE_NAME
+     FROM INFORMATION_SCHEMA.TABLES
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND LOWER(TABLE_NAME) = :expectedName
+     LIMIT 1`,
+    {
+      replacements: { expectedName },
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  const actualTableName = Array.isArray(tables) && tables[0]?.TABLE_NAME;
+  if (!actualTableName) {
+    return;
+  }
+
+  const columns = await sequelize.query(
+    `SELECT COLUMN_NAME, IS_NULLABLE, CHARACTER_MAXIMUM_LENGTH
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = :tableName`,
+    {
+      replacements: { tableName: actualTableName },
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  const columnMap = new Map();
+  if (Array.isArray(columns)) {
+    for (const col of columns) {
+      if (typeof col?.COLUMN_NAME === 'string') {
+        columnMap.set(col.COLUMN_NAME.toLowerCase(), col);
+      }
+    }
+  }
+
+  const phoneCol = columnMap.get('phone');
+  if (phoneCol && String(phoneCol.IS_NULLABLE).toUpperCase() === 'NO') {
+    await executeIdempotentAlter(
+      sequelize,
+      `ALTER TABLE \`${actualTableName}\` MODIFY COLUMN \`phone\` VARCHAR(30) NULL DEFAULT NULL`,
+      `Updated ${actualTableName}.phone to allow NULL`
+    );
+  }
+
+  const passwordHashCol = columnMap.get('passwordhash');
+  if (passwordHashCol && String(passwordHashCol.IS_NULLABLE).toUpperCase() === 'NO') {
+    await executeIdempotentAlter(
+      sequelize,
+      `ALTER TABLE \`${actualTableName}\` MODIFY COLUMN \`passwordHash\` VARCHAR(255) NULL DEFAULT NULL`,
+      `Updated ${actualTableName}.passwordHash to allow NULL`
+    );
+  }
+
+  const avatarUrlCol = columnMap.get('avatarurl');
+  if (!avatarUrlCol) {
+    await executeIdempotentAlter(
+      sequelize,
+      `ALTER TABLE \`${actualTableName}\` ADD COLUMN \`avatarUrl\` VARCHAR(512) NULL DEFAULT NULL`,
+      `Added database column avatarUrl to ${actualTableName}`
+    );
+  } else if (
+    Number.isFinite(Number(avatarUrlCol.CHARACTER_MAXIMUM_LENGTH)) &&
+    Number(avatarUrlCol.CHARACTER_MAXIMUM_LENGTH) < 512
+  ) {
+    await executeIdempotentAlter(
+      sequelize,
+      `ALTER TABLE \`${actualTableName}\` MODIFY COLUMN \`avatarUrl\` VARCHAR(512) NULL DEFAULT NULL`,
+      `Expanded ${actualTableName}.avatarUrl to VARCHAR(512)`
+    );
+  }
+
+  if (!columnMap.has('googleid')) {
+    await executeIdempotentAlter(
+      sequelize,
+      `ALTER TABLE \`${actualTableName}\` ADD COLUMN \`googleId\` VARCHAR(64) NULL DEFAULT NULL`,
+      `Added database column googleId to ${actualTableName}`
+    );
+  }
+
+  if (!columnMap.has('authprovider')) {
+    await executeIdempotentAlter(
+      sequelize,
+      `ALTER TABLE \`${actualTableName}\` ADD COLUMN \`authProvider\` ENUM('LOCAL', 'GOOGLE') NOT NULL DEFAULT 'LOCAL'`,
+      `Added database column authProvider to ${actualTableName}`
+    );
+  }
+};
+
+const ensureUsersGoogleIndex = async (sequelize, usersTable) => {
+  if (!usersTable) {
+    return;
+  }
+
+  const stats = await sequelize.query(
+    `SELECT INDEX_NAME
+     FROM INFORMATION_SCHEMA.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = :tableName
+       AND (INDEX_NAME = 'uniq_users_google_id' OR LOWER(COLUMN_NAME) = 'googleid')
+     LIMIT 1`,
+    {
+      replacements: { tableName: usersTable },
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  if (Array.isArray(stats) && stats.length > 0) {
+    return;
+  }
+
+  await executeIdempotentAlter(
+    sequelize,
+    `ALTER TABLE \`${usersTable}\` ADD UNIQUE INDEX \`uniq_users_google_id\` (\`googleId\`)`,
+    `Created database index uniq_users_google_id on ${usersTable}`
+  );
+};
+
 const ensureSchemaColumns = async (sequelize) => {
   const queryInterface = sequelize.getQueryInterface();
 
@@ -146,11 +286,7 @@ const ensureSchemaColumns = async (sequelize) => {
 
   await ensureTwinIndexableColumn(sequelize);
 
-  await ensureNullableColumn(queryInterface, User.getTableName(), 'avatarUrl', {
-    type: DataTypes.STRING(255),
-    allowNull: true,
-    defaultValue: null,
-  });
+  await ensureUsersOAuthSchema(sequelize);
 };
 
 const ensureTableIndex = async (
@@ -192,6 +328,8 @@ const ensureDatabaseIndexes = async (sequelize) => {
     resolveActualTableName(queryInterface, Twin.getTableName()),
     resolveActualTableName(queryInterface, TwinConversation.getTableName()),
   ]);
+
+  await ensureUsersGoogleIndex(sequelize, usersTable);
 
   const indexSpecs = [
     usersTable && {

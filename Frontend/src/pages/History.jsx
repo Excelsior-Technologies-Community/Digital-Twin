@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
+import { ScrollReveal, StaggerItem } from '../components/MotionReveal';
 import InteractiveGridPattern from '../components/InteractiveGridPattern';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
@@ -525,7 +526,13 @@ export default function History() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E5F0] dark:divide-[#23293D] border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/60">
+          <ScrollReveal
+            distance={16}
+            duration={0.5}
+            delay={0.05}
+            className="border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/60"
+            innerClassName="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E5F0] dark:divide-[#23293D]"
+          >
             <div className="px-5 sm:px-8 py-3.5 min-w-0">
               <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
                 Archived Resumes
@@ -561,7 +568,7 @@ export default function History() {
                 </p>
               )}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         <section aria-label="Filter and sort archive" className="mt-6 space-y-3">
@@ -754,22 +761,24 @@ export default function History() {
                 const indexLabel = String(idx + 1).padStart(2, '0');
 
                 return (
-                  <motion.article
-                    key={twin.id || twin.publicSlug}
-                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-                    animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                    transition={{
-                      duration: shouldReduceMotion ? 0.1 : 0.24,
-                      delay: shouldReduceMotion ? 0 : Math.min(idx * 0.04, 0.2),
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className={`rounded-2xl border bg-white dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] overflow-hidden transition-colors ${
-                      isActiveTwin
-                        ? 'border-[#2D295E]/60 dark:border-[#8DB9F0]/60 ring-1 ring-[#2D295E]/15 dark:ring-[#8DB9F0]/20'
-                        : 'border-[#E2E5F0] dark:border-[#23293D]'
-                    }`}
+                  <StaggerItem
+                    as="article"
+                    key={twin.publicSlug || twin.id}
+                    index={idx % 6}
+                    step={0.05}
+                    maxDelay={0.2}
+                    distance={20}
+                    className="h-full min-w-0"
+                    innerClassName="h-full"
                   >
-                    <div className="px-5 py-3 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/60 flex flex-wrap items-center justify-between gap-2.5">
+                    <div
+                      className={`h-full rounded-2xl border bg-white dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)] overflow-hidden transition-colors ${
+                        isActiveTwin
+                          ? 'border-[#2D295E]/60 dark:border-[#8DB9F0]/60 ring-1 ring-[#2D295E]/15 dark:ring-[#8DB9F0]/20'
+                          : 'border-[#E2E5F0] dark:border-[#23293D]'
+                      }`}
+                    >
+                      <div className="px-5 py-3 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/60 flex flex-wrap items-center justify-between gap-2.5">
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
                         <span className="font-mono text-xs font-bold text-[#6E748F] dark:text-[#7A819E] tabular-nums">
                           {indexLabel}
@@ -956,7 +965,8 @@ export default function History() {
                         </div>
                       </div>
                     </div>
-                  </motion.article>
+                    </div>
+                  </StaggerItem>
                 );
               })}
             </div>

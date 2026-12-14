@@ -664,11 +664,23 @@ const ResumeBuilder = () => {
     documentTitle: `${effectiveResumeData?.name || 'Resume'}_Digital_Twin`,
     pageStyle: `
       @page {
-        size: A4;
-        margin: 15mm;
+        size: A4 portrait;
+        margin: 12mm;
       }
       @media print {
-        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #ffffff !important;
+          height: auto !important;
+          overflow: visible !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        * {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
       }
     `,
     onAfterPrint: () => {
@@ -839,8 +851,8 @@ const ResumeBuilder = () => {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] flex flex-col md:flex-row font-sans text-[#111322] dark:text-[#F4F6FB] overflow-x-clip pb-28 md:pb-0 relative transition-colors">
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-[#131724] border-b border-[#E2E5F0] dark:border-[#23293D] sticky top-0 z-30">
+    <div className="min-h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] flex flex-col md:flex-row font-sans text-[#111322] dark:text-[#F4F6FB] overflow-x-clip pb-28 md:pb-0 relative transition-colors print:block print:min-h-0 print:h-auto print:overflow-visible print:pb-0 print:bg-white">
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-[#131724] border-b border-[#E2E5F0] dark:border-[#23293D] sticky top-0 z-30 print:hidden">
         <button
           type="button"
           onClick={handleBackToDashboard}
@@ -857,7 +869,7 @@ const ResumeBuilder = () => {
         </div>
       </div>
 
-      <div className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto w-full md:w-[272px] lg:w-[340px] xl:w-[360px] bg-white dark:bg-[#131724] p-5 lg:p-6 border-r border-[#E2E5F0] dark:border-[#23293D] shadow-sm dark:shadow-black/25 flex-col shrink-0">
+      <div className="hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto w-full md:w-[272px] lg:w-[340px] xl:w-[360px] bg-white dark:bg-[#131724] p-5 lg:p-6 border-r border-[#E2E5F0] dark:border-[#23293D] shadow-sm dark:shadow-black/25 flex-col shrink-0 print:hidden">
         <div className="flex items-center justify-between mb-5">
           <button
             type="button"
@@ -1192,7 +1204,7 @@ const ResumeBuilder = () => {
         </div>
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col bg-[#F7F8FC] dark:bg-[#0B0E17] bg-[radial-gradient(#D5D9E8_1px,transparent_1px)] dark:bg-[radial-gradient(#23293D_1px,transparent_1px)] bg-[length:20px_20px] p-3 sm:p-6 md:p-8 min-h-0 print:p-0 print:bg-none print:bg-white print:w-full">
+      <div className="flex-1 min-w-0 flex flex-col bg-[#F7F8FC] dark:bg-[#0B0E17] bg-[radial-gradient(#D5D9E8_1px,transparent_1px)] dark:bg-[radial-gradient(#23293D_1px,transparent_1px)] bg-[length:20px_20px] p-3 sm:p-6 md:p-8 min-h-0 print:block print:h-auto print:overflow-visible print:p-0 print:bg-none print:bg-white print:w-full">
         <div className="w-full flex items-center justify-center gap-2.5 mb-2 sm:mb-4 print:hidden px-2 sm:px-4">
           <div role="group" aria-label="Zoom level" className="hidden md:inline-flex bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-1 items-center gap-1 shadow-xs">
             <button
@@ -1287,14 +1299,14 @@ const ResumeBuilder = () => {
           className="w-full min-w-0 overflow-x-auto py-4 sm:py-6 px-4 sm:px-6 print:p-0 print:overflow-visible"
         >
           <div
-            className="relative mx-auto shrink-0 print:!w-auto print:!h-auto print:!m-0 transition-[width,height] duration-200"
+            className="relative mx-auto shrink-0 print:!static print:!block print:!w-full print:!h-auto print:!m-0 transition-[width,height] duration-200"
             style={{
               width: `${Math.round(794 * activeScale)}px`,
               height: `${Math.round(sheetHeight * activeScale)}px`,
             }}
           >
             <div
-              className="origin-top-left transform-gpu transition-transform duration-200 print:!static print:!transform-none print:!w-auto shadow-[0_20px_50px_-15px_rgba(17,19,34,0.14)] dark:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.65)] ring-1 ring-[#E2E5F0] dark:ring-white/10 print:shadow-none print:ring-0 bg-white text-[#1D2B3A]"
+              className="origin-top-left transform-gpu transition-transform duration-200 print:!static print:!block print:!transform-none print:!w-full print:!m-0 shadow-[0_20px_50px_-15px_rgba(17,19,34,0.14)] dark:shadow-[0_28px_70px_-15px_rgba(0,0,0,0.65)] ring-1 ring-[#E2E5F0] dark:ring-white/10 print:shadow-none print:ring-0 bg-white text-[#1D2B3A]"
               style={{
                 position: 'absolute',
                 top: 0,

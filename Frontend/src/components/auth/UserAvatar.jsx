@@ -53,6 +53,7 @@ export default function UserAvatar({
           width={dimension}
           height={dimension}
           decoding="async"
+          referrerPolicy="no-referrer"
           onError={() => setFailedSrc(resolvedSrc)}
           className="w-full h-full object-cover"
         />

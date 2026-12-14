@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { QRCodeCanvas } from 'qrcode.react';
 import api, { getStoredAuthToken } from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
+import { ScrollReveal, StaggerItem } from '../components/MotionReveal';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO } from '../hooks/useSEO';
@@ -865,11 +866,15 @@ export default function DigitalTwin() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:items-stretch">
-              <div
-                className={`bg-white dark:bg-[#131724] rounded-2xl shadow-sm dark:shadow-black/25 border border-[#E2E5F0] dark:border-[#23293D] overflow-hidden transition-all duration-200 flex flex-col lg:h-[520px] ${
+              <StaggerItem
+                index={0}
+                distance={18}
+                className={`min-w-0 lg:h-[520px] ${
                   isActivityOpen ? 'lg:col-span-8' : 'lg:col-span-12'
                 }`}
+                innerClassName="h-full"
               >
+                <div className="h-full bg-white dark:bg-[#131724] rounded-2xl shadow-sm dark:shadow-black/25 border border-[#E2E5F0] dark:border-[#23293D] overflow-hidden transition-all duration-200 flex flex-col">
                 <div className="w-full bg-white dark:bg-[#131724] border-b border-[#E2E5F0] dark:border-[#23293D] px-4 py-3 sm:px-6 flex items-center justify-between shrink-0">
                   <h2 className="text-base sm:text-lg font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB]">
                     Interactive 3D Skill Architecture
@@ -923,10 +928,17 @@ export default function DigitalTwin() {
                     </div>
                   )}
                 </div>
-              </div>
+                </div>
+              </StaggerItem>
 
               {isActivityOpen && (
-                <div className="lg:col-span-4 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-4 sm:p-5 shadow-sm dark:shadow-black/25 flex flex-col lg:h-[520px]">
+                <StaggerItem
+                  index={1}
+                  distance={18}
+                  className="lg:col-span-4 lg:h-[520px] min-w-0"
+                  innerClassName="h-full"
+                >
+                  <div className="h-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-4 sm:p-5 shadow-sm dark:shadow-black/25 flex flex-col">
                   <div className="flex items-center justify-between pb-3 border-b border-[#E2E5F0] dark:border-[#23293D] shrink-0">
                     <h3 className="text-sm font-display font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate min-w-0">
                       Recruiter Feed
@@ -1144,12 +1156,19 @@ export default function DigitalTwin() {
                       </>
                     )}
                   </div>
-                </div>
+                  </div>
+                </StaggerItem>
               )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-7 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-sm dark:shadow-black/25 h-full flex flex-col justify-between">
+              <StaggerItem
+                index={0}
+                distance={20}
+                className="lg:col-span-7 h-full min-w-0"
+                innerClassName="h-full"
+              >
+                <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-sm dark:shadow-black/25 h-full flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="flex items-center gap-3 min-w-0 border-b border-[#E2E5F0] dark:border-[#23293D] pb-4">
                     <div aria-hidden="true" className="w-10 h-10 rounded-full bg-[#2D295E] dark:bg-[#8DB9F0] text-white dark:text-[#0B0E17] flex items-center justify-center font-display font-bold text-sm shadow-xs shrink-0 select-none">
@@ -1243,9 +1262,16 @@ export default function DigitalTwin() {
                     </button>
                   </div>
                 </div>
-              </div>
+                </div>
+              </StaggerItem>
 
-              <div className="lg:col-span-5 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 space-y-5 flex flex-col justify-between shadow-sm dark:shadow-black/25 h-full">
+              <StaggerItem
+                index={1}
+                distance={20}
+                className="lg:col-span-5 h-full min-w-0"
+                innerClassName="h-full"
+              >
+                <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 space-y-5 flex flex-col justify-between shadow-sm dark:shadow-black/25 h-full">
                 <div>
                   <h3 className="block font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB] mb-4">
                     Twin Telemetry
@@ -1290,17 +1316,16 @@ export default function DigitalTwin() {
                     All candidate interview responses are strictly grounded in your validated resume facts.
                   </p>
                 </div>
-              </div>
+                </div>
+              </StaggerItem>
             </div>
 
-            <motion.section
-              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-6"
-            >
-              <div className="pt-6 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <section aria-label="Verified extraction dossier" className="space-y-6">
+              <ScrollReveal
+                distance={18}
+                className="pt-6 border-t border-[#E2E5F0] dark:border-[#23293D]"
+                innerClassName="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
+              >
                 <div>
                   <span className="font-mono font-bold uppercase tracking-widest text-[10px] sm:text-[11px] text-[#8C3F24] dark:text-[#F5B69E] block">
                     VERIFIED EXTRACTION DOSSIER
@@ -1313,33 +1338,40 @@ export default function DigitalTwin() {
                 <span className="inline-flex items-center px-3.5 py-1.5 rounded-full font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] border border-[#E2E5F0] dark:border-[#23293D] shrink-0 self-start sm:self-auto">
                   {verifiedSkills.length} SKILLS &middot; {verifiedExperience.length} ROLES &middot; {verifiedEducation.length} DEGREES
                 </span>
-              </div>
+              </ScrollReveal>
 
-              <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25">
-                <h3 className="pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-4 font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
-                  Verified Competency Matrix
-                </h3>
+              <ScrollReveal distance={20}>
+                <div className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25">
+                  <h3 className="pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-4 font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
+                    Verified Competency Matrix
+                  </h3>
 
-                {verifiedSkills.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {verifiedSkills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#A3A9C2] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] transition-colors"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs sm:text-sm text-[#6E748F] dark:text-[#7A819E] leading-relaxed">
-                    No explicit skills list was detected in the uploaded PDF. You can add or refine skills directly inside the Resume Builder.
-                  </p>
-                )}
-              </div>
+                  {verifiedSkills.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {verifiedSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#A3A9C2] border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#CFD4E6] dark:hover:border-[#323A54] transition-colors"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs sm:text-sm text-[#6E748F] dark:text-[#7A819E] leading-relaxed">
+                      No explicit skills list was detected in the uploaded PDF. You can add or refine skills directly inside the Resume Builder.
+                    </p>
+                  )}
+                </div>
+              </ScrollReveal>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 lg:relative">
+                <StaggerItem
+                  index={0}
+                  distance={20}
+                  className="lg:col-span-7 h-full min-w-0"
+                  innerClassName="h-full lg:relative"
+                >
                   <div className="lg:absolute lg:inset-0 flex flex-col bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25">
                     <div className="shrink-0 flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-4">
                       <h3 className="font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB]">
@@ -1382,62 +1414,72 @@ export default function DigitalTwin() {
                       )}
                     </div>
                   </div>
-                </div>
+                </StaggerItem>
 
-                <div className="lg:col-span-5 bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25 space-y-4">
-                  <h3 className="pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB]">
-                    Parsed Contact Details
-                  </h3>
+                <StaggerItem
+                  index={1}
+                  distance={20}
+                  className="lg:col-span-5 h-full min-w-0"
+                  innerClassName="h-full"
+                >
+                  <div className="h-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25 space-y-4">
+                    <h3 className="pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] font-display font-bold tracking-tight text-lg text-[#111322] dark:text-[#F4F6FB]">
+                      Parsed Contact Details
+                    </h3>
 
-                  <div className="space-y-3 text-xs sm:text-sm">
-                    {twinProfile?.title && (
-                      <div className="p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-0.5">
-                          ROLE TITLE
-                        </span>
-                        <span className="font-medium text-[#111322] dark:text-[#F4F6FB]">
-                          {twinProfile.title}
+                    <div className="space-y-3 text-xs sm:text-sm">
+                      {twinProfile?.title && (
+                        <div className="p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
+                          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-0.5">
+                            ROLE TITLE
+                          </span>
+                          <span className="font-medium text-[#111322] dark:text-[#F4F6FB]">
+                            {twinProfile.title}
+                          </span>
+                        </div>
+                      )}
+
+                      {hasContactDetails ? (
+                        <>
+                          {twinProfile?.email && (
+                            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
+                              <Mail className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <span className="text-[#111322] dark:text-[#A3A9C2] break-all">
+                                {twinProfile.email}
+                              </span>
+                            </div>
+                          )}
+                          {twinProfile?.phone && (
+                            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
+                              <Phone className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <span className="text-[#111322] dark:text-[#A3A9C2]">
+                                {twinProfile.phone}
+                              </span>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <p className="text-xs text-[#6E748F] dark:text-[#7A819E] leading-relaxed">
+                          No direct contact email or phone detected in PDF.
+                        </p>
+                      )}
+
+                      <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
+                        <Radio className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span className="font-mono text-xs text-[#2D295E] dark:text-[#8DB9F0] break-all">
+                          {resolvedSlug ? `/twin/${resolvedSlug}` : 'Pending public slug'}
                         </span>
                       </div>
-                    )}
-
-                    {hasContactDetails ? (
-                      <>
-                        {twinProfile?.email && (
-                          <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
-                            <Mail className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                            <span className="text-[#111322] dark:text-[#A3A9C2] break-all">
-                              {twinProfile.email}
-                            </span>
-                          </div>
-                        )}
-                        {twinProfile?.phone && (
-                          <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
-                            <Phone className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                            <span className="text-[#111322] dark:text-[#A3A9C2]">
-                              {twinProfile.phone}
-                            </span>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <p className="text-xs text-[#6E748F] dark:text-[#7A819E] leading-relaxed">
-                        No direct contact email or phone detected in PDF.
-                      </p>
-                    )}
-
-                    <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D]">
-                      <Radio className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span className="font-mono text-xs text-[#2D295E] dark:text-[#8DB9F0] break-all">
-                        {resolvedSlug ? `/twin/${resolvedSlug}` : 'Pending public slug'}
-                      </span>
                     </div>
                   </div>
-                </div>
+                </StaggerItem>
               </div>
 
               <div className="w-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-6 shadow-sm dark:shadow-black/25">
-                <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-5">
+                <ScrollReveal
+                  distance={18}
+                  innerClassName="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D] mb-5"
+                >
                   <h3 className="font-display font-bold tracking-tight text-lg sm:text-xl text-[#111322] dark:text-[#F4F6FB]">
                     Experience &amp; Career Impact
                   </h3>
@@ -1445,40 +1487,48 @@ export default function DigitalTwin() {
                   <span className="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D]">
                     {verifiedExperience.length} {verifiedExperience.length === 1 ? 'ROLE' : 'ROLES'}
                   </span>
-                </div>
+                </ScrollReveal>
 
                 {verifiedExperience.length > 0 ? (
                   <div className="relative pl-6 border-l border-[#E2E5F0] dark:border-[#23293D] space-y-6">
                     {verifiedExperience.map((exp, idx) => (
-                      <div key={`${exp.role || exp.title || 'role'}-${idx}`} className="relative">
-                        <span
-                          aria-hidden="true"
-                          className="absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E] ring-4 ring-white dark:ring-[#131724]"
-                        />
+                      <StaggerItem
+                        key={`${exp.role || exp.title || 'role'}-${idx}`}
+                        index={idx}
+                        step={0.05}
+                        maxDelay={0.2}
+                        distance={18}
+                      >
+                        <div className="relative">
+                          <span
+                            aria-hidden="true"
+                            className="absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#D98263] dark:bg-[#F5B69E] ring-4 ring-white dark:ring-[#131724]"
+                          />
 
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
-                          <h4 className="font-display font-bold tracking-tight text-base text-[#111322] dark:text-[#F4F6FB] break-words [overflow-wrap:anywhere]">
-                            {exp.role || exp.title || 'Experience Role'}
-                          </h4>
-                          {exp.duration && (
-                            <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D] w-fit shrink-0">
-                              {exp.duration}
-                            </span>
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
+                            <h4 className="font-display font-bold tracking-tight text-base text-[#111322] dark:text-[#F4F6FB] break-words [overflow-wrap:anywhere]">
+                              {exp.role || exp.title || 'Experience Role'}
+                            </h4>
+                            {exp.duration && (
+                              <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] text-[#6E748F] dark:text-[#7A819E] border border-[#E2E5F0] dark:border-[#23293D] w-fit shrink-0">
+                                {exp.duration}
+                              </span>
+                            )}
+                          </div>
+
+                          {exp.company && (
+                            <p className="text-xs sm:text-sm font-medium text-[#2D295E] dark:text-[#8DB9F0] mt-0.5 break-words [overflow-wrap:anywhere]">
+                              {exp.company}
+                            </p>
+                          )}
+
+                          {exp.description && (
+                            <p className="text-sm leading-relaxed text-[#4E536B] dark:text-[#A3A9C2] mt-2 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                              {exp.description}
+                            </p>
                           )}
                         </div>
-
-                        {exp.company && (
-                          <p className="text-xs sm:text-sm font-medium text-[#2D295E] dark:text-[#8DB9F0] mt-0.5 break-words [overflow-wrap:anywhere]">
-                            {exp.company}
-                          </p>
-                        )}
-
-                        {exp.description && (
-                          <p className="text-sm leading-relaxed text-[#4E536B] dark:text-[#A3A9C2] mt-2 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
-                            {exp.description}
-                          </p>
-                        )}
-                      </div>
+                      </StaggerItem>
                     ))}
                   </div>
                 ) : (
@@ -1488,40 +1538,42 @@ export default function DigitalTwin() {
                 )}
               </div>
 
-              <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm dark:shadow-black/30">
-                <div className="space-y-1">
-                  <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#F5B69E] block">
-                    NEXT STEP
-                  </span>
-                  <p className="font-display font-semibold tracking-tight text-base sm:text-lg text-white dark:text-[#F4F6FB]">
-                    Want to refine extracted details or preview the recruiter interview?
-                  </p>
-                </div>
+              <ScrollReveal distance={20}>
+                <div className="rounded-2xl bg-[#2D295E] dark:bg-[#131724] text-white dark:text-[#F4F6FB] border border-[#2D295E] dark:border-[#23293D] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm dark:shadow-black/30">
+                  <div className="space-y-1">
+                    <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#F5B69E] block">
+                      NEXT STEP
+                    </span>
+                    <p className="font-display font-semibold tracking-tight text-base sm:text-lg text-white dark:text-[#F4F6FB]">
+                      Want to refine extracted details or preview the recruiter interview?
+                    </p>
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-3 shrink-0">
-                  {resolvedSlug && (
+                  <div className="flex flex-wrap items-center gap-3 shrink-0">
+                    {resolvedSlug && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/digital-twin/${resolvedSlug}/resume-builder`)}
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 dark:bg-[#1B2032] dark:hover:bg-[#232940] text-white dark:text-[#F4F6FB] border border-white/20 dark:border-[#23293D] text-xs font-sans font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8DB9F0]"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-[#F5B69E]" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Customize A4 Resume</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => navigate(`/digital-twin/${resolvedSlug}/resume-builder`)}
-                      className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 dark:bg-[#1B2032] dark:hover:bg-[#232940] text-white dark:text-[#F4F6FB] border border-white/20 dark:border-[#23293D] text-xs font-sans font-semibold transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8DB9F0]"
+                      onClick={() => resolvedSlug && navigate(`/twin/${resolvedSlug}`)}
+                      disabled={!resolvedSlug}
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#EEF0F8] text-[#2D295E] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold shadow-sm transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#8DB9F0]"
                     >
-                      <FileText className="w-3.5 h-3.5 text-[#F5B69E]" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Customize A4 Resume</span>
+                      <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Open Live Recruiter Chat</span>
                     </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => resolvedSlug && navigate(`/twin/${resolvedSlug}`)}
-                    disabled={!resolvedSlug}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#EEF0F8] text-[#2D295E] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold shadow-sm transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#8DB9F0]"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Open Live Recruiter Chat</span>
-                  </button>
+                  </div>
                 </div>
-              </div>
-            </motion.section>
+              </ScrollReveal>
+            </section>
           </div>
         )}
       </section>

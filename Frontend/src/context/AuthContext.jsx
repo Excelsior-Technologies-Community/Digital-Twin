@@ -178,27 +178,52 @@ export function AuthProvider({ children }) {
     return response.data;
   }, []);
 
+  const applyLoginSession = useCallback((payload) => {
+    if (!payload?.token || !payload?.user) {
+      return;
+    }
+
+    setStoredAuthToken(payload.token);
+    setUser(payload.user);
+    setRecentLogins([]);
+
+    const normalizedSlug = normalizeSlugValue(payload.activeTwinSlug);
+    if (normalizedSlug) {
+      safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, normalizedSlug);
+      setActiveTwinSlug(normalizedSlug);
+    } else {
+      safeRemoveStorageItem(ACTIVE_TWIN_SLUG_KEY);
+      setActiveTwinSlug(null);
+    }
+  }, []);
+
   const loginUser = useCallback(async ({ email, password }) => {
     const response = await api.post('/auth/login', { email, password });
     const payload = response.data?.data;
 
     if (response.data?.success && payload?.token && payload?.user) {
-      setStoredAuthToken(payload.token);
-      setUser(payload.user);
-      setRecentLogins([]);
-
-      const normalizedSlug = normalizeSlugValue(payload.activeTwinSlug);
-      if (normalizedSlug) {
-        safeSetStorageItem(ACTIVE_TWIN_SLUG_KEY, normalizedSlug);
-        setActiveTwinSlug(normalizedSlug);
-      } else {
-        safeRemoveStorageItem(ACTIVE_TWIN_SLUG_KEY);
-        setActiveTwinSlug(null);
-      }
+      applyLoginSession(payload);
     }
 
     return response.data;
-  }, []);
+  }, [applyLoginSession]);
+
+  const loginWithGoogle = useCallback(async (code) => {
+    const response = await api.post('/auth/google', { code });
+    const payload = response.data?.data;
+
+    if (!response.data?.success || !payload?.token || !payload?.user) {
+      throw new Error(
+        response.data?.message || 'Google sign-in returned an invalid session response.'
+      );
+    }
+
+    applyLoginSession(payload);
+    return {
+      user: payload.user,
+      activeTwinSlug: normalizeSlugValue(payload.activeTwinSlug),
+    };
+  }, [applyLoginSession]);
 
   const requestPasswordReset = useCallback(async ({ email }) => {
     const response = await api.post('/auth/forgot-password', { email });
@@ -269,6 +294,7 @@ export function AuthProvider({ children }) {
       verifySignupOtp,
       resendOtp,
       loginUser,
+      loginWithGoogle,
       requestPasswordReset,
       resetPassword,
       refreshUser,
@@ -286,6 +312,7 @@ export function AuthProvider({ children }) {
       verifySignupOtp,
       resendOtp,
       loginUser,
+      loginWithGoogle,
       requestPasswordReset,
       resetPassword,
       refreshUser,

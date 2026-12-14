@@ -6,6 +6,7 @@ export const AUTH_EXPIRED_EVENT = 'digitaltwin:auth-expired';
 
 const PUBLIC_AUTH_CREDENTIAL_ENDPOINTS = [
   '/auth/login',
+  '/auth/google',
   '/auth/register',
   '/auth/verify-signup-otp',
   '/auth/reset-password',

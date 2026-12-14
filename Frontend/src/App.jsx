@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
@@ -194,19 +195,29 @@ function AppShell() {
   );
 }
 
+const googleClientId = String(import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+
 function App() {
-  return (
+  const appContent = (
     <ErrorBoundary>
       <ThemeProvider>
         <ToastProvider>
           <Router>
             <AuthProvider>
-              <AppShell />
+              <MotionConfig reducedMotion="user">
+                <AppShell />
+              </MotionConfig>
             </AuthProvider>
           </Router>
         </ToastProvider>
       </ThemeProvider>
     </ErrorBoundary>
+  );
+
+  return googleClientId ? (
+    <GoogleOAuthProvider clientId={googleClientId}>{appContent}</GoogleOAuthProvider>
+  ) : (
+    appContent
   );
 }
 

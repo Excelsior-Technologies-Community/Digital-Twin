@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const bcryptjs = require('bcryptjs');
+const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const OtpVerification = require('../models/OtpVerification');
 const UserLoginLog = require('../models/UserLoginLog');
@@ -16,15 +17,32 @@ const BCRYPT_ROUNDS = 10;
 const OTP_TTL_MINUTES = Math.max(3, Math.min(30, Number(process.env.OTP_TTL_MINUTES) || 10));
 const OTP_RESEND_COOLDOWN_SECONDS = 60;
 const OTP_MAX_ATTEMPTS = 5;
+const GOOGLE_AVATAR_HOST_PREFIX = 'https://lh3.googleusercontent.com/';
 
 const generateSixDigitOtp = () => crypto.randomInt(100000, 1000000).toString();
 
-const serializeUser = (user) => ({
+const resolveUserHasPassword = async (user) => {
+  if (!user) return false;
+  if (user.passwordHash !== undefined) {
+    return Boolean(user.passwordHash);
+  }
+  const passwordRecord = await User.findByPk(user.id, {
+    attributes: ['id', 'passwordHash'],
+  });
+  return Boolean(passwordRecord?.passwordHash);
+};
+
+const serializeUser = (user, hasPasswordOverride) => ({
   id: user.id,
   name: user.name,
-  phone: user.phone,
+  phone: user.phone ?? null,
   email: user.email,
   avatarUrl: user.avatarUrl || null,
+  authProvider: user.authProvider || 'LOCAL',
+  hasPassword:
+    typeof hasPasswordOverride === 'boolean'
+      ? hasPasswordOverride
+      : Boolean(user.passwordHash),
   isVerified: Boolean(user.isVerified),
   verifiedAt: user.verifiedAt || null,
   lastLoginAt: user.lastLoginAt || null,
@@ -39,6 +57,64 @@ const extractClientMeta = (req) => {
     ipAddress: rawIp ? rawIp.slice(0, 64) : null,
     userAgent: typeof rawUa === 'string' && rawUa.trim() ? rawUa.trim().slice(0, 255) : null,
   };
+};
+
+const findLatestUserTwin = (userId) =>
+  Twin.findOne({
+    where: { userId },
+    order: [
+      ['updatedAt', 'DESC'],
+      ['id', 'DESC'],
+    ],
+    attributes: ['publicSlug'],
+  });
+
+const recordFailedLoginAttempt = async ({ req, user }) => {
+  const { ipAddress, userAgent } = extractClientMeta(req);
+  await UserLoginLog.create({
+    userId: user.id,
+    loggedInAt: new Date(),
+    ipAddress,
+    userAgent,
+    status: 'FAILED',
+  });
+};
+
+const finalizeLoginSession = async ({ req, user }) => {
+  const { ipAddress, userAgent } = extractClientMeta(req);
+  const now = new Date();
+  user.lastLoginAt = now;
+  user.lastLoginIp = ipAddress;
+  user.loginCount = Number(user.loginCount || 0) + 1;
+  await user.save();
+
+  await UserLoginLog.create({
+    userId: user.id,
+    loggedInAt: now,
+    ipAddress,
+    userAgent,
+    status: 'SUCCESS',
+  });
+
+  const token = signUserAuthToken(user);
+  const latestTwin = await findLatestUserTwin(user.id);
+
+  return {
+    token,
+    user: serializeUser(user),
+    activeTwinSlug: latestTwin?.publicSlug || null,
+  };
+};
+
+const resolveSafeGoogleAvatarUrl = (rawPicture) => {
+  if (typeof rawPicture !== 'string') {
+    return null;
+  }
+  const trimmed = rawPicture.trim();
+  if (!trimmed.startsWith('https://') || trimmed.length > 512) {
+    return null;
+  }
+  return trimmed;
 };
 
 const sendJsonError = (res, statusCode, message, error = message, extras = {}) =>
@@ -375,17 +451,20 @@ const login = async (req, res, next) => {
       return sendJsonError(res, 401, 'Invalid email or password.', 'Invalid credentials.');
     }
 
-    const { ipAddress, userAgent } = extractClientMeta(req);
+    if (!user.passwordHash) {
+      await recordFailedLoginAttempt({ req, user });
+      return sendJsonError(
+        res,
+        401,
+        'This account uses Google Sign-In. Please continue with Google or use Forgot Password to set a local password.',
+        'Password login not configured for this account.'
+      );
+    }
+
     const isPasswordValid = await bcryptjs.compare(password, user.passwordHash);
 
     if (!isPasswordValid) {
-      await UserLoginLog.create({
-        userId: user.id,
-        loggedInAt: new Date(),
-        ipAddress,
-        userAgent,
-        status: 'FAILED',
-      });
+      await recordFailedLoginAttempt({ req, user });
       return sendJsonError(res, 401, 'Invalid email or password.', 'Invalid credentials.');
     }
 
@@ -402,38 +481,155 @@ const login = async (req, res, next) => {
       );
     }
 
-    const now = new Date();
-    user.lastLoginAt = now;
-    user.lastLoginIp = ipAddress;
-    user.loginCount = (user.loginCount || 0) + 1;
-    await user.save();
-
-    await UserLoginLog.create({
-      userId: user.id,
-      loggedInAt: now,
-      ipAddress,
-      userAgent,
-      status: 'SUCCESS',
-    });
-
-    const token = signUserAuthToken(user);
-    const latestTwin = await Twin.findOne({
-      where: { userId: user.id },
-      order: [
-        ['updatedAt', 'DESC'],
-        ['id', 'DESC'],
-      ],
-      attributes: ['publicSlug'],
-    });
+    const sessionData = await finalizeLoginSession({ req, user });
 
     return res.status(200).json({
       success: true,
       message: 'Signed in successfully.',
-      data: {
-        token,
-        user: serializeUser(user),
-        activeTwinSlug: latestTwin?.publicSlug || null,
-      },
+      data: sessionData,
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
+const googleLogin = async (req, res, next) => {
+  try {
+    const googleClientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+    const googleClientSecret = String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
+
+    if (!googleClientId || !googleClientSecret) {
+      return sendJsonError(
+        res,
+        503,
+        'Google Sign-In is currently unavailable. Please sign in with email and password.'
+      );
+    }
+
+    const oauthClient = new OAuth2Client(googleClientId, googleClientSecret, 'postmessage');
+
+    let tokens;
+    try {
+      const tokenResponse = await oauthClient.getToken(req.body.code);
+      tokens = tokenResponse?.tokens;
+    } catch {
+      return sendJsonError(
+        res,
+        401,
+        'Google sign-in verification failed or expired. Please try again.'
+      );
+    }
+
+    const idToken = tokens?.id_token;
+    if (!idToken || typeof idToken !== 'string') {
+      return sendJsonError(res, 401, 'Invalid Google authorization response. Please try again.');
+    }
+
+    let payload;
+    try {
+      const ticket = await oauthClient.verifyIdToken({
+        idToken,
+        audience: googleClientId,
+      });
+      payload = ticket.getPayload();
+    } catch {
+      return sendJsonError(
+        res,
+        401,
+        'Google sign-in verification failed or expired. Please try again.'
+      );
+    }
+
+    if (
+      !payload ||
+      !payload.sub ||
+      !payload.email ||
+      payload.email_verified !== true ||
+      payload.aud !== googleClientId
+    ) {
+      return sendJsonError(res, 401, 'Your Google account email must be verified to sign in.');
+    }
+
+    const email = String(payload.email).trim().toLowerCase();
+    const googleId = String(payload.sub).trim();
+    if (!email || !googleId || email.length > 190 || googleId.length > 64) {
+      return sendJsonError(
+        res,
+        401,
+        'Google account profile details are invalid or unsupported.'
+      );
+    }
+
+    const googleName = String(payload.name || '').trim().slice(0, 120) || email.split('@')[0];
+    const googlePicture = resolveSafeGoogleAvatarUrl(payload.picture);
+
+    let user = await User.findOne({ where: { googleId } });
+    if (!user) {
+      user = await User.findOne({ where: { email } });
+    }
+
+    if (user && user.isVerified === true) {
+      if (user.googleId && user.googleId !== googleId) {
+        return sendJsonError(res, 409, 'This email is already linked to a different Google account.');
+      }
+
+      if (!user.googleId) {
+        user.googleId = googleId;
+      }
+
+      const currentAvatar = typeof user.avatarUrl === 'string' ? user.avatarUrl.trim() : '';
+      if (
+        googlePicture &&
+        (!currentAvatar || currentAvatar.startsWith(GOOGLE_AVATAR_HOST_PREFIX))
+      ) {
+        user.avatarUrl = googlePicture;
+      }
+
+      if (typeof user.name !== 'string' || !user.name.trim()) {
+        user.name = googleName;
+      }
+    } else if (user) {
+      if (user.googleId && user.googleId !== googleId) {
+        return sendJsonError(res, 409, 'This email is already linked to a different Google account.');
+      }
+
+      user.passwordHash = null;
+      await OtpVerification.update(
+        { consumedAt: new Date() },
+        { where: { email, purpose: 'SIGNUP', consumedAt: null } }
+      );
+
+      user.isVerified = true;
+      user.verifiedAt = new Date();
+      user.googleId = googleId;
+      user.authProvider = 'GOOGLE';
+      user.name = typeof user.name === 'string' && user.name.trim() ? user.name.trim() : googleName;
+
+      const currentAvatar = typeof user.avatarUrl === 'string' ? user.avatarUrl.trim() : '';
+      if (googlePicture && !currentAvatar) {
+        user.avatarUrl = googlePicture;
+      }
+    } else {
+      user = await User.create({
+        name: googleName,
+        email,
+        phone: null,
+        passwordHash: null,
+        googleId,
+        authProvider: 'GOOGLE',
+        isVerified: true,
+        verifiedAt: new Date(),
+        avatarUrl: googlePicture,
+        loginCount: 0,
+      });
+    }
+
+    const sessionData = await finalizeLoginSession({ req, user });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Signed in with Google successfully.',
+      data: sessionData,
     });
   } catch (err) {
     return handleControllerError(res, next, err);
@@ -525,7 +721,7 @@ const resetPassword = async (req, res, next) => {
 
 const getMe = async (req, res, next) => {
   try {
-    const [recentLogins, latestTwin] = await Promise.all([
+    const [recentLogins, latestTwin, hasPassword] = await Promise.all([
       UserLoginLog.findAll({
         where: { userId: req.user.id },
         order: [
@@ -535,20 +731,14 @@ const getMe = async (req, res, next) => {
         limit: 5,
         attributes: ['id', 'loggedInAt', 'ipAddress', 'status'],
       }),
-      Twin.findOne({
-        where: { userId: req.user.id },
-        order: [
-          ['updatedAt', 'DESC'],
-          ['id', 'DESC'],
-        ],
-        attributes: ['publicSlug'],
-      }),
+      findLatestUserTwin(req.user.id),
+      resolveUserHasPassword(req.user),
     ]);
 
     return res.status(200).json({
       success: true,
       data: {
-        user: serializeUser(req.user),
+        user: serializeUser(req.user, hasPassword),
         activeTwinSlug: latestTwin?.publicSlug || null,
         recentLogins,
       },
@@ -573,7 +763,10 @@ const uploadAvatar = async (req, res, next) => {
 
   try {
     req.user.avatarUrl = nextAvatarUrl;
-    await req.user.save();
+    const [, hasPassword] = await Promise.all([
+      req.user.save(),
+      resolveUserHasPassword(req.user),
+    ]);
 
     if (previousAvatarUrl && previousAvatarUrl !== nextAvatarUrl) {
       await deleteAvatarFileByUrl(previousAvatarUrl);
@@ -583,7 +776,7 @@ const uploadAvatar = async (req, res, next) => {
       success: true,
       message: 'Profile picture updated successfully.',
       data: {
-        user: serializeUser(req.user),
+        user: serializeUser(req.user, hasPassword),
       },
     });
   } catch (err) {
@@ -594,13 +787,14 @@ const uploadAvatar = async (req, res, next) => {
 
 const removeAvatar = async (req, res, next) => {
   try {
+    const hasPassword = await resolveUserHasPassword(req.user);
     const previousAvatarUrl = req.user.avatarUrl;
     if (!previousAvatarUrl) {
       return res.status(200).json({
         success: true,
         message: 'Profile picture is already removed.',
         data: {
-          user: serializeUser(req.user),
+          user: serializeUser(req.user, hasPassword),
         },
       });
     }
@@ -613,7 +807,7 @@ const removeAvatar = async (req, res, next) => {
       success: true,
       message: 'Profile picture removed.',
       data: {
-        user: serializeUser(req.user),
+        user: serializeUser(req.user, hasPassword),
       },
     });
   } catch (err) {
@@ -626,6 +820,7 @@ module.exports = {
   verifySignupOtp,
   resendOtp,
   login,
+  googleLogin,
   forgotPassword,
   resetPassword,
   getMe,

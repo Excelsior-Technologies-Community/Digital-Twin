@@ -74,9 +74,9 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
   const candidateBio = typeof data.bio === 'string' ? data.bio.trim() : '';
 
   return (
-    <div ref={ref} className="w-[210mm] min-h-[297mm] bg-white p-10 print:p-0 print:m-0 print:w-full print:shadow-none mx-auto shadow-sm font-sans text-[#1D2B3A] box-border">
+    <div ref={ref} className="resume-print-root w-[210mm] min-h-[297mm] bg-white p-10 print:block print:overflow-visible print:p-0 print:m-0 print:w-full print:max-w-none print:min-h-0 print:h-auto print:shadow-none print:rounded-none print:border-0 mx-auto shadow-sm font-sans text-[#1D2B3A] box-border">
       <div
-        className="text-[#FCFAF6] p-8 rounded-xl mb-6"
+        className="text-[#FCFAF6] p-8 rounded-xl mb-6 break-inside-avoid"
         style={{
           backgroundColor: accentColor,
           printColorAdjust: 'exact',
@@ -94,11 +94,11 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
         )}
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-6 print:block">
         {candidateBio && (
-          <section className="break-inside-avoid mb-6">
+          <section className="mb-6">
             <h2
-              className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider"
+              className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider break-after-avoid"
               style={{
                 borderColor: accentColor,
                 color: accentColor,
@@ -113,9 +113,9 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
         )}
 
         {hasExperience && (
-          <section className="break-inside-avoid mb-6">
+          <section className="mb-6">
             <h2
-              className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider"
+              className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider break-after-avoid"
               style={{
                 borderColor: accentColor,
                 color: accentColor,
@@ -157,9 +157,9 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
         )}
 
         {hasEducation && (
-          <section className="break-inside-avoid mb-6">
+          <section className="mb-6">
             <h2
-              className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider"
+              className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider break-after-avoid"
               style={{
                 borderColor: accentColor,
                 color: accentColor,
@@ -193,9 +193,9 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
         )}
 
         {skillsList.length > 0 && (
-          <section className="break-inside-avoid mb-6">
+          <section className="mb-6">
             <h2
-              className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider"
+              className="text-xl font-bold border-b-2 mb-4 pb-1 uppercase tracking-wider break-after-avoid"
               style={{
                 borderColor: accentColor,
                 color: accentColor,
@@ -205,9 +205,9 @@ const ModernTemplate = forwardRef(({ data, accentColor = '#1D2B3A' }, ref) => {
             >
               Core Skills
             </h2>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 print:block">
               {skillsList.map((skill) => (
-                <span key={skill} className="bg-[#FCFAF6] border border-[#E5E1D8] text-[#1D2B3A] px-3 py-1.5 rounded-md text-sm font-medium break-words [overflow-wrap:anywhere] max-w-full">
+                <span key={skill} className="bg-[#FCFAF6] border border-[#E5E1D8] text-[#1D2B3A] px-3 py-1.5 rounded-md text-sm font-medium break-words [overflow-wrap:anywhere] max-w-full break-inside-avoid print:inline-block print:mr-2 print:mb-2">
                   {skill}
                 </span>
               ))}

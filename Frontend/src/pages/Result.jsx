@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
+import { ScrollReveal, StaggerItem } from '../components/MotionReveal';
 import StudioPersonaCard3D, { StudioScannerBeam } from '../components/StudioPersonaCard3D';
 
 const HeroScene3D = lazy(() => import('../components/HeroScene3D'));
@@ -986,13 +987,7 @@ export default function Result() {
         </form>
 
         <div className="mt-12 sm:mt-16 pt-10 sm:pt-12 border-t border-[#E2E5F0] dark:border-[#23293D] space-y-10 sm:space-y-12 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: shouldReduceMotion ? 0.1 : 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-5"
-          >
+          <ScrollReveal distance={22} innerClassName="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5">
                 <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#8C3F24] dark:text-[#F5B69E] uppercase tracking-widest block">
@@ -1086,15 +1081,23 @@ export default function Result() {
                 </span>
               </div>
             </div>
-          </motion.div>
+          </ScrollReveal>
 
           <div className="space-y-4">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
               GROUNDING &amp; INGESTION SPECIFICATION
             </span>
             <div className="rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
-              {STUDIO_GROUNDING_SPECS.map((spec) => (
-                <div key={spec.code} className="p-5 sm:p-6 space-y-2.5">
+              {STUDIO_GROUNDING_SPECS.map((spec, idx) => (
+                <StaggerItem
+                  key={spec.code}
+                  index={idx}
+                  step={0.06}
+                  maxDelay={0.18}
+                  distance={20}
+                  className="h-full min-w-0"
+                  innerClassName="h-full p-5 sm:p-6 space-y-2.5"
+                >
                   <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
                     {spec.code}
                   </span>
@@ -1104,7 +1107,7 @@ export default function Result() {
                   <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
                     {spec.description}
                   </p>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>

@@ -13,7 +13,8 @@ const User = sequelize.define('User', {
   },
   phone: {
     type: DataTypes.STRING(30),
-    allowNull: false,
+    allowNull: true,
+    defaultValue: null,
   },
   email: {
     type: DataTypes.STRING(190),
@@ -21,7 +22,18 @@ const User = sequelize.define('User', {
   },
   passwordHash: {
     type: DataTypes.STRING(255),
+    allowNull: true,
+    defaultValue: null,
+  },
+  googleId: {
+    type: DataTypes.STRING(64),
+    allowNull: true,
+    defaultValue: null,
+  },
+  authProvider: {
+    type: DataTypes.ENUM('LOCAL', 'GOOGLE'),
     allowNull: false,
+    defaultValue: 'LOCAL',
   },
   isVerified: {
     type: DataTypes.BOOLEAN,
@@ -46,7 +58,7 @@ const User = sequelize.define('User', {
     defaultValue: 0,
   },
   avatarUrl: {
-    type: DataTypes.STRING(255),
+    type: DataTypes.STRING(512),
     allowNull: true,
     defaultValue: null,
   },
@@ -64,7 +76,12 @@ const User = sequelize.define('User', {
         user.name = user.name.trim();
       }
       if (typeof user.phone === 'string') {
-        user.phone = user.phone.trim();
+        const trimmedPhone = user.phone.trim();
+        user.phone = trimmedPhone || null;
+      }
+      if (typeof user.googleId === 'string') {
+        const trimmedGoogleId = user.googleId.trim();
+        user.googleId = trimmedGoogleId || null;
       }
     },
   },
@@ -73,6 +90,11 @@ const User = sequelize.define('User', {
       name: 'uniq_users_email',
       unique: true,
       fields: ['email'],
+    },
+    {
+      name: 'uniq_users_google_id',
+      unique: true,
+      fields: ['googleId'],
     },
   ],
 });

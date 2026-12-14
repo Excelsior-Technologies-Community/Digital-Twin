@@ -315,6 +315,14 @@ const loginSchema = z.object({
     .max(72, 'Password must be 72 characters or fewer.'),
 });
 
+const googleAuthSchema = z.object({
+  code: z
+    .string('Google authorization code is required.')
+    .trim()
+    .min(10, 'Invalid Google authorization code.')
+    .max(2048, 'Invalid Google authorization code.'),
+});
+
 const forgotPasswordSchema = z.object({
   email: emailSchema,
 });
@@ -346,6 +354,7 @@ const validateVerifySignupOtp = createBodyValidator(
 );
 const validateResendOtp = createBodyValidator(resendOtpSchema, 'Invalid resend OTP payload.');
 const validateLogin = createBodyValidator(loginSchema, 'Invalid sign-in payload.');
+const validateGoogleAuth = createBodyValidator(googleAuthSchema, 'Invalid Google sign-in payload.');
 const validateForgotPassword = createBodyValidator(
   forgotPasswordSchema,
   'Invalid password reset request payload.'
@@ -388,6 +397,7 @@ module.exports = {
   validateVerifySignupOtp,
   validateResendOtp,
   validateLogin,
+  validateGoogleAuth,
   validateForgotPassword,
   validateResetPassword,
 };

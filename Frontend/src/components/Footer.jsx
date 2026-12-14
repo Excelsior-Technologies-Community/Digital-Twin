@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
+import { ScrollReveal, StaggerItem } from './MotionReveal';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -24,7 +25,7 @@ export default function Footer() {
     <footer className="bg-white dark:bg-[#131724] border-t border-[#E2E5F0] dark:border-[#23293D] transition-colors">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
-          <div className="md:col-span-5 space-y-4">
+          <StaggerItem index={0} distance={18} className="md:col-span-5 min-w-0" innerClassName="space-y-4">
             <div className="flex items-center gap-2.5">
               <BrandLogo className="w-8 h-8" />
               <span className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight">
@@ -35,9 +36,15 @@ export default function Footer() {
             <p className="text-sm font-sans text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed max-w-sm">
               Transform static PDF resumes into interactive 3D skill architectures and 24/7 AI recruiter personas.
             </p>
-          </div>
+          </StaggerItem>
 
-          <nav aria-label="Footer navigation" className="md:col-span-3">
+          <StaggerItem
+            as="nav"
+            aria-label="Footer navigation"
+            index={1}
+            distance={18}
+            className="md:col-span-3 min-w-0"
+          >
             <span className="text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-3.5">
               Navigation
             </span>
@@ -75,9 +82,9 @@ export default function Footer() {
                 </Link>
               </li>
             </ul>
-          </nav>
+          </StaggerItem>
 
-          <div className="md:col-span-4">
+          <StaggerItem index={2} distance={18} className="md:col-span-4 min-w-0">
             <span className="text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-3.5">
               Architecture &amp; Standards
             </span>
@@ -93,13 +100,15 @@ export default function Footer() {
                 </div>
               ))}
             </div>
-          </div>
+          </StaggerItem>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-[#6E748F] dark:text-[#7A819E]">
-          <p>&copy; {currentYear} Digital Twin Studio. All rights reserved.</p>
-          <p>Architecture Edition &middot; PDF Grounded</p>
-        </div>
+        <ScrollReveal delay={0.12} distance={14} className="mt-10">
+          <div className="pt-6 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-[#6E748F] dark:text-[#7A819E]">
+            <p>&copy; {currentYear} Digital Twin Studio. All rights reserved.</p>
+            <p>Architecture Edition &middot; PDF Grounded</p>
+          </div>
+        </ScrollReveal>
       </div>
     </footer>
   );

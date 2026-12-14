@@ -125,13 +125,15 @@ const openApiSpec = {
         properties: {
           id: { type: 'integer', example: 12 },
           name: { type: 'string', example: 'Aarav Mehta' },
-          phone: { type: 'string', example: '+1 555 010 4920' },
+          phone: { type: 'string', nullable: true, example: '+1 555 010 4920' },
           email: { type: 'string', format: 'email', example: 'aarav@example.com' },
           avatarUrl: {
             type: 'string',
             nullable: true,
             example: '/uploads/avatars/avatar-12-9d4e7f.png',
           },
+          authProvider: { type: 'string', enum: ['LOCAL', 'GOOGLE'], example: 'LOCAL' },
+          hasPassword: { type: 'boolean', example: true },
           isVerified: { type: 'boolean', example: true },
           verifiedAt: { type: 'string', format: 'date-time', nullable: true },
           lastLoginAt: { type: 'string', format: 'date-time', nullable: true },
@@ -652,6 +654,76 @@ const openApiSpec = {
             },
           },
           429: { $ref: '#/components/responses/RateLimited' },
+        },
+      },
+    },
+    '/api/auth/google': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Authenticate or register via Google OAuth 2.0 authorization code',
+        description:
+          'Exchanges a one-time Google authorization code, cryptographically verifies the ID token and verified email claim, safely links existing verified accounts, and returns a 7d user JWT. Rate-limited by authLoginLimiter (15 requests / 15 min per IP).',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['code'],
+                properties: {
+                  code: {
+                    type: 'string',
+                    minLength: 10,
+                    maxLength: 2048,
+                    description: 'One-time Google Identity authorization code from postmessage flow.',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: 'Authenticated via Google successfully.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string', example: 'Signed in with Google successfully.' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        token: { type: 'string' },
+                        user: { $ref: '#/components/schemas/UserProfile' },
+                        activeTwinSlug: { type: 'string', nullable: true },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          400: { $ref: '#/components/responses/BadRequest' },
+          401: { $ref: '#/components/responses/Unauthorized' },
+          409: {
+            description: 'Email is already linked to a different Google subject ID.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          429: { $ref: '#/components/responses/RateLimited' },
+          503: {
+            description: 'Google Sign-In environment credentials are not configured on the server.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
         },
       },
     },
