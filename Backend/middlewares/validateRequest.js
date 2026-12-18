@@ -93,16 +93,38 @@ const historyItemSchema = z.object({
     .transform((text) => text.slice(0, 2000)),
 });
 
+const sanitizeVisitorName = (val) => {
+  if (typeof val !== 'string') {
+    return 'Anonymous Recruiter';
+  }
+  let sanitized = '';
+  for (let i = 0; i < val.length; i += 1) {
+    const code = val.charCodeAt(i);
+    if (code >= 32 && code !== 127) {
+      sanitized += val[i];
+    }
+  }
+  const normalized = sanitized.replace(/\s+/g, ' ').trim().slice(0, 80);
+  return normalized || 'Anonymous Recruiter';
+};
+
 const chatRequestSchema = z.object({
   message: z
     .string('Message is required.')
     .trim()
     .min(1, 'Message cannot be empty.')
     .max(1000, 'Message must be 1000 characters or fewer.'),
-  visitorName: optionalTrimmedString(80, 'Visitor name'),
+  visitorName: z
+    .string('Visitor name must be a string.')
+    .nullable()
+    .transform(sanitizeVisitorName)
+    .optional()
+    .default('Anonymous Recruiter'),
   history: z
     .array(historyItemSchema, 'Conversation history must be an array.')
     .max(50, 'Conversation history cannot exceed 50 messages.')
+    .nullable()
+    .transform((val) => (Array.isArray(val) ? val : []))
     .optional()
     .default([]),
 });
@@ -158,6 +180,13 @@ const updateTwinSchema = z.object({
   isIndexable: z
     .boolean({ error: 'isIndexable must be a boolean value.' })
     .optional(),
+  isActive: z
+    .boolean({ error: 'isActive must be a boolean value.' })
+    .optional(),
+});
+
+const twinStatusSchema = z.object({
+  isActive: z.boolean({ error: 'isActive must be a boolean value.' }),
 });
 
 const validateCreateTwin = (req, res, next) => {
@@ -215,12 +244,9 @@ const validateChatRequest = (req, res, next) => {
 
   req.body = {
     message: parsed.data.message,
+    visitorName: parsed.data.visitorName,
     history: parsed.data.history,
   };
-
-  if (parsed.data.visitorName !== undefined) {
-    req.body.visitorName = parsed.data.visitorName;
-  }
 
   return next();
 };
@@ -236,7 +262,7 @@ const validateUpdateTwin = (req, res, next) => {
   }
 
   const sanitizedUpdates = {};
-  for (const field of ['bio', 'skills', 'title', 'tone', 'isIndexable']) {
+  for (const field of ['bio', 'skills', 'title', 'tone', 'isIndexable', 'isActive']) {
     if (parsed.data[field] !== undefined) {
       sanitizedUpdates[field] = parsed.data[field];
     }
@@ -245,7 +271,7 @@ const validateUpdateTwin = (req, res, next) => {
   if (Object.keys(sanitizedUpdates).length === 0) {
     return sendValidationError(
       res,
-      'Provide at least one field (bio, skills, title, tone, or isIndexable) to update.'
+      'Provide at least one field (bio, skills, title, tone, isIndexable, or isActive) to update.'
     );
   }
 
@@ -347,6 +373,10 @@ const createBodyValidator = (schema, fallbackMessage) => (req, res, next) => {
   return next();
 };
 
+const validateCreateTwinStatus = createBodyValidator(
+  twinStatusSchema,
+  'Invalid twin status payload.'
+);
 const validateRegister = createBodyValidator(registerSchema, 'Invalid registration payload.');
 const validateVerifySignupOtp = createBodyValidator(
   verifySignupOtpSchema,
@@ -392,6 +422,7 @@ module.exports = {
   validateCreateTwin,
   validateChatRequest,
   validateUpdateTwin,
+  validateTwinStatus: validateCreateTwinStatus,
   validateSlugParam,
   validateRegister,
   validateVerifySignupOtp,

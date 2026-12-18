@@ -53,6 +53,11 @@ const Twin = sequelize.define('Twin', {
     allowNull: false,
     defaultValue: false,
   },
+  isActive: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: true,
+  },
 }, {
   indexes: [
     {
@@ -62,6 +67,10 @@ const Twin = sequelize.define('Twin', {
     {
       name: 'idx_twins_indexable_updated',
       fields: ['isIndexable', 'updatedAt'],
+    },
+    {
+      name: 'idx_twins_active_indexable_updated',
+      fields: ['isActive', 'isIndexable', 'updatedAt'],
     },
   ],
 });

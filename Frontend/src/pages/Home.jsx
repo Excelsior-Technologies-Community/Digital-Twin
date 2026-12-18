@@ -1130,7 +1130,7 @@ export default function Home() {
               <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#131724] shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#131724]">
                   <img
-                    src="/images/home-hiring-context.png"
+                    src="/images/home-hiring-context.jpg"
                     width={1600}
                     height={900}
                     loading="lazy"
@@ -1251,7 +1251,7 @@ export default function Home() {
               <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#131724] shadow-[0_14px_40px_-20px_rgba(17,19,34,0.12)] dark:shadow-[0_18px_46px_-20px_rgba(0,0,0,0.6)]">
                 <div className="aspect-[4/3] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#131724]">
                   <img
-                    src="/images/home-print-craft.png"
+                    src="/images/home-print-craft.jpg"
                     width={1200}
                     height={900}
                     loading="lazy"

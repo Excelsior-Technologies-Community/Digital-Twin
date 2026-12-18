@@ -119,7 +119,7 @@ function IngestionProgressCard({ activeStage, shouldReduceMotion, className = ''
                     isActive
                       ? 'font-semibold text-[#111322] dark:text-[#F4F6FB]'
                       : isCompleted
-                        ? 'font-medium text-[#059669] dark:text-[#34D399]'
+                        ? 'font-medium text-[#4E536B] dark:text-[#A3A9C2]'
                         : 'text-[#6E748F] dark:text-[#7A819E]'
                   }
                 >

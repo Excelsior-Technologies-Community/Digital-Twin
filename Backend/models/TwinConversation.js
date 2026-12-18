@@ -27,7 +27,7 @@ const TwinConversation = sequelize.define('TwinConversation', {
   ],
 });
 
-Twin.hasMany(TwinConversation, { foreignKey: 'twinId' });
-TwinConversation.belongsTo(Twin, { foreignKey: 'twinId' });
+Twin.hasMany(TwinConversation, { foreignKey: 'twinId', onDelete: 'CASCADE' });
+TwinConversation.belongsTo(Twin, { foreignKey: 'twinId', onDelete: 'CASCADE' });
 
 module.exports = TwinConversation;

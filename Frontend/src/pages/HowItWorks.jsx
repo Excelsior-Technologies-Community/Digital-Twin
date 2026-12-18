@@ -515,7 +515,7 @@ export default function HowItWorks() {
             <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
             <div className="aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#1B2032]">
               <img
-                src="/images/howitworks-hero-plate.png"
+                src="/images/howitworks-hero-plate.jpg"
                 width={1680}
                 height={720}
                 loading="eager"

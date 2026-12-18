@@ -199,6 +199,7 @@ export default function DigitalTwin() {
   const [activitySearch, setActivitySearch] = useState('');
   const [retryTick, setRetryTick] = useState(0);
   const [isUpdatingIndexable, setIsUpdatingIndexable] = useState(false);
+  const [isUpdatingActive, setIsUpdatingActive] = useState(false);
   const [shouldLoadGraph, setShouldLoadGraph] = useState(
     () => typeof IntersectionObserver !== 'function'
   );
@@ -501,6 +502,7 @@ export default function DigitalTwin() {
 
   const resolvedSlug = twinProfile?.publicSlug || twinProfile?.slug;
   const isTwinIndexable = Boolean(twinProfile?.isIndexable);
+  const isTwinActive = twinProfile?.isActive !== false && twinProfile?.isActive !== 0;
 
   const resolveOwnerEditToken = async (targetSlug) => {
     const cachedToken = safeGetStorageItem(`twinEditToken:${targetSlug}`);
@@ -521,62 +523,106 @@ export default function DigitalTwin() {
     return null;
   };
 
-  const handleToggleIndexable = async () => {
-    if (!resolvedSlug || isUpdatingIndexable) return;
-
-    const previousValue = Boolean(twinProfile?.isIndexable);
-    const nextValue = !previousValue;
-
-    setTwinProfile((prev) => (prev ? { ...prev, isIndexable: nextValue } : prev));
-    setIsUpdatingIndexable(true);
+  const patchTwinBooleanSetting = async ({
+    field,
+    nextValue,
+    previousValue,
+    setBusy,
+    actionLabel,
+    successMessage,
+    fallbackError,
+    useOwnerStatusEndpoint = false,
+  }) => {
+    setTwinProfile((prev) => (prev ? { ...prev, [field]: nextValue } : prev));
+    setBusy(true);
 
     try {
+      let response;
       const editToken = await resolveOwnerEditToken(resolvedSlug);
-      if (!editToken) {
+
+      if (editToken) {
+        response = await api.patch(
+          `/twins/${encodeURIComponent(resolvedSlug)}`,
+          { [field]: nextValue },
+          {
+            headers: {
+              Authorization: `Bearer ${editToken}`,
+            },
+          }
+        );
+      } else if (useOwnerStatusEndpoint && getStoredAuthToken()) {
+        response = await api.patch(
+          `/twins/my-twins/${encodeURIComponent(resolvedSlug)}/status`,
+          { isActive: nextValue }
+        );
+      } else {
         throw new Error('Edit permission unavailable for this Digital Twin.');
       }
 
-      const response = await api.patch(
-        `/twins/${encodeURIComponent(resolvedSlug)}`,
-        { isIndexable: nextValue },
-        {
-          headers: {
-            Authorization: `Bearer ${editToken}`,
-          },
-        }
-      );
-
-      if (isMountedRef.current && response.data?.success && response.data?.twin) {
+      const updatedTwin = response.data?.twin;
+      if (isMountedRef.current && response.data?.success && updatedTwin) {
         setTwinProfile((prev) => ({
           ...(prev || {}),
-          ...response.data.twin,
-          isIndexable: Boolean(response.data.twin.isIndexable),
+          ...updatedTwin,
+          isIndexable: Boolean(updatedTwin.isIndexable),
+          isActive: updatedTwin.isActive !== false && updatedTwin.isActive !== 0,
         }));
       }
 
       if (isMountedRef.current) {
-        toast.success(
-          nextValue
-            ? 'Search Engine Indexing enabled. Discoverable via /sitemap.xml.'
-            : 'Search Engine Indexing disabled. Set to private link only.'
-        );
+        toast.success(successMessage);
       }
     } catch (err) {
       if (isMountedRef.current) {
-        setTwinProfile((prev) => (prev ? { ...prev, isIndexable: previousValue } : prev));
+        setTwinProfile((prev) => (prev ? { ...prev, [field]: previousValue } : prev));
         const serverMsg = isRateLimitError(err)
-          ? getRateLimitMessage(err, 'update search indexing settings')
+          ? getRateLimitMessage(err, actionLabel)
           : err?.response?.data?.message ||
             err?.response?.data?.error ||
             err?.message ||
-            'Unable to update search engine indexing setting.';
+            fallbackError;
         toast.error(serverMsg);
       }
     } finally {
       if (isMountedRef.current) {
-        setIsUpdatingIndexable(false);
+        setBusy(false);
       }
     }
+  };
+
+  const handleToggleIndexable = () => {
+    if (!resolvedSlug || isUpdatingIndexable) return;
+    const previousValue = isTwinIndexable;
+    const nextValue = !previousValue;
+    patchTwinBooleanSetting({
+      field: 'isIndexable',
+      nextValue,
+      previousValue,
+      setBusy: setIsUpdatingIndexable,
+      actionLabel: 'update search indexing settings',
+      successMessage: nextValue
+        ? 'Search Engine Indexing enabled. Discoverable via /sitemap.xml.'
+        : 'Search Engine Indexing disabled. Set to private link only.',
+      fallbackError: 'Unable to update search engine indexing setting.',
+    });
+  };
+
+  const handleToggleActive = () => {
+    if (!resolvedSlug || isUpdatingActive) return;
+    const previousValue = isTwinActive;
+    const nextValue = !previousValue;
+    patchTwinBooleanSetting({
+      field: 'isActive',
+      nextValue,
+      previousValue,
+      setBusy: setIsUpdatingActive,
+      actionLabel: 'update public link visibility',
+      successMessage: nextValue
+        ? 'Public link is active. Visitors can view and chat with your Digital Twin.'
+        : 'Public link paused. Direct visitors and search engines cannot access this twin.',
+      fallbackError: 'Unable to update public link status.',
+      useOwnerStatusEndpoint: true,
+    });
   };
 
   useFocusTrap(Boolean(isQrModalOpen && resolvedSlug), qrModalRef, () => setIsQrModalOpen(false));
@@ -796,9 +842,16 @@ export default function DigitalTwin() {
                   {getInitials(twinProfile?.name)}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
-                  <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
-                    DIGITAL TWIN COMMAND CENTER
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
+                      DIGITAL TWIN COMMAND CENTER
+                    </span>
+                    {!isTwinActive && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                        Paused
+                      </span>
+                    )}
+                  </div>
 
                   <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] leading-tight truncate">
                     {twinProfile?.name || 'Digital Twin'}
@@ -1219,6 +1272,53 @@ export default function DigitalTwin() {
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB]">
+                          Public Link Visibility
+                        </span>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border ${
+                            isTwinActive
+                              ? 'bg-[#ECEEF9] text-[#2D295E] border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30'
+                              : 'bg-[#FFF1EB] text-[#8C3F24] border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30'
+                          }`}
+                        >
+                          {isTwinActive ? 'LIVE' : 'PAUSED'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                        {isTwinActive
+                          ? 'Active — visitors with your link can view your dossier and start Q&A sessions.'
+                          : 'Paused — public visitors see a temporarily paused screen until you resume it.'}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isTwinActive}
+                      aria-label="Public Link Visibility"
+                      disabled={!resolvedSlug || isUpdatingActive}
+                      onClick={handleToggleActive}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] focus-visible:ring-offset-[#EEF0F8] dark:focus-visible:ring-offset-[#1B2032] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+                        isTwinActive
+                          ? 'bg-[#2D295E] dark:bg-[#8DB9F0]'
+                          : 'bg-[#CFD4E6] dark:bg-[#323A54]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block h-4 w-4 rounded-full transition-transform duration-200 shadow-xs ${
+                          isTwinActive
+                            ? 'translate-x-5 bg-white dark:bg-[#0B0E17]'
+                            : 'translate-x-0.5 bg-white dark:bg-[#F4F6FB]'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="bg-[#EEF0F8] dark:bg-[#1B2032] p-3.5 sm:p-4 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-between gap-4">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB]">
                           Search Engine Indexing
                         </span>
                         <span
@@ -1304,8 +1404,14 @@ export default function DigitalTwin() {
                     </div>
                     <div className="flex items-center justify-between gap-3 text-xs">
                       <span className="text-[#6E748F] dark:text-[#7A819E] shrink-0">Status</span>
-                      <span className="text-[#111322] dark:text-[#F4F6FB] font-medium text-right min-w-0 break-words">
-                        Published
+                      <span
+                        className={`font-medium text-right min-w-0 break-words ${
+                          isTwinActive
+                            ? 'text-[#111322] dark:text-[#F4F6FB]'
+                            : 'text-[#8C3F24] dark:text-[#F5B69E]'
+                        }`}
+                      >
+                        {isTwinActive ? 'Published' : 'Paused'}
                       </span>
                     </div>
                   </div>

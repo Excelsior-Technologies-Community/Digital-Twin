@@ -55,7 +55,7 @@ const buildSitemapXml = async () => {
   ];
 
   const indexableTwins = await Twin.findAll({
-    where: { isIndexable: true },
+    where: { isIndexable: true, isActive: true },
     attributes: ['publicSlug', 'updatedAt'],
     order: [['updatedAt', 'DESC']],
     limit: 5000,

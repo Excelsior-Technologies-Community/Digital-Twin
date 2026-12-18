@@ -25,6 +25,26 @@ const HISTORY_SORT_ORDERS = {
 
 const escapeLikePattern = (value) => value.replace(/[\\%_]/g, '\\$&');
 
+const isTwinActiveValue = (twinRecord) =>
+  Boolean(twinRecord && twinRecord.isActive !== false && twinRecord.isActive !== 0);
+
+const findTwinByIdentifier = (identifier, queryOptions = {}) =>
+  Twin.findOne({
+    where: {
+      [Op.or]: [{ publicSlug: identifier }, { resumeId: identifier }],
+    },
+    ...queryOptions,
+  });
+
+const sendTwinPausedResponse = (res, message) =>
+  res.status(403).json({
+    success: false,
+    message,
+    error: message,
+    code: 'TWIN_PAUSED',
+    paused: true,
+  });
+
 const generateUniquePublicSlug = async (candidateName) => {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const candidateSlug = generatePublicSlug(candidateName);
@@ -292,9 +312,12 @@ const createTwin = async (req, res, next) => {
         pdfText = pdfData.text ? pdfData.text.trim() : '';
       } catch (pdfErr) {
         console.error('Error parsing PDF buffer:', pdfErr);
+        const pdfReadMessage =
+          'Could not read the uploaded PDF. Please upload a valid, non-corrupted PDF with selectable text.';
         return res.status(400).json({
           success: false,
-          message: 'Failed to parse PDF resume: ' + pdfErr.message,
+          message: pdfReadMessage,
+          error: pdfReadMessage,
         });
       }
 
@@ -493,6 +516,7 @@ const serializeTwinResponse = (twinData, includePrivatePii) => {
   const payload = {
     ...twinData,
     isIndexable: Boolean(twinData.isIndexable),
+    isActive: isTwinActiveValue(twinData),
   };
   delete payload.rawResumeText;
 
@@ -511,16 +535,19 @@ const getTwinBySlug = async (req, res, next) => {
     const cachedTwin = twinCache.get(slug);
     if (cachedTwin) {
       const isAuthorized = isAuthorizedTwinViewer(req, cachedTwin);
+      if (!isTwinActiveValue(cachedTwin) && !isAuthorized) {
+        return sendTwinPausedResponse(
+          res,
+          'This Digital Twin is currently paused by the candidate.'
+        );
+      }
       return res.status(200).json({
         success: true,
         twin: serializeTwinResponse(cachedTwin, isAuthorized),
       });
     }
 
-    const twin = await Twin.findOne({
-      where: {
-        [Op.or]: [{ publicSlug: slug }, { resumeId: slug }],
-      },
+    const twin = await findTwinByIdentifier(slug, {
       attributes: { exclude: ['rawResumeText'] },
     });
 
@@ -534,6 +561,12 @@ const getTwinBySlug = async (req, res, next) => {
     const twinData = twin.toJSON();
     twinCache.set(twinData);
     const isAuthorized = isAuthorizedTwinViewer(req, twinData);
+    if (!isTwinActiveValue(twinData) && !isAuthorized) {
+      return sendTwinPausedResponse(
+        res,
+        'This Digital Twin is currently paused by the candidate.'
+      );
+    }
 
     return res.status(200).json({
       success: true,
@@ -548,11 +581,7 @@ const getTwinBySlug = async (req, res, next) => {
 const updateTwinBySlug = async (req, res, next) => {
   try {
     const { slug } = req.params;
-    const twin = await Twin.findOne({
-      where: {
-        [Op.or]: [{ publicSlug: slug }, { resumeId: slug }],
-      },
-    });
+    const twin = await findTwinByIdentifier(slug);
 
     if (!twin) {
       return res.status(404).json({
@@ -572,8 +601,9 @@ const updateTwinBySlug = async (req, res, next) => {
     }
 
     const previousIndexable = Boolean(twin.isIndexable);
+    const previousActive = isTwinActiveValue(twin);
     const updates = {};
-    for (const field of ['bio', 'skills', 'title', 'tone', 'isIndexable']) {
+    for (const field of ['bio', 'skills', 'title', 'tone', 'isIndexable', 'isActive']) {
       if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
       }
@@ -581,7 +611,13 @@ const updateTwinBySlug = async (req, res, next) => {
 
     await twin.update(updates);
     twinCache.invalidate({ publicSlug: twin.publicSlug, resumeId: twin.resumeId });
-    if (updates.isIndexable !== undefined || previousIndexable || Boolean(twin.isIndexable)) {
+    if (
+      updates.isIndexable !== undefined ||
+      updates.isActive !== undefined ||
+      previousIndexable ||
+      previousActive !== isTwinActiveValue(twin) ||
+      Boolean(twin.isIndexable)
+    ) {
       clearSitemapCache();
     }
 
@@ -613,13 +649,20 @@ const chatWithTwin = async (req, res) => {
       });
     }
 
-    const twin = await Twin.findOne({ where: { publicSlug: slug } });
+    const twin = await findTwinByIdentifier(slug);
 
     if (!twin) {
       return res.status(404).json({
         success: false,
         message: 'Digital Twin not found',
       });
+    }
+
+    if (!isTwinActiveValue(twin)) {
+      return sendTwinPausedResponse(
+        res,
+        'This Digital Twin is currently paused and not accepting new messages.'
+      );
     }
 
     const candidateContext = buildGroundedCandidateContext(twin);
@@ -678,10 +721,15 @@ RESPONSE RULES:
       });
     }
 
+    const normalizedVisitorName =
+      typeof req.body.visitorName === 'string' && req.body.visitorName.trim()
+        ? req.body.visitorName.trim()
+        : 'Anonymous Recruiter';
+
     try {
       await TwinConversation.create({
         twinId: twin.id,
-        visitorName: req.body.visitorName || 'Anonymous Recruiter',
+        visitorName: normalizedVisitorName,
         question: req.body.message || message,
         aiResponse: aiReply,
       });
@@ -838,8 +886,11 @@ const getMyTwins = async (req, res, next) => {
 
     const enrichedTwins = twins.map((twin) => {
       const stats = telemetryByTwinId.get(Number(twin.id));
+      const plain = twin.toJSON();
       return {
-        ...twin.toJSON(),
+        ...plain,
+        isIndexable: Boolean(plain.isIndexable),
+        isActive: isTwinActiveValue(plain),
         conversationCount: stats?.conversationCount || 0,
         lastInquiryAt: stats?.lastInquiryAt || null,
       };
@@ -880,8 +931,43 @@ const issueOwnerTwinEditToken = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       data: {
-        twin,
+        twin: serializeTwinResponse(twin.toJSON(), true),
         editToken,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const updateMyTwinStatus = async (req, res, next) => {
+  try {
+    const twin = await findOwnedTwinOrRespond({
+      slug: req.params.slug,
+      userId: req.user.id,
+      res,
+      forbiddenMessage: 'You do not have permission to change the status of this Digital Twin.',
+      queryOptions: { attributes: { exclude: ['rawResumeText'] } },
+    });
+
+    if (!twin) {
+      return undefined;
+    }
+
+    const nextActive = Boolean(req.body.isActive);
+    await twin.update({ isActive: nextActive });
+    twinCache.invalidate({ publicSlug: twin.publicSlug, resumeId: twin.resumeId });
+    if (Boolean(twin.isIndexable)) {
+      clearSitemapCache();
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: nextActive
+        ? 'Public Digital Twin link resumed.'
+        : 'Public Digital Twin link paused.',
+      data: {
+        twin: serializeTwinResponse(twin.toJSON(), true),
       },
     });
   } catch (error) {
@@ -942,5 +1028,6 @@ module.exports = {
   getTwinAnalytics,
   getMyTwins,
   issueOwnerTwinEditToken,
+  updateMyTwinStatus,
   deleteMyTwin,
 };

@@ -176,6 +176,7 @@ const openApiSpec = {
           tone: { $ref: '#/components/schemas/SpeakingTone' },
           publicSlug: { type: 'string', example: 'aarav-mehta-9f1a2c' },
           isIndexable: { type: 'boolean', example: false },
+          isActive: { type: 'boolean', example: true },
           createdAt: { type: 'string', format: 'date-time' },
           updatedAt: { type: 'string', format: 'date-time' },
         },
@@ -220,6 +221,14 @@ const openApiSpec = {
             items: { type: 'string', minLength: 1, maxLength: 80 },
           },
           isIndexable: { type: 'boolean' },
+          isActive: { type: 'boolean' },
+        },
+      },
+      TwinStatusPayload: {
+        type: 'object',
+        required: ['isActive'],
+        properties: {
+          isActive: { type: 'boolean', example: false },
         },
       },
       ChatHistoryItem: {
@@ -297,6 +306,25 @@ const openApiSpec = {
         content: {
           'application/json': {
             schema: { $ref: '#/components/schemas/ErrorResponse' },
+          },
+        },
+      },
+      TwinPaused: {
+        description: 'Public link for this Digital Twin has been temporarily paused by its owner.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                success: { type: 'boolean', example: false },
+                paused: { type: 'boolean', example: true },
+                code: { type: 'string', example: 'TWIN_PAUSED' },
+                message: {
+                  type: 'string',
+                  example: 'This Digital Twin link has been temporarily paused by the candidate.',
+                },
+              },
+            },
           },
         },
       },
@@ -1084,6 +1112,51 @@ const openApiSpec = {
         },
       },
     },
+    '/api/twins/my-twins/{slug}/status': {
+      patch: {
+        tags: ['Digital Twins'],
+        summary: 'Pause or resume public link visibility for an owned Digital Twin',
+        description: 'Rate-limited by updateTwinLimiter (30 requests / 15 min per IP).',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            name: 'slug',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', maxLength: 160 },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/TwinStatusPayload' },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: 'Twin public link visibility updated and caches invalidated.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    twin: { $ref: '#/components/schemas/TwinOwnerDossier' },
+                  },
+                },
+              },
+            },
+          },
+          400: { $ref: '#/components/responses/BadRequest' },
+          401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Forbidden' },
+          404: { $ref: '#/components/responses/NotFound' },
+          429: { $ref: '#/components/responses/RateLimited' },
+        },
+      },
+    },
     '/api/twins/my-twins/{slug}': {
       delete: {
         tags: ['Digital Twins'],
@@ -1163,13 +1236,14 @@ const openApiSpec = {
             },
           },
           400: { $ref: '#/components/responses/BadRequest' },
+          403: { $ref: '#/components/responses/TwinPaused' },
           404: { $ref: '#/components/responses/NotFound' },
           429: { $ref: '#/components/responses/RateLimited' },
         },
       },
       patch: {
         tags: ['Digital Twins'],
-        summary: 'Update Digital Twin bio, skills, title, tone, or indexing status',
+        summary: 'Update Digital Twin bio, skills, title, tone, indexing, or public visibility status',
         description:
           'Rate-limited by updateTwinLimiter (30 requests / 15 min per IP). Protected by requireEditToken expecting Authorization: Bearer <editToken> with twin:edit scope.',
         security: [{ BearerAuth: [] }],
@@ -1244,6 +1318,7 @@ const openApiSpec = {
             },
           },
           400: { $ref: '#/components/responses/BadRequest' },
+          403: { $ref: '#/components/responses/TwinPaused' },
           404: { $ref: '#/components/responses/NotFound' },
           429: { $ref: '#/components/responses/RateLimited' },
           500: { $ref: '#/components/responses/InternalError' },

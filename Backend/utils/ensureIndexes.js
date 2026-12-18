@@ -101,7 +101,7 @@ const ensureNullableColumn = async (queryInterface, modelTableName, columnName, 
   }
 };
 
-const ensureTwinIndexableColumn = async (sequelize) => {
+const ensureTwinBooleanColumn = async (sequelize, { columnName, defaultVal }) => {
   const queryInterface = sequelize.getQueryInterface();
   const actualTableName = await resolveActualTableName(queryInterface, Twin.getTableName());
   if (!actualTableName) {
@@ -113,9 +113,9 @@ const ensureTwinIndexableColumn = async (sequelize) => {
      FROM INFORMATION_SCHEMA.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE()
        AND TABLE_NAME = :tableName
-       AND COLUMN_NAME = 'isIndexable'`,
+       AND COLUMN_NAME = :columnName`,
     {
-      replacements: { tableName: actualTableName },
+      replacements: { tableName: actualTableName, columnName },
       type: QueryTypes.SELECT,
     }
   );
@@ -123,9 +123,9 @@ const ensureTwinIndexableColumn = async (sequelize) => {
   if (!Array.isArray(existing) || existing.length === 0) {
     try {
       await sequelize.query(
-        `ALTER TABLE \`${actualTableName}\` ADD COLUMN \`isIndexable\` TINYINT(1) NOT NULL DEFAULT 0`
+        `ALTER TABLE \`${actualTableName}\` ADD COLUMN \`${columnName}\` TINYINT(1) NOT NULL DEFAULT ${defaultVal}`
       );
-      console.log(`Added database column isIndexable to ${actualTableName}`);
+      console.log(`Added database column ${columnName} to ${actualTableName}`);
     } catch (err) {
       const errorCode = err?.parent?.code || err?.original?.code;
       if (errorCode === 'ER_DUP_FIELDNAME') {
@@ -284,7 +284,8 @@ const ensureSchemaColumns = async (sequelize) => {
     allowNull: true,
   });
 
-  await ensureTwinIndexableColumn(sequelize);
+  await ensureTwinBooleanColumn(sequelize, { columnName: 'isIndexable', defaultVal: 0 });
+  await ensureTwinBooleanColumn(sequelize, { columnName: 'isActive', defaultVal: 1 });
 
   await ensureUsersOAuthSchema(sequelize);
 };
@@ -350,6 +351,12 @@ const ensureDatabaseIndexes = async (sequelize) => {
     },
     twinsTable && {
       tableName: twinsTable,
+      name: 'uniq_twins_public_slug',
+      fields: ['publicSlug'],
+      unique: true,
+    },
+    twinsTable && {
+      tableName: twinsTable,
       name: 'idx_twins_resume_id',
       fields: ['resumeId'],
     },
@@ -367,6 +374,11 @@ const ensureDatabaseIndexes = async (sequelize) => {
       tableName: twinsTable,
       name: 'idx_twins_indexable_updated',
       fields: ['isIndexable', 'updatedAt'],
+    },
+    twinsTable && {
+      tableName: twinsTable,
+      name: 'idx_twins_active_indexable_updated',
+      fields: ['isActive', 'isIndexable', 'updatedAt'],
     },
     conversationsTable && {
       tableName: conversationsTable,

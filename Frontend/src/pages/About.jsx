@@ -282,7 +282,7 @@ export default function About() {
               <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#1B2032]">
                   <img
-                    src="/images/about-manifesto-desk.png"
+                    src="/images/about-manifesto-desk.jpg"
                     width={1400}
                     height={788}
                     loading="lazy"
@@ -523,7 +523,7 @@ export default function About() {
               <figure className="rounded-2xl overflow-hidden border border-[#E2E5F0] dark:border-[#23293D] bg-[#FFFFFF] dark:bg-[#131724] max-w-md mx-auto lg:max-w-none w-full shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]">
                 <div className="aspect-[4/5] w-full overflow-hidden bg-[#EEF0F8] dark:bg-[#1B2032]">
                   <img
-                    src="/images/about-maker-craft.png"
+                    src="/images/about-maker-craft.jpg"
                     width={960}
                     height={1200}
                     loading="lazy"

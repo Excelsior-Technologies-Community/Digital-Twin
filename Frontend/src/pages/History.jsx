@@ -16,6 +16,8 @@ import {
   AlertCircle,
   Loader2,
   ShieldAlert,
+  Pause,
+  Play,
 } from 'lucide-react';
 import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
@@ -192,6 +194,7 @@ export default function History() {
   const [copiedSlug, setCopiedSlug] = useState(null);
   const [pendingDeleteTwin, setPendingDeleteTwin] = useState(null);
   const [deletingSlug, setDeletingSlug] = useState(null);
+  const [togglingStatusSlug, setTogglingStatusSlug] = useState(null);
 
   const isMountedRef = useRef(true);
   const hasLoadedOnceRef = useRef(false);
@@ -404,6 +407,66 @@ export default function History() {
       toast.success('Public recruiter link copied.');
     } catch {
       toast.error('Unable to copy link from your browser.');
+    }
+  };
+
+  const handleToggleTwinStatus = async (twin) => {
+    const slug = twin?.publicSlug;
+    if (!slug || togglingStatusSlug) return;
+
+    const currentlyActive = twin.isActive !== false && twin.isActive !== 0;
+    const nextActive = !currentlyActive;
+
+    setTogglingStatusSlug(slug);
+    setTwins((prev) =>
+      prev.map((item) => (item.publicSlug === slug ? { ...item, isActive: nextActive } : item))
+    );
+
+    try {
+      const response = await api.patch(`/twins/my-twins/${encodeURIComponent(slug)}/status`, {
+        isActive: nextActive,
+      });
+      if (!isMountedRef.current) return;
+
+      const updatedTwin = response.data?.twin;
+      if (response.data?.success && updatedTwin) {
+        setTwins((prev) =>
+          prev.map((item) =>
+            item.publicSlug === slug
+              ? {
+                  ...item,
+                  ...updatedTwin,
+                  isActive: updatedTwin.isActive !== false && updatedTwin.isActive !== 0,
+                }
+              : item
+          )
+        );
+      }
+
+      toast.success(
+        nextActive
+          ? 'Public Digital Twin link resumed.'
+          : 'Public Digital Twin link paused. Direct visitors cannot access it until resumed.'
+      );
+    } catch (error) {
+      if (isMountedRef.current) {
+        setTwins((prev) =>
+          prev.map((item) =>
+            item.publicSlug === slug ? { ...item, isActive: currentlyActive } : item
+          )
+        );
+        toast.error(
+          extractErrorMessage(
+            error,
+            'Failed to update Digital Twin link status.',
+            'update Digital Twin link status'
+          )
+        );
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setTogglingStatusSlug(null);
+      }
     }
   };
 
@@ -750,6 +813,8 @@ export default function History() {
             <div className={`space-y-4 transition-opacity ${isRefreshing ? 'opacity-65' : 'opacity-100'}`}>
               {twins.map((twin, idx) => {
                 const isActiveTwin = Boolean(activeTwinSlug && twin.publicSlug === activeTwinSlug);
+                const isTwinActive = twin.isActive !== false && twin.isActive !== 0;
+                const isTogglingStatus = togglingStatusSlug === twin.publicSlug;
                 const skills = normalizeSkills(twin.skills);
                 const visibleSkills = skills.slice(0, 6);
                 const remainingSkillsCount = Math.max(0, skills.length - visibleSkills.length);
@@ -787,6 +852,12 @@ export default function History() {
                         {isActiveTwin && (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
                             Active Twin
+                          </span>
+                        )}
+
+                        {!isTwinActive && (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30 font-mono text-[10px] font-semibold uppercase tracking-widest">
+                            Paused
                           </span>
                         )}
 
@@ -921,7 +992,7 @@ export default function History() {
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                        <div className="grid grid-cols-2 gap-2 pt-1">
                           <button
                             type="button"
                             onClick={() => handleCopyPublicLink(twin)}
@@ -955,9 +1026,46 @@ export default function History() {
 
                           <button
                             type="button"
+                            onClick={() => handleToggleTwinStatus(twin)}
+                            disabled={Boolean(togglingStatusSlug)}
+                            aria-label={
+                              isTwinActive
+                                ? `Pause public link for ${twin.name}`
+                                : `Resume public link for ${twin.name}`
+                            }
+                            className={`min-h-[44px] px-2.5 rounded-xl border text-xs font-sans font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                              isTwinActive
+                                ? 'border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB]'
+                                : 'border-[#F5B69E] dark:border-[#F5B69E]/40 bg-[#FFF1EB] dark:bg-[#F5B69E]/15 hover:bg-[#FFE6DC] dark:hover:bg-[#F5B69E]/25 text-[#8C3F24] dark:text-[#F5B69E]'
+                            }`}
+                          >
+                            {isTogglingStatus ? (
+                              <>
+                                <Loader2
+                                  className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0"
+                                  strokeWidth={1.75}
+                                  aria-hidden="true"
+                                />
+                                <span>Saving...</span>
+                              </>
+                            ) : isTwinActive ? (
+                              <>
+                                <Pause className="w-3.5 h-3.5 text-[#8C3F24] dark:text-[#F5B69E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span>Pause Link</span>
+                              </>
+                            ) : (
+                              <>
+                                <Play className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span>Resume Link</span>
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
                             onClick={() => setPendingDeleteTwin(twin)}
                             aria-label={`Delete ${twin.name} from archive`}
-                            className="col-span-2 sm:col-span-1 min-h-[44px] px-2.5 rounded-xl border text-xs font-sans font-medium text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-800/60 dark:hover:bg-rose-950/65 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                            className="min-h-[44px] px-2.5 rounded-xl border text-xs font-sans font-medium text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-800/60 dark:hover:bg-rose-950/65 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                           >
                             <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             <span>Delete</span>

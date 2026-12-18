@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import api, { getStoredAuthToken } from '../services/api';
 import ThemeToggle from '../components/ThemeToggle';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -21,9 +21,63 @@ import {
   X,
   RotateCcw,
   RefreshCw,
-  Home
+  Home,
+  Pause,
+  Play,
+  User,
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+
+const VISITOR_NAME_STORAGE_KEY = 'digitalTwinVisitorName';
+
+const safeGetLocalStorageItem = (key) => {
+  if (typeof window === 'undefined' || !window.localStorage) return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const safeGetSessionStorageItem = (key) => {
+  if (typeof window === 'undefined' || !window.sessionStorage) return '';
+  try {
+    return window.sessionStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+};
+
+const safeSetSessionStorageItem = (key, value) => {
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  try {
+    if (value) {
+      window.sessionStorage.setItem(key, value);
+    } else {
+      window.sessionStorage.removeItem(key);
+    }
+  } catch {}
+};
+
+const TONE_GREETINGS = {
+  'Direct & Technical': (name) =>
+    `I am ${name}'s Digital Twin. Ask directly about architecture decisions, production systems, tech stack trade-offs, or metrics from the resume.`,
+  'Confident & Executive': (name) =>
+    `Welcome. I represent ${name}'s verified career record. Ask about leadership scope, strategic outcomes, team scale, or key initiatives.`,
+  'Friendly & Conversational': (name) =>
+    `Hi there! I'm ${name}'s Digital Twin, here to walk you through their projects, hands-on skills, and career journey. What would you like to explore first?`,
+  Professional: (name) =>
+    `Hello! I am ${name}'s Digital Twin, grounded in their verified career history, achievements, and technical work. Feel free to ask about their experience, projects, or leadership.`,
+};
+
+const buildToneAwareGreeting = (candidateName, tone) => {
+  const safeName =
+    typeof candidateName === 'string' && candidateName.trim()
+      ? candidateName.trim()
+      : 'Digital Twin';
+  const formatter = TONE_GREETINGS[tone] || TONE_GREETINGS.Professional;
+  return formatter(safeName);
+};
 
 const DEFAULT_SAMPLE_QUESTIONS = [
   'Tell me about your background.',
@@ -64,8 +118,20 @@ const buildCleanChatHistory = (messageList) => {
 
 const formatTwinLoadError = (err) => {
   const status = err?.response?.status;
-  const backendMessage = err?.response?.data?.message || err?.response?.data?.error;
+  const responseData = err?.response?.data;
+  const backendMessage = responseData?.message || responseData?.error;
   const rawMsg = typeof backendMessage === 'string' ? backendMessage.trim() : '';
+
+  if (status === 403 && (responseData?.code === 'TWIN_PAUSED' || responseData?.paused === true)) {
+    return {
+      isPaused: true,
+      title: 'Link Temporarily Paused',
+      message:
+        rawMsg ||
+        'This Digital Twin link has been temporarily paused by the candidate. Please check back later.',
+      canRetry: false,
+    };
+  }
 
   if (status === 504 || err?.code === 'ECONNABORTED') {
     return {
@@ -124,7 +190,12 @@ const formatTwinLoadError = (err) => {
 
 const formatChatError = (err) => {
   const status = err?.response?.status;
-  const backendMessage = err?.response?.data?.message || err?.response?.data?.error;
+  const responseData = err?.response?.data;
+  const backendMessage = responseData?.message || responseData?.error;
+
+  if (status === 403 && (responseData?.code === 'TWIN_PAUSED' || responseData?.paused === true)) {
+    return 'This Digital Twin is currently paused and not accepting new messages.';
+  }
 
   if (isRateLimitError(err)) {
     return getRateLimitMessage(err, 'send another question');
@@ -216,17 +287,27 @@ export default function PublicTwinChat() {
       : normalizedBio;
   const seoTitle = twinData
     ? `${twinData.name || 'Candidate'} — ${twinData.title || 'Digital Twin'} | Digital Twin`
-    : twinError
-      ? 'Twin Not Found — Digital Twin'
-      : 'Candidate Digital Twin — Digital Twin';
+    : twinError?.isPaused
+      ? 'Link Temporarily Paused — Digital Twin'
+      : twinError
+        ? 'Twin Not Found — Digital Twin'
+        : 'Candidate Digital Twin — Digital Twin';
   const seoDescription = twinData
     ? truncatedBio ||
       `Chat with ${twinData.name || 'this candidate'}'s resume-grounded Digital Twin to explore verified career achievements and skills.`
     : 'Explore verified career achievements and skills through a resume-grounded Digital Twin interview proxy.';
-  const seoNoindex = twinData ? !(twinData.isIndexable === true) : true;
+  const seoNoindex = twinData
+    ? !(twinData.isIndexable === true && twinData.isActive !== false && twinData.isActive !== 0)
+    : true;
 
   const twinJsonLd = useMemo(() => {
-    if (!twinData || twinData.isIndexable !== true || twinError) {
+    if (
+      !twinData ||
+      twinData.isIndexable !== true ||
+      twinData.isActive === false ||
+      twinData.isActive === 0 ||
+      twinError
+    ) {
       return null;
     }
 
@@ -281,6 +362,13 @@ export default function PublicTwinChat() {
 
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
+  const [visitorName, setVisitorName] = useState(() =>
+    safeGetSessionStorageItem(VISITOR_NAME_STORAGE_KEY)
+  );
+  const [isVisitorNameOpen, setIsVisitorNameOpen] = useState(() =>
+    Boolean(safeGetSessionStorageItem(VISITOR_NAME_STORAGE_KEY))
+  );
+  const [isResumingLink, setIsResumingLink] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [chatCooldownSeconds, setChatCooldownSeconds] = useState(0);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
@@ -436,7 +524,11 @@ export default function PublicTwinChat() {
       setIsLoadingTwin(true);
       setTwinError(null);
       try {
-        const response = await api.get(`/twins/${slug}`, { signal: controller.signal });
+        const storedEditToken = safeGetLocalStorageItem(`twinEditToken:${slug}`);
+        const requestConfig = storedEditToken
+          ? { signal: controller.signal, headers: { 'x-edit-token': storedEditToken } }
+          : { signal: controller.signal };
+        const response = await api.get(`/twins/${encodeURIComponent(slug)}`, requestConfig);
         if (isMounted && !controller.signal.aborted) {
           if (response.data?.success && response.data?.twin) {
             const twin = response.data.twin;
@@ -449,7 +541,7 @@ export default function PublicTwinChat() {
               {
                 id: 'msg-welcome',
                 sender: 'twin',
-                text: `Hello! I am ${candidateName}'s Digital Twin, grounded in their verified career history, achievements, and technical work. Feel free to ask me anything about their experience, projects, or leadership!`,
+                text: buildToneAwareGreeting(candidateName, twin.tone),
                 timestamp: formatCurrentTimeLabel(),
               },
             ]);
@@ -473,7 +565,9 @@ export default function PublicTwinChat() {
         if (isMounted) {
           const formatted = formatTwinLoadError(err);
           setTwinError(formatted);
-          toast.error(formatted.message);
+          if (!formatted.isPaused) {
+            toast.error(formatted.message);
+          }
         }
       } finally {
         if (isMounted && !controller.signal.aborted) {
@@ -490,10 +584,82 @@ export default function PublicTwinChat() {
     };
   }, [slug, loadRetryTick]);
 
+  const twinCandidateName = twinData?.name;
+  const twinTone = twinData?.tone;
+
+  useEffect(() => {
+    if (!twinCandidateName && !twinTone) return;
+    const nextGreeting = buildToneAwareGreeting(twinCandidateName, twinTone);
+    setMessages((prev) => {
+      if (!Array.isArray(prev) || prev.length === 0) return prev;
+      const hasOnlyWelcome = prev.every((item) => item?.id === 'msg-welcome');
+      if (!hasOnlyWelcome) return prev;
+      if (prev[0]?.text === nextGreeting) return prev;
+      return prev.map((item) =>
+        item?.id === 'msg-welcome' ? { ...item, text: nextGreeting } : item
+      );
+    });
+  }, [twinCandidateName, twinTone]);
+
+  const isTwinPaused = twinData?.isActive === false || twinData?.isActive === 0;
+  const hasOwnerEditAccess = Boolean(
+    slug && (safeGetLocalStorageItem(`twinEditToken:${slug}`) || getStoredAuthToken())
+  );
+
+  const handleResumePublicLink = async () => {
+    if (!slug || isResumingLink) return;
+    setIsResumingLink(true);
+    try {
+      const cachedEditToken = safeGetLocalStorageItem(`twinEditToken:${slug}`);
+      let response;
+      if (cachedEditToken) {
+        response = await api.patch(
+          `/twins/${encodeURIComponent(slug)}`,
+          { isActive: true },
+          { headers: { Authorization: `Bearer ${cachedEditToken}` } }
+        );
+      } else if (getStoredAuthToken()) {
+        response = await api.patch(
+          `/twins/my-twins/${encodeURIComponent(slug)}/status`,
+          { isActive: true }
+        );
+      } else {
+        throw new Error('Owner permission required to resume this link.');
+      }
+
+      if (isMountedRef.current) {
+        const updatedTwin = response.data?.twin;
+        setTwinData((prev) =>
+          prev
+            ? {
+                ...prev,
+                ...(updatedTwin || {}),
+                isActive: true,
+              }
+            : prev
+        );
+        toast.success('Public link resumed. Visitors can now chat with this Digital Twin.');
+      }
+    } catch (err) {
+      if (isMountedRef.current) {
+        const msg = isRateLimitError(err)
+          ? getRateLimitMessage(err, 'resume public link')
+          : err?.response?.data?.message ||
+            err?.message ||
+            'Unable to resume public link right now.';
+        toast.error(msg);
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setIsResumingLink(false);
+      }
+    }
+  };
+
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      if (isSendingRef.current || isTyping || chatCooldownSeconds > 0 || !inputMessage.trim()) return;
+      if (isSendingRef.current || isTyping || chatCooldownSeconds > 0 || isTwinPaused || !inputMessage.trim()) return;
       handleSendMessage(e);
     }
   };
@@ -502,7 +668,7 @@ export default function PublicTwinChat() {
     messageText,
     { isRetry = false, retryErrorId = null } = {}
   ) => {
-    if (isSendingRef.current || isTyping || chatCooldownSeconds > 0) return;
+    if (isSendingRef.current || isTyping || chatCooldownSeconds > 0 || isTwinPaused) return;
     const query = (messageText || '').trim();
     if (!query) return;
 
@@ -539,12 +705,18 @@ export default function PublicTwinChat() {
     setShowScrollBottom(false);
 
     try {
+      const normalizedVisitorName = visitorName.trim().slice(0, 80);
+      const chatPayload = {
+        message: query,
+        history: chatHistory,
+      };
+      if (normalizedVisitorName) {
+        chatPayload.visitorName = normalizedVisitorName;
+      }
+
       const response = await api.post(
-        `/twins/${slug}/chat`,
-        {
-          message: query,
-          history: chatHistory,
-        },
+        `/twins/${encodeURIComponent(slug)}/chat`,
+        chatPayload,
         { signal: controller.signal }
       );
       if (!isMountedRef.current || controller.signal.aborted) return;
@@ -577,6 +749,12 @@ export default function PublicTwinChat() {
       if (isMountedRef.current) {
         if (isRateLimitError(err)) {
           setChatCooldownSeconds(extractRetryAfterSeconds(err) || 30);
+        }
+        if (
+          err?.response?.status === 403 &&
+          (err?.response?.data?.code === 'TWIN_PAUSED' || err?.response?.data?.paused === true)
+        ) {
+          setTwinData((prev) => (prev ? { ...prev, isActive: false } : prev));
         }
         const friendlyError = formatChatError(err);
         toast.error(friendlyError);
@@ -751,7 +929,7 @@ export default function PublicTwinChat() {
                 aria-hidden="true"
                 className="min-w-[44px] h-[44px] md:h-[36px] sm:w-44 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none shrink-0"
               />
-            ) : (
+            ) : !twinError && twinData ? (
               <button
                 type="button"
                 onClick={() => setIsCredentialsOpen(true)}
@@ -764,7 +942,7 @@ export default function PublicTwinChat() {
                 <span className="hidden min-[400px]:inline sm:hidden">Docs</span>
                 <span className="hidden sm:inline">View Verified Credentials</span>
               </button>
-            )}
+            ) : null}
             <div className="shrink-0">
               <ThemeToggle />
             </div>
@@ -832,7 +1010,14 @@ export default function PublicTwinChat() {
           </div>
         ) : twinError ? (
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4 max-w-md mx-auto">
-            <AlertCircle className="w-6 h-6 text-[#8C3F24] dark:text-[#F5B69E] mx-auto" strokeWidth={1.75} aria-hidden="true" />
+            {twinError.isPaused ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                <Pause className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>Link Paused</span>
+              </span>
+            ) : (
+              <AlertCircle className="w-6 h-6 text-[#8C3F24] dark:text-[#F5B69E] mx-auto" strokeWidth={1.75} aria-hidden="true" />
+            )}
             <div>
               <h2 className="text-lg font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight">
                 {twinError.title || 'Digital Twin Unavailable'}
@@ -852,31 +1037,75 @@ export default function PublicTwinChat() {
                   <span>Retry Connection</span>
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => navigate('/studio')}
-                aria-label="Create Your Own Twin"
-                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-sans font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
-                  twinError.canRetry
-                    ? 'bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-2xs'
-                    : 'bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs'
-                }`}
-              >
-                <span>Create Your Own Twin</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/')}
-                aria-label="Go to Home"
-                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-sans font-semibold rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-              >
-                <Home className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>Home</span>
-              </button>
+              {twinError.isPaused ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('/')}
+                  aria-label="Go to Home"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                >
+                  <Home className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Go to Home</span>
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/studio')}
+                    aria-label="Create Your Own Twin"
+                    className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-sans font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                      twinError.canRetry
+                        ? 'bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] shadow-2xs'
+                        : 'bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs'
+                    }`}
+                  >
+                    <span>Create Your Own Twin</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    aria-label="Go to Home"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-sans font-semibold rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                  >
+                    <Home className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Home</span>
+                  </button>
+                </>
+              )}
             </div>
           </div>
         ) : (
           <div className="flex-1 min-h-0 flex flex-col justify-between overflow-visible">
+            {isTwinPaused && (
+              <div
+                role="status"
+                className="shrink-0 mx-4 sm:mx-6 mt-3 px-4 py-2.5 rounded-xl border border-[#F5B69E] dark:border-[#F5B69E]/35 bg-[#FFF1EB] dark:bg-[#F5B69E]/12 flex flex-wrap items-center justify-between gap-2.5"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Pause className="w-3.5 h-3.5 text-[#8C3F24] dark:text-[#F5B69E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <p className="text-xs font-sans font-medium text-[#8C3F24] dark:text-[#F5B69E]">
+                    {hasOwnerEditAccess
+                      ? 'Owner preview — public visitors see this link as temporarily paused.'
+                      : 'This Digital Twin link has been temporarily paused by the candidate.'}
+                  </p>
+                </div>
+                {hasOwnerEditAccess && (
+                  <button
+                    type="button"
+                    disabled={isResumingLink}
+                    onClick={handleResumePublicLink}
+                    className="min-h-[34px] px-3 py-1 rounded-lg bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                  >
+                    {isResumingLink ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                    <span>{isResumingLink ? 'Resuming...' : 'Resume Public Link'}</span>
+                  </button>
+                )}
+              </div>
+            )}
             <div className="relative flex-1 min-h-0 flex flex-col">
               <div
                 ref={messagesContainerRef}
@@ -981,7 +1210,7 @@ export default function PublicTwinChat() {
                               <p className="font-sans text-sm text-[#111322] dark:text-[#F4F6FB] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                                 {msg.text}
                               </p>
-                              {msg.isError && msg.failedQuery && (
+                              {msg.isError && msg.failedQuery && msg.errorStatus !== 403 && !isTwinPaused && (
                                 <div className="mt-3 pt-2.5 border-t border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-start">
                                   <button
                                     type="button"
@@ -1092,9 +1321,51 @@ export default function PublicTwinChat() {
 
             <div role="region" aria-label="Message composer" className="shrink-0 overflow-visible border-t border-[#E2E5F0] dark:border-[#23293D] px-4 sm:px-6 pt-3 pb-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-2">
               <div>
-                <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest block mb-1.5">
-                  Suggested Recruiter Inquiries
-                </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <span className="text-[10px] sm:text-[11px] font-mono font-bold text-[#6E748F] dark:text-[#7A819E] uppercase tracking-widest">
+                    Suggested Recruiter Inquiries
+                  </span>
+
+                  {isVisitorNameOpen || visitorName.trim() ? (
+                    <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] px-2.5 py-1 max-w-full focus-within:border-[#2D295E] dark:focus-within:border-[#8DB9F0]">
+                      <User className="w-3 h-3 text-[#6E748F] dark:text-[#7A819E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <input
+                        type="text"
+                        maxLength={80}
+                        value={visitorName}
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          setVisitorName(nextVal);
+                          safeSetSessionStorageItem(VISITOR_NAME_STORAGE_KEY, nextVal.trim());
+                        }}
+                        aria-label="Your name or company (optional)"
+                        placeholder="Your name or company (optional)"
+                        className="w-44 sm:w-52 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-[11px] font-sans text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVisitorName('');
+                          safeSetSessionStorageItem(VISITOR_NAME_STORAGE_KEY, '');
+                          setIsVisitorNameOpen(false);
+                        }}
+                        aria-label="Clear or hide optional visitor name"
+                        className="text-[#6E748F] hover:text-[#111322] dark:text-[#7A819E] dark:hover:text-[#F4F6FB] cursor-pointer"
+                      >
+                        <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setIsVisitorNameOpen(true)}
+                      className="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-[#6E748F] hover:text-[#2D295E] dark:text-[#7A819E] dark:hover:text-[#8DB9F0] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
+                    >
+                      <User className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Optional: Add your name or company</span>
+                    </button>
+                  )}
+                </div>
 
                 <div
                   className="relative w-full"
@@ -1119,9 +1390,9 @@ export default function PublicTwinChat() {
                         key={q}
                         type="button"
                         title={q}
-                        disabled={isTyping || chatCooldownSeconds > 0}
+                        disabled={isTyping || chatCooldownSeconds > 0 || isTwinPaused}
                         onClick={() => {
-                          if (hasDraggedRef.current || isSendingRef.current || isTyping || chatCooldownSeconds > 0) return;
+                          if (hasDraggedRef.current || isSendingRef.current || isTyping || chatCooldownSeconds > 0 || isTwinPaused) return;
                           sendChatMessage(q);
                         }}
                         className="group shrink-0 snap-start whitespace-nowrap inline-flex items-center gap-2 min-h-[40px] sm:min-h-[36px] max-w-[260px] min-[400px]:max-w-[300px] sm:max-w-none bg-[#EEF0F8] dark:bg-[#1B2032] text-[#111322] dark:text-[#F4F6FB] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] disabled:opacity-50 disabled:cursor-not-allowed border border-[#E2E5F0] dark:border-[#23293D] hover:border-[#2D295E] dark:hover:border-[#8DB9F0] transition-colors rounded-lg px-3 py-1.5 text-xs font-sans shadow-xs active:scale-[0.98] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
@@ -1144,13 +1415,19 @@ export default function PublicTwinChat() {
                     onChange={(e) => setInputMessage(e.target.value)}
                     onKeyDown={handleKeyDown}
                     aria-label="Ask a question about this candidate"
-                    placeholder={isTyping ? 'Reviewing verified details...' : 'Ask your Twin...'}
-                    disabled={isTyping}
+                    placeholder={
+                      isTwinPaused
+                        ? 'Resume public link above to send messages...'
+                        : isTyping
+                          ? 'Reviewing verified details...'
+                          : 'Ask your Twin...'
+                    }
+                    disabled={isTyping || isTwinPaused}
                     className="composer-input flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-sm leading-snug font-sans text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] px-3 py-2.5 resize-none max-h-28 overflow-y-auto disabled:opacity-60 disabled:cursor-not-allowed"
                   />
                   <button
                     type="submit"
-                    disabled={isTyping || chatCooldownSeconds > 0 || !inputMessage.trim()}
+                    disabled={isTyping || chatCooldownSeconds > 0 || isTwinPaused || !inputMessage.trim()}
                     aria-busy={isTyping}
                     aria-label={
                       chatCooldownSeconds > 0
