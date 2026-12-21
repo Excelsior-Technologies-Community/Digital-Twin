@@ -1,6 +1,14 @@
+const path = require('path');
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
+const {
+  MAX_RESUME_BYTES,
+  DOCX_MIME,
+  BLOCKED_LEGACY_EXTENSIONS,
+  ResumeSecurityError,
+  logSecurityRejection,
+} = require('../utils/resumeSecurity');
 const {
   createTwinLimiter,
   chatTwinLimiter,
@@ -17,20 +25,66 @@ const {
   validateSlugParam,
 } = require('../middlewares/validateRequest');
 
-const MAX_RESUME_PDF_BYTES = 5 * 1024 * 1024;
-
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: MAX_RESUME_PDF_BYTES,
+    fileSize: MAX_RESUME_BYTES,
     files: 1,
   },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
-      cb(null, true);
-    } else {
-      cb(new Error('Invalid file type. Only PDF documents are permitted.'));
+    const ext = path.extname(String(file?.originalname || '')).toLowerCase();
+    const mime = String(file?.mimetype || '').split(';')[0].trim().toLowerCase();
+
+    if (ext === '.doc') {
+      req._rejectedUploadMeta = {
+        filename: file?.originalname,
+        mime: file?.mimetype,
+        size: file?.size ?? null,
+      };
+      return cb(
+        new ResumeSecurityError(
+          400,
+          'UNSUPPORTED_FORMAT',
+          'Legacy .doc files are not supported for security reasons. Please save your resume as .docx or .pdf.'
+        )
+      );
     }
+
+    if (BLOCKED_LEGACY_EXTENSIONS.has(ext)) {
+      req._rejectedUploadMeta = {
+        filename: file?.originalname,
+        mime: file?.mimetype,
+        size: file?.size ?? null,
+      };
+      return cb(
+        new ResumeSecurityError(
+          400,
+          'UNSUPPORTED_FORMAT',
+          'Macro-enabled or legacy Word formats are not allowed. Please upload a standard .pdf or .docx resume.'
+        )
+      );
+    }
+
+    if (ext === '.pdf' || ext === '.docx') {
+      return cb(null, true);
+    }
+
+    if (!ext && (mime === 'application/pdf' || mime === DOCX_MIME)) {
+      return cb(null, true);
+    }
+
+    req._rejectedUploadMeta = {
+      filename: file?.originalname,
+      mime: file?.mimetype,
+      size: file?.size ?? null,
+    };
+    return cb(
+      new ResumeSecurityError(
+        400,
+        'UNSUPPORTED_FORMAT',
+        'Unsupported file format. Please upload a standard .pdf or .docx resume.'
+      )
+    );
   },
 });
 
@@ -49,12 +103,46 @@ const {
 const handleResumeUpload = (req, res, next) => {
   upload.single('resumePdf')(req, res, (err) => {
     if (err) {
-      const errorMessage =
-        err.code === 'LIMIT_FILE_SIZE'
-          ? 'PDF file exceeds the 5 MB limit.'
-          : err.message || 'Error processing uploaded file';
+      const meta = req._rejectedUploadMeta || {};
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        const errorMessage = 'Resume file exceeds the 5 MB limit.';
+        logSecurityRejection({
+          code: 'FILE_TOO_LARGE',
+          ip: req.ip,
+          filename: meta.filename || req.file?.originalname,
+          size: meta.size || req.file?.size,
+          mime: meta.mime || req.file?.mimetype,
+          reason: errorMessage,
+        });
+        return res.status(413).json({
+          success: false,
+          code: 'FILE_TOO_LARGE',
+          message: errorMessage,
+          error: errorMessage,
+        });
+      }
+
+      if (err instanceof ResumeSecurityError) {
+        logSecurityRejection({
+          code: err.code,
+          ip: req.ip,
+          filename: meta.filename,
+          size: meta.size,
+          mime: meta.mime,
+          reason: err.message,
+        });
+        return res.status(err.statusCode).json({
+          success: false,
+          code: err.code,
+          message: err.message,
+          error: err.message,
+        });
+      }
+
+      const errorMessage = err.message || 'Error processing uploaded file';
       return res.status(400).json({
         success: false,
+        code: 'UPLOAD_ERROR',
         message: errorMessage,
         error: errorMessage,
       });

@@ -1,4 +1,9 @@
 const { z } = require('zod');
+const {
+  ResumeSecurityError,
+  detectResumeFileType,
+  logSecurityRejection,
+} = require('../utils/resumeSecurity');
 
 const ALLOWED_TONES = [
   'Professional',
@@ -200,14 +205,38 @@ const validateCreateTwin = (req, res, next) => {
     return sendValidationError(res, getFirstIssueMessage(parsed.error, 'Invalid twin payload.'));
   }
 
-  if (req.file && !hasValidPdfSignature(req.file.buffer)) {
-    return sendValidationError(res, 'Uploaded file is not a valid PDF document.');
+  if (req.file) {
+    try {
+      req.resumeFileType = detectResumeFileType(
+        req.file.buffer,
+        req.file.originalname,
+        req.file.mimetype
+      );
+    } catch (err) {
+      if (err instanceof ResumeSecurityError) {
+        logSecurityRejection({
+          code: err.code,
+          ip: req.ip,
+          filename: req.file.originalname,
+          size: req.file.size,
+          mime: req.file.mimetype,
+          reason: err.message,
+        });
+        return res.status(err.statusCode).json({
+          success: false,
+          code: err.code,
+          message: err.message,
+          error: err.message,
+        });
+      }
+      throw err;
+    }
   }
 
   if (!req.file && !parsed.data.bio) {
     return sendValidationError(
       res,
-      'Please upload a PDF resume or provide candidate bio text.'
+      'Please upload a PDF or DOCX resume or provide candidate bio text.'
     );
   }
 

@@ -13,7 +13,7 @@ const openApiSpec = {
     title: 'Digital Twin API',
     version: '1.0.0',
     description:
-      'REST API for OTP-verified candidate accounts, 5 MB PDF resume ingestion (%PDF- magic-byte verified), Gemini strict JSON extraction, 3D WebGL skill mapping, privacy-first isIndexable search discovery with dynamic /sitemap.xml, and STAR-grounded recruiter Q&A.',
+      'REST API for OTP-verified candidate accounts, 5 MB PDF/DOCX resume ingestion (3-layer binary security, prompt-injection guard, and resume verification), Gemini strict JSON schema extraction, 3D WebGL skill mapping, privacy-first isIndexable search discovery with dynamic /sitemap.xml, and STAR-grounded recruiter Q&A.',
   },
   servers: [
     {
@@ -39,7 +39,7 @@ const openApiSpec = {
     {
       name: 'Digital Twins',
       description:
-        'Resume PDF ingestion, twin archive management, edit-token issuance, and profile updates.',
+        'Resume PDF/DOCX ingestion with 3-layer security verification, twin archive management, edit-token issuance, and profile updates.',
     },
     {
       name: 'Public Chat & Analytics',
@@ -70,6 +70,7 @@ const openApiSpec = {
         required: ['success', 'message', 'error'],
         properties: {
           success: { type: 'boolean', example: false },
+          code: { type: 'string', example: 'VALIDATION_ERROR' },
           message: { type: 'string', example: 'Invalid request payload.' },
           error: { type: 'string', example: 'Invalid request payload.' },
         },
@@ -961,9 +962,9 @@ const openApiSpec = {
     '/api/twins/create': {
       post: {
         tags: ['Digital Twins'],
-        summary: 'Analyze resume PDF and create or update a Digital Twin',
+        summary: 'Analyze resume PDF or DOCX and create or update a Digital Twin',
         description:
-          'Rate-limited by createTwinLimiter (12 requests / 15 min per IP). Accepts <= 5 MB text-based PDF in field resumePdf verified via %PDF- magic bytes (or candidate bio text). Updating an existing resumeId requires owner BearerAuth or matching x-edit-token; unauthorized collisions fork a separate twin.',
+          'Rate-limited by createTwinLimiter (12 requests / 15 min per IP). Accepts <= 5 MB, <= 10-page text-based .pdf or .docx resume in field resumePdf (legacy .doc/.docm blocked) or candidate bio text. Enforces a 3-layer pipeline: (1) magic-byte, active-PDF, macro, XXE, and zip-bomb checks; (2) text sanitization, prompt-injection directive guard, and fast local non-resume rejection; (3) zero-extra-call Gemini responseSchema isResume gate before any DB write. Error codes include UNSUPPORTED_FORMAT, FILE_TOO_LARGE, SECURITY_REJECTED, ARCHIVE_LIMIT_EXCEEDED, ENCRYPTED_FILE, PAGE_LIMIT_EXCEEDED, NO_TEXT_CONTENT, PROMPT_INJECTION_DETECTED, NOT_A_RESUME, AI_TIMEOUT, AI_RATE_LIMITED, AI_UNAVAILABLE, and AI_PARSE_ERROR. Updating an existing resumeId requires owner BearerAuth or matching x-edit-token; unauthorized collisions fork a separate twin.',
         security: [{}, { BearerAuth: [] }, { EditTokenAuth: [] }],
         requestBody: {
           required: true,
@@ -975,7 +976,11 @@ const openApiSpec = {
                 properties: {
                   name: { type: 'string', minLength: 1, maxLength: 120 },
                   tone: { $ref: '#/components/schemas/SpeakingTone' },
-                  resumePdf: { type: 'string', format: 'binary' },
+                  resumePdf: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Standard .pdf or .docx resume file (max 5 MB, max 10 pages for PDF). Legacy .doc and macro-enabled .docm files are rejected.',
+                  },
                   resumeId: { type: 'string', maxLength: 120 },
                   bio: { type: 'string', maxLength: 15000 },
                 },
@@ -1000,10 +1005,34 @@ const openApiSpec = {
             },
           },
           400: { $ref: '#/components/responses/BadRequest' },
+          413: {
+            description: 'Uploaded file exceeds the 5 MB limit (code: FILE_TOO_LARGE).',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
           429: { $ref: '#/components/responses/RateLimited' },
           500: { $ref: '#/components/responses/InternalError' },
           502: {
-            description: 'Upstream Gemini extraction failed to return valid JSON.',
+            description: 'Upstream Gemini extraction failed to return valid JSON (code: AI_PARSE_ERROR).',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          503: {
+            description: 'Upstream Gemini engine temporarily unavailable (code: AI_UNAVAILABLE).',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          504: {
+            description: 'Upstream Gemini extraction timed out (code: AI_TIMEOUT).',
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/ErrorResponse' },

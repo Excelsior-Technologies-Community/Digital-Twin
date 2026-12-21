@@ -26,10 +26,29 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
-const MAX_PDF_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_RESUME_SIZE_BYTES = 5 * 1024 * 1024;
+const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const BLOCKED_LEGACY_EXTENSIONS = new Set(['.docm', '.dotm', '.dot', '.rtf']);
+
+const getResumeExtension = (selectedFile) => {
+  const fileName = typeof selectedFile?.name === 'string' ? selectedFile.name.trim() : '';
+  const lastDot = fileName.lastIndexOf('.');
+  if (lastDot === -1) return '';
+  return fileName.slice(lastDot).toLowerCase();
+};
+
+const getResumeFormatLabel = (selectedFile) => {
+  const ext = getResumeExtension(selectedFile);
+  if (ext === '.pdf') return 'PDF';
+  if (ext === '.docx') return 'DOCX';
+  const mime = typeof selectedFile?.type === 'string' ? selectedFile.type.toLowerCase() : '';
+  if (mime === 'application/pdf') return 'PDF';
+  if (mime === DOCX_MIME_TYPE) return 'DOCX';
+  return 'FILE';
+};
 
 const INGESTION_STAGES = [
-  'Reading PDF document structure',
+  'Verifying file security & resume structure',
   'Extracting career history & core skills',
   'Calibrating AI recruiter voice & grounding',
   'Building 3D Skill Graph & Digital Twin'
@@ -148,9 +167,9 @@ const TONE_CALIBRATION_PREVIEWS = {
 const STUDIO_GROUNDING_SPECS = [
   {
     code: '01 / 5 MB IN-MEMORY BUFFER',
-    title: 'Vector PDF Validation',
+    title: 'PDF & DOCX Verification',
     description:
-      'Accepts selectable application/pdf resumes up to 5 MB routed strictly through memory buffers (multer.memoryStorage) for vector text extraction.'
+      'Accepts .pdf and .docx resumes up to 5 MB routed strictly through memory buffers with malware, macro, and resume-structure checks.'
   },
   {
     code: '02 / STRICT STAR GROUNDING',
@@ -159,65 +178,127 @@ const STUDIO_GROUNDING_SPECS = [
       'Extracts career roles, up to 36 skills[], and calibrated dialogue posture without inventing metrics absent from your resume.'
   },
   {
-    code: '03 / ZERO RAW PDF STORAGE',
+    code: '03 / ZERO RAW FILE STORAGE',
     title: 'Unified Multi-Surface Sync',
     description:
-      'Raw PDF binaries are never saved to disk while immediately hydrating your 3D Skill Graph, public /twin/:slug chat, and A4 Resume Builder.'
+      'Raw resume files are never saved to disk while immediately hydrating your 3D Skill Graph, public /twin/:slug chat, and A4 Resume Builder.'
   }
 ];
 
 const formatCreateTwinError = (error) => {
+  const data = error?.response?.data || {};
+  const code = typeof data.code === 'string' ? data.code : '';
   const status = error?.response?.status;
-  const backendMessage = error?.response?.data?.message || error?.response?.data?.error;
-  const rawMessage = typeof backendMessage === 'string' ? backendMessage.trim() : '';
-
-  if (
-    status === 504 ||
-    error?.code === 'ECONNABORTED' ||
-    String(error?.message || '').toLowerCase().includes('timeout')
-  ) {
-    return 'Resume synthesis timed out. Please try again.';
-  }
+  const backendMessage = data.message || data.error;
+  const serverMessage = typeof backendMessage === 'string' ? backendMessage.trim() : '';
 
   if (error?.isAppError && error?.message) {
     return error.message;
   }
 
   if (!error?.response) {
+    if (
+      error?.code === 'ECONNABORTED' ||
+      String(error?.message || '').toLowerCase().includes('timeout')
+    ) {
+      return 'Analysis timed out while reading your resume. Please try again in a moment.';
+    }
     return 'Cannot reach the server. Check your internet connection or ensure the backend is running.';
   }
 
+  switch (code) {
+    case 'UNSUPPORTED_FORMAT':
+      return (
+        serverMessage ||
+        'Unsupported file format. Please upload a standard .pdf or .docx resume (legacy .doc and macro-enabled .docm files are blocked).'
+      );
+    case 'FILE_TOO_LARGE':
+      return (
+        serverMessage ||
+        'Resume file exceeds the 5 MB limit. Please upload a smaller PDF or DOCX file.'
+      );
+    case 'UPLOAD_ERROR':
+      return (
+        serverMessage ||
+        'Upload failed before verification. Please re-select your PDF or DOCX resume and try again.'
+      );
+    case 'SECURITY_REJECTED':
+      return (
+        serverMessage ||
+        'Security check blocked this file because embedded scripts, macros, or active payloads are not allowed.'
+      );
+    case 'ARCHIVE_LIMIT_EXCEEDED':
+      return (
+        serverMessage ||
+        'This DOCX archive exceeded safe decompression limits and was blocked for security.'
+      );
+    case 'ENCRYPTED_FILE':
+      return (
+        serverMessage ||
+        'This file is password-protected. Please upload an unlocked PDF or DOCX resume.'
+      );
+    case 'PAGE_LIMIT_EXCEEDED':
+      return (
+        serverMessage ||
+        'Resumes must be 10 pages or fewer. Please upload a concise PDF or DOCX resume.'
+      );
+    case 'NO_TEXT_CONTENT':
+      return (
+        serverMessage ||
+        'We could not extract readable text from this file. Please upload a text-based PDF or DOCX resume, not a scanned image.'
+      );
+    case 'PARSE_FAILED':
+      return (
+        serverMessage ||
+        'Could not read this file. Please upload a valid, non-corrupted PDF or DOCX resume.'
+      );
+    case 'PROMPT_INJECTION_DETECTED':
+      return (
+        serverMessage ||
+        'Security check blocked suspicious instruction-override text detected inside the document.'
+      );
+    case 'NOT_A_RESUME':
+      return (
+        serverMessage ||
+        'This file does not appear to be a resume. Please upload a valid PDF or DOCX resume.'
+      );
+    case 'AI_RATE_LIMITED':
+      return getRateLimitMessage(error, 'analyze another resume');
+    case 'AI_TIMEOUT':
+      return 'Analysis timed out while reading your resume. Please try again in a moment.';
+    case 'AI_UNAVAILABLE':
+      return 'The AI analysis service is temporarily busy. Please try again shortly.';
+    case 'AI_PARSE_ERROR':
+      return 'We could not structure the extracted resume details this time. Please retry.';
+    default:
+      break;
+  }
+
   if (status === 413) {
-    return 'This PDF exceeds the maximum allowed file size. Please upload a smaller resume PDF.';
+    return 'Resume file exceeds the 5 MB limit. Please upload a smaller PDF or DOCX file.';
   }
 
   if (isRateLimitError(error)) {
     return getRateLimitMessage(error, 'analyze another resume');
   }
 
-  if (status === 502) {
-    return 'We could not extract structured career details from this PDF right now. Please try again shortly.';
-  }
-
   if (status === 503) {
-    return 'The AI synthesis engine is temporarily busy. Please wait a moment and retry.';
+    return 'The AI analysis service is temporarily busy. Please try again shortly.';
   }
 
-  if (status === 400) {
-    if (rawMessage) {
-      const lower = rawMessage.toLowerCase();
-      if (lower.includes('no selectable text') || lower.includes('scanned')) {
-        return rawMessage;
-      }
-      if (lower.includes('text') || lower.includes('parse') || lower.includes('empty')) {
-        return "We couldn't extract text from this PDF. Please ensure it's a digital text PDF, not a scanned image.";
-      }
-      return rawMessage;
-    }
-    return 'Invalid PDF or candidate details. Please verify your inputs and try again.';
+  if (status === 504) {
+    return 'Analysis timed out while reading your resume. Please try again in a moment.';
   }
 
-  return rawMessage || 'An error occurred during upload. Please try again.';
+  if (status >= 500) {
+    return 'We could not process this resume right now. Please try again shortly.';
+  }
+
+  if (status === 400 && serverMessage) {
+    return serverMessage;
+  }
+
+  return serverMessage || 'An error occurred during upload. Please try again.';
 };
 
 export default function Result() {
@@ -236,7 +317,7 @@ export default function Result() {
   useSEO({
     title: 'Ingestion Studio — Digital Twin',
     description:
-      'Upload a 5 MB PDF resume to synthesize your 3D skill architecture, calibrated speaking persona, and shareable Digital Twin.',
+      'Upload a 5 MB PDF or DOCX resume to synthesize your 3D skill architecture, calibrated speaking persona, and shareable Digital Twin.',
     path: '/studio',
     noindex: true,
   });
@@ -348,43 +429,58 @@ export default function Result() {
     validateAndSetFile(selectedFile);
   };
 
+  const rejectSelectedFile = (message) => {
+    setFileError(message);
+    setErrorMsg(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    toast.error(message);
+  };
+
   const validateAndSetFile = (selectedFile) => {
     if (!selectedFile) return;
 
-    const isPdf =
-      selectedFile.type === 'application/pdf' ||
-      selectedFile.name.toLowerCase().endsWith('.pdf');
+    const ext = getResumeExtension(selectedFile);
+    const mime = typeof selectedFile.type === 'string'
+      ? selectedFile.type.split(';')[0].trim().toLowerCase()
+      : '';
 
-    if (!isPdf) {
-      const err = 'Unsupported file type. Please choose a valid PDF document (.pdf).';
-      setFileError(err);
-      setErrorMsg(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-      toast.error(err);
+    if (ext === '.doc') {
+      rejectSelectedFile(
+        'Legacy .doc files are blocked for security. Please save your resume as .docx or .pdf.'
+      );
+      return;
+    }
+
+    if (BLOCKED_LEGACY_EXTENSIONS.has(ext)) {
+      rejectSelectedFile(
+        'Macro-enabled or legacy Word formats are not allowed. Please upload a standard .pdf or .docx resume.'
+      );
+      return;
+    }
+
+    const isSupported =
+      ext === '.pdf' ||
+      ext === '.docx' ||
+      (!ext && (mime === 'application/pdf' || mime === DOCX_MIME_TYPE));
+
+    if (!isSupported) {
+      rejectSelectedFile('Only .pdf and .docx resume files are supported.');
       return;
     }
 
     if (selectedFile.size <= 0) {
-      const err = 'This PDF file is empty (0 bytes). Please choose a populated resume PDF.';
-      setFileError(err);
-      setErrorMsg(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-      toast.error(err);
+      rejectSelectedFile(
+        'This file is empty (0 bytes). Please choose a valid PDF or DOCX resume.'
+      );
       return;
     }
 
-    if (selectedFile.size > MAX_PDF_SIZE_BYTES) {
-      const err = `PDF exceeds the 5 MB limit (${formatFileSize(selectedFile.size)} selected). Please upload a smaller file.`;
-      setFileError(err);
-      setErrorMsg(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-      toast.error(err);
+    if (selectedFile.size > MAX_RESUME_SIZE_BYTES) {
+      rejectSelectedFile(
+        `File exceeds the 5 MB limit (${formatFileSize(selectedFile.size)} selected). Please upload a smaller PDF or DOCX resume.`
+      );
       return;
     }
 
@@ -448,18 +544,18 @@ export default function Result() {
     }
 
     if (!file) {
-      const err = 'Please upload your PDF resume to initialize your Digital Twin.';
+      const err = 'Please upload your PDF or DOCX resume to initialize your Digital Twin.';
       setFileError(err);
       setErrorMsg(err);
       toast.error(err);
       return;
     }
 
-    if (file.size <= 0 || file.size > MAX_PDF_SIZE_BYTES) {
+    if (file.size <= 0 || file.size > MAX_RESUME_SIZE_BYTES) {
       const err =
         file.size <= 0
-          ? 'This PDF file is empty (0 bytes). Please choose a populated resume PDF.'
-          : `PDF exceeds the 5 MB limit (${formatFileSize(file.size)} selected). Please upload a smaller file.`;
+          ? 'This file is empty (0 bytes). Please choose a valid PDF or DOCX resume.'
+          : `File exceeds the 5 MB limit (${formatFileSize(file.size)} selected). Please upload a smaller PDF or DOCX resume.`;
       setFileError(err);
       setErrorMsg(err);
       toast.error(err);
@@ -539,6 +635,8 @@ export default function Result() {
     }
   };
 
+  const selectedFileFormat = file ? getResumeFormatLabel(file) : 'FILE';
+
   const toneOptions = [
     { label: 'Professional', desc: 'STAR-method, formal & structured' },
     { label: 'Direct & Technical', desc: 'Architecture & code-focused' },
@@ -566,7 +664,7 @@ export default function Result() {
                 Initialize Your Digital Proxy
               </h1>
               <p className="font-sans text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed mb-6">
-                Upload your PDF resume. Our ingestion engine will automatically extract your achievements, project metrics, and technical expertise to ground your 24/7 AI persona.
+                Upload your PDF or DOCX resume. Our ingestion engine verifies file safety, then extracts your achievements, project metrics, and technical expertise to ground your 24/7 AI persona.
               </p>
 
               {errorMsg && (
@@ -586,13 +684,13 @@ export default function Result() {
                 htmlFor="resume-pdf-upload"
                 className="font-mono font-semibold text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block mb-2.5 shrink-0"
               >
-                Upload PDF Resume <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
+                Upload Resume (PDF or DOCX) <span className="text-[#8C3F24] dark:text-[#F5B69E]">*</span>
               </label>
 
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,application/pdf"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 onChange={handleFileChange}
                 className="hidden"
                 disabled={isSubmitting}
@@ -656,7 +754,7 @@ export default function Result() {
                             fileInputRef.current?.click();
                           }
                         }}
-                        aria-label="Upload PDF resume"
+                        aria-label="Upload PDF or DOCX resume"
                         className={`relative flex-1 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] min-h-[220px] ${
                           fileError || (errorMsg && !file)
                             ? 'border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40'
@@ -700,7 +798,7 @@ export default function Result() {
                         />
 
                         <h3 className="text-sm sm:text-base font-display font-bold text-[#111322] dark:text-[#F4F6FB] tracking-tight mb-1">
-                          {isDragging ? 'Release to Lock PDF Buffer' : 'Click to upload your PDF Resume'}
+                          {isDragging ? 'Release to attach resume file' : 'Click to upload your PDF or DOCX Resume'}
                         </h3>
                         <p className="font-sans text-xs text-[#4E536B] dark:text-[#A3A9C2] max-w-sm mx-auto mb-4">
                           {isDragging
@@ -708,7 +806,7 @@ export default function Result() {
                             : 'Drag and drop your document here, or browse from your device'}
                         </p>
                         <span className="inline-block text-[10px] font-mono font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] bg-[#EEF0F8] dark:bg-[#1B2032] px-3 py-1 rounded-full border border-[#E2E5F0] dark:border-[#23293D]">
-                          PDF ONLY &middot; MAX 5MB
+                          PDF &amp; DOCX &middot; MAX 5MB
                         </span>
                       </motion.div>
                     ) : (
@@ -733,7 +831,7 @@ export default function Result() {
                             <FileCheck className="w-5 h-5 shrink-0 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                             <div className="min-w-0 flex-1 space-y-1.5">
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ECEEF9] text-[#2D295E] border border-[#CFD4E6] dark:bg-[#8DB9F0]/15 dark:text-[#8DB9F0] dark:border-[#8DB9F0]/30">
-                                PDF BUFFER VERIFIED
+                                {selectedFileFormat} READY &middot; SCANNED ON SUBMIT
                               </span>
                               <h4
                                 title={file.name}
@@ -870,6 +968,7 @@ export default function Result() {
               name={formData.name}
               tone={formData.tone}
               file={file}
+              fileFormat={selectedFileFormat}
               isSubmitting={isSubmitting}
             />
 

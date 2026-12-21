@@ -125,7 +125,13 @@ export function StudioScannerBeam({ isActive, containerRef, shouldReduceMotion }
   );
 }
 
-export default function StudioPersonaCard3D({ name = '', tone = 'Professional', file = null, isSubmitting = false }) {
+export default function StudioPersonaCard3D({
+  name = '',
+  tone = 'Professional',
+  file = null,
+  fileFormat = null,
+  isSubmitting = false
+}) {
   const tiltRef = useRef(null);
   const cardSurfaceRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
@@ -161,14 +167,21 @@ export default function StudioPersonaCard3D({ name = '', tone = 'Professional', 
   const toneTagline = TONE_POSTURES[tone] || TONE_POSTURES.Professional;
 
   const isIdentityReady = trimmedName.length > 0;
-  const isPdfReady = Boolean(file);
+  const isResumeReady = Boolean(file);
+  const resolvedFormat = (() => {
+    if (fileFormat === 'PDF' || fileFormat === 'DOCX') return fileFormat;
+    const lowerName = typeof file?.name === 'string' ? file.name.trim().toLowerCase() : '';
+    if (lowerName.endsWith('.docx')) return 'DOCX';
+    if (lowerName.endsWith('.pdf')) return 'PDF';
+    return 'FILE';
+  })();
 
   const chipConfig = [
     {
-      key: 'pdf',
-      label: 'PDF',
-      ready: isPdfReady,
-      text: isPdfReady ? `ATTACHED · ${formatChipSize(file.size)}` : 'AWAITING PDF'
+      key: 'resume',
+      label: isResumeReady ? resolvedFormat : 'PDF / DOCX',
+      ready: isResumeReady,
+      text: isResumeReady ? `ATTACHED · ${formatChipSize(file.size)}` : 'AWAITING FILE'
     },
     {
       key: 'identity',
