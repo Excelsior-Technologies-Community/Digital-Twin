@@ -26,6 +26,8 @@ const {
   googleLogin,
   forgotPassword,
   resetPassword,
+  logout,
+  logoutAll,
   getMe,
   uploadAvatar,
   removeAvatar,
@@ -38,6 +40,8 @@ router.post('/login', authLoginLimiter, validateLogin, login);
 router.post('/google', authLoginLimiter, validateGoogleAuth, googleLogin);
 router.post('/forgot-password', authOtpLimiter, validateForgotPassword, forgotPassword);
 router.post('/reset-password', authVerifyLimiter, validateResetPassword, resetPassword);
+router.post('/logout', standardReadLimiter, logout);
+router.post('/logout-all', standardReadLimiter, requireAuthUser, logoutAll);
 router.get('/me', standardReadLimiter, requireAuthUser, getMe);
 router.post('/avatar', updateTwinLimiter, requireAuthUser, handleAvatarUpload, uploadAvatar);
 router.delete('/avatar', updateTwinLimiter, requireAuthUser, removeAvatar);

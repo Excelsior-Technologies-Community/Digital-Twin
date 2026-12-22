@@ -2,6 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 const compression = require('compression');
 const sequelize = require('./config/db');
@@ -9,6 +10,7 @@ const { ensureSchemaColumns, ensureDatabaseIndexes } = require('./utils/ensureIn
 const twinRoutes = require('./routes/twinRoutes');
 const authRoutes = require('./routes/authRoutes');
 const { getSitemapXml } = require('./controllers/seoController');
+const { createCsrfOriginGuard } = require('./middlewares/csrfOriginGuard');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorMiddleware');
 require('./models/User');
 require('./models/OtpVerification');
@@ -33,11 +35,30 @@ const configuredOrigins = process.env.CORS_ORIGINS
       .filter(Boolean)
   : [];
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+if (isProduction && configuredOrigins.length === 0) {
+  throw new Error('CORS_ORIGINS environment variable is required in production.');
+}
+
 const allowedOrigins = configuredOrigins.length > 0 ? configuredOrigins : DEFAULT_DEV_ORIGINS;
 
 app.use(
   helmet({
     crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+    frameguard: { action: 'deny' },
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'none'"],
+        baseUri: ["'none'"],
+        formAction: ["'none'"],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+        imgSrc: ["'self'"],
+        upgradeInsecureRequests: isProduction ? [] : null,
+      },
+    },
   })
 );
 
@@ -66,6 +87,8 @@ app.use(
       corsError.statusCode = 403;
       return callback(corsError);
     },
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-edit-token'],
     exposedHeaders: [
       'RateLimit',
       'RateLimit-Policy',
@@ -79,6 +102,7 @@ app.use(
 
 app.use(express.json({ limit: '64kb' }));
 app.use(express.urlencoded({ extended: true, limit: '64kb' }));
+app.use(cookieParser());
 
 app.use((req, res, next) => {
   if (req.originalUrl === '/favicon.ico') {
@@ -114,6 +138,7 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+app.use('/api', createCsrfOriginGuard(allowedOrigins));
 app.use('/api/auth', authRoutes);
 app.use('/api/twins', twinRoutes);
 app.use(

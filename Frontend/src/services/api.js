@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { extractRetryAfterSeconds, isRateLimitError } from '../utils/rateLimit';
 
-export const USER_AUTH_TOKEN_KEY = 'digitalTwinAuthToken';
+const LEGACY_AUTH_TOKEN_KEY = 'digitalTwinAuthToken';
 export const AUTH_EXPIRED_EVENT = 'digitaltwin:auth-expired';
 
 const PUBLIC_AUTH_CREDENTIAL_ENDPOINTS = [
@@ -10,50 +10,22 @@ const PUBLIC_AUTH_CREDENTIAL_ENDPOINTS = [
   '/auth/register',
   '/auth/verify-signup-otp',
   '/auth/reset-password',
+  '/auth/logout',
+  '/auth/me',
 ];
 
-export const getStoredAuthToken = () => {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return null;
-  }
-  try {
-    const raw = window.localStorage.getItem(USER_AUTH_TOKEN_KEY);
-    if (typeof raw !== 'string') {
-      return null;
-    }
-    const trimmed = raw.trim();
-    if (!trimmed || trimmed === 'undefined' || trimmed === 'null') {
-      return null;
-    }
-    return trimmed;
-  } catch {
-    return null;
-  }
-};
-
-export const setStoredAuthToken = (token) => {
+export const clearLegacyAuthToken = () => {
   if (typeof window === 'undefined' || !window.localStorage) {
     return;
   }
   try {
-    if (typeof token === 'string' && token.trim()) {
-      window.localStorage.setItem(USER_AUTH_TOKEN_KEY, token.trim());
-    } else {
-      window.localStorage.removeItem(USER_AUTH_TOKEN_KEY);
-    }
+    window.localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
   } catch {}
 };
 
-export const clearStoredAuthToken = () => {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return;
-  }
-  try {
-    window.localStorage.removeItem(USER_AUTH_TOKEN_KEY);
-  } catch {}
-};
+clearLegacyAuthToken();
 
-const isAuthCredentialEndpoint = (url) => {
+const isAuthNonExpiryEndpoint = (url) => {
   if (typeof url !== 'string') {
     return false;
   }
@@ -61,6 +33,17 @@ const isAuthCredentialEndpoint = (url) => {
   return PUBLIC_AUTH_CREDENTIAL_ENDPOINTS.some(
     (endpoint) => normalized === endpoint || normalized.endsWith(endpoint)
   );
+};
+
+const hasExplicitEditTokenHeader = (config) => {
+  if (!config?.headers) {
+    return false;
+  }
+  const getHeader = (name) =>
+    typeof config.headers.get === 'function'
+      ? config.headers.get(name)
+      : config.headers[name] ?? config.headers[name.toLowerCase()];
+  return Boolean(getHeader('Authorization') || getHeader('x-edit-token'));
 };
 
 const rawBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
@@ -98,6 +81,7 @@ export const resolveAssetUrl = (relativePath) => {
 const api = axios.create({
   baseURL,
   timeout: 60000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -113,24 +97,6 @@ api.interceptors.request.use(
       delete config.headers['content-type'];
     }
 
-    const existingAuth =
-      typeof config.headers?.get === 'function'
-        ? config.headers.get('Authorization')
-        : config.headers?.Authorization ?? config.headers?.authorization;
-
-    if (!existingAuth) {
-      const token = getStoredAuthToken();
-      if (token) {
-        config.headers = config.headers || {};
-        if (typeof config.headers.set === 'function') {
-          config.headers.set('Authorization', `Bearer ${token}`);
-        } else {
-          config.headers.Authorization = `Bearer ${token}`;
-        }
-        config._usedUserAuthToken = true;
-      }
-    }
-
     return config;
   },
   (error) => Promise.reject(error)
@@ -141,10 +107,10 @@ api.interceptors.response.use(
   (error) => {
     if (
       error?.response?.status === 401 &&
-      error?.config?._usedUserAuthToken === true &&
-      !isAuthCredentialEndpoint(error?.config?.url)
+      !isAuthNonExpiryEndpoint(error?.config?.url) &&
+      !hasExplicitEditTokenHeader(error?.config)
     ) {
-      clearStoredAuthToken();
+      clearLegacyAuthToken();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
       }

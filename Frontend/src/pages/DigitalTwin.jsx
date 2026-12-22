@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { QRCodeCanvas } from 'qrcode.react';
-import api, { getStoredAuthToken } from '../services/api';
+import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
 import { ScrollReveal, StaggerItem } from '../components/MotionReveal';
+import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO } from '../hooks/useSEO';
@@ -210,6 +211,7 @@ export default function DigitalTwin() {
   const isMountedRef = useRef(true);
   const copyTimerRef = useRef(null);
   const analyticsAbortRef = useRef(null);
+  const { isAuthenticated } = useAuth();
   const { toast } = useToast();
 
   useSEO({
@@ -509,7 +511,7 @@ export default function DigitalTwin() {
     if (cachedToken) {
       return cachedToken;
     }
-    if (!getStoredAuthToken()) {
+    if (!isAuthenticated) {
       return null;
     }
     const tokenRes = await api.post(
@@ -550,7 +552,7 @@ export default function DigitalTwin() {
             },
           }
         );
-      } else if (useOwnerStatusEndpoint && getStoredAuthToken()) {
+      } else if (useOwnerStatusEndpoint && isAuthenticated) {
         response = await api.patch(
           `/twins/my-twins/${encodeURIComponent(resolvedSlug)}/status`,
           { isActive: nextValue }

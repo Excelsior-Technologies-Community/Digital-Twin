@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api, { getStoredAuthToken } from '../services/api';
+import api from '../services/api';
 import ThemeToggle from '../components/ThemeToggle';
+import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
@@ -601,9 +602,10 @@ export default function PublicTwinChat() {
     });
   }, [twinCandidateName, twinTone]);
 
+  const { isAuthenticated } = useAuth();
   const isTwinPaused = twinData?.isActive === false || twinData?.isActive === 0;
   const hasOwnerEditAccess = Boolean(
-    slug && (safeGetLocalStorageItem(`twinEditToken:${slug}`) || getStoredAuthToken())
+    slug && (safeGetLocalStorageItem(`twinEditToken:${slug}`) || isAuthenticated)
   );
 
   const handleResumePublicLink = async () => {
@@ -618,7 +620,7 @@ export default function PublicTwinChat() {
           { isActive: true },
           { headers: { Authorization: `Bearer ${cachedEditToken}` } }
         );
-      } else if (getStoredAuthToken()) {
+      } else if (isAuthenticated) {
         response = await api.patch(
           `/twins/my-twins/${encodeURIComponent(slug)}/status`,
           { isActive: true }

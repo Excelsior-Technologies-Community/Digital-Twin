@@ -245,6 +245,14 @@ const ensureUsersOAuthSchema = async (sequelize) => {
       `Added database column authProvider to ${actualTableName}`
     );
   }
+
+  if (!columnMap.has('tokenversion')) {
+    await executeIdempotentAlter(
+      sequelize,
+      `ALTER TABLE \`${actualTableName}\` ADD COLUMN \`tokenVersion\` INT NOT NULL DEFAULT 0`,
+      `Added database column tokenVersion to ${actualTableName}`
+    );
+  }
 };
 
 const ensureUsersGoogleIndex = async (sequelize, usersTable) => {

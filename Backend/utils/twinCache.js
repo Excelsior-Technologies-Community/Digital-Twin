@@ -62,6 +62,28 @@ const createTwinCache = ({ maxEntries = DEFAULT_MAX_ENTRIES, ttlMs = DEFAULT_TTL
     return cloneValue(entry.data);
   };
 
+  const getBySlug = (slug) => {
+    if (typeof slug !== 'string') return null;
+    const trimmed = slug.trim();
+    if (!trimmed) return null;
+
+    const canonicalKey = aliases.get(`slug:${trimmed}`) || null;
+    if (!canonicalKey) return null;
+
+    const entry = store.get(canonicalKey);
+    if (!entry) return null;
+
+    if (Date.now() >= entry.expiresAt) {
+      deleteByCanonicalKey(canonicalKey);
+      return null;
+    }
+
+    store.delete(canonicalKey);
+    store.set(canonicalKey, entry);
+
+    return cloneValue(entry.data);
+  };
+
   const set = (twinRecord) => {
     const sanitized = sanitizeTwinRecord(twinRecord);
     if (!sanitized) return;
@@ -130,6 +152,7 @@ const createTwinCache = ({ maxEntries = DEFAULT_MAX_ENTRIES, ttlMs = DEFAULT_TTL
 
   return {
     get,
+    getBySlug,
     set,
     invalidate,
     clear,

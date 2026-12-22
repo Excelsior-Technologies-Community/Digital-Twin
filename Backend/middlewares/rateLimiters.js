@@ -1,4 +1,5 @@
 const { rateLimit } = require('express-rate-limit');
+const { logSecurityEvent } = require('../utils/securityLogger');
 
 const resolveRetryAfterSeconds = (req, res, windowMs) => {
   const headerValue = Number.parseInt(String(res.getHeader('Retry-After') || ''), 10);
@@ -22,25 +23,45 @@ const resolveRetryAfterSeconds = (req, res, windowMs) => {
   return 1;
 };
 
-const buildLimiter = ({ windowMs, limit, message }) =>
-  rateLimit({
+const buildLimiter = ({ windowMs, limit, message, errorMessage = message, keyGenerator, code }) => {
+  const options = {
     windowMs,
     limit,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
-    handler: (req, res, _next, options) => {
-      const retryAfterSeconds = resolveRetryAfterSeconds(req, res, options.windowMs);
+    handler: (req, res, _next, limiterOptions) => {
+      const retryAfterSeconds = resolveRetryAfterSeconds(req, res, limiterOptions.windowMs);
       if (!res.getHeader('Retry-After')) {
         res.setHeader('Retry-After', String(retryAfterSeconds));
       }
-      return res.status(options.statusCode || 429).json({
+      logSecurityEvent({
+        event: 'rate_limit_exceeded',
+        code: code || 'RATE_LIMIT_EXCEEDED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        slug: req.params?.slug ? String(req.params.slug).trim().toLowerCase() : undefined,
+        reason: 'limit_exceeded',
+      });
+      const body = {
         success: false,
         message,
-        error: message,
+        error: errorMessage,
         retryAfterSeconds,
-      });
+      };
+      if (code) {
+        body.code = code;
+      }
+      return res.status(limiterOptions.statusCode || 429).json(body);
     },
-  });
+  };
+
+  if (typeof keyGenerator === 'function') {
+    options.keyGenerator = keyGenerator;
+  }
+
+  return rateLimit(options);
+};
 
 const createTwinLimiter = buildLimiter({
   windowMs: 15 * 60 * 1000,
@@ -53,6 +74,16 @@ const chatTwinLimiter = buildLimiter({
   windowMs: 5 * 60 * 1000,
   limit: 30,
   message: 'Too many chat messages sent too quickly. Please pause briefly and try again.',
+});
+
+const chatSlugDailyLimiter = buildLimiter({
+  windowMs: 24 * 60 * 60 * 1000,
+  limit: 120,
+  code: 'SLUG_CHAT_LIMIT_REACHED',
+  keyGenerator: (req) => String(req.params.slug || '').trim().toLowerCase(),
+  message:
+    'This Digital Twin has reached its daily public chat limit. Please try again tomorrow.',
+  errorMessage: 'Daily public chat limit reached for this twin.',
 });
 
 const standardReadLimiter = buildLimiter({
@@ -89,6 +120,7 @@ const authLoginLimiter = buildLimiter({
 module.exports = {
   createTwinLimiter,
   chatTwinLimiter,
+  chatSlugDailyLimiter,
   standardReadLimiter,
   updateTwinLimiter,
   authOtpLimiter,

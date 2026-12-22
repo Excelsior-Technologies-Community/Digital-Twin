@@ -5,7 +5,12 @@ const User = require('../models/User');
 const OtpVerification = require('../models/OtpVerification');
 const UserLoginLog = require('../models/UserLoginLog');
 const Twin = require('../models/Twin');
-const { signUserAuthToken } = require('../utils/userAuthToken');
+const {
+  signUserAuthToken,
+  setAuthCookie,
+  clearAuthCookie,
+} = require('../utils/userAuthToken');
+const { logSecurityEvent } = require('../utils/securityLogger');
 const { deleteAvatarFileByUrl } = require('../middlewares/avatarUpload');
 const {
   sendSignupOtpEmail,
@@ -80,7 +85,7 @@ const recordFailedLoginAttempt = async ({ req, user }) => {
   });
 };
 
-const finalizeLoginSession = async ({ req, user }) => {
+const finalizeLoginSession = async ({ req, res, user }) => {
   const { ipAddress, userAgent } = extractClientMeta(req);
   const now = new Date();
   user.lastLoginAt = now;
@@ -97,10 +102,10 @@ const finalizeLoginSession = async ({ req, user }) => {
   });
 
   const token = signUserAuthToken(user);
+  setAuthCookie(res, token);
   const latestTwin = await findLatestUserTwin(user.id);
 
   return {
-    token,
     user: serializeUser(user),
     activeTwinSlug: latestTwin?.publicSlug || null,
   };
@@ -111,10 +116,28 @@ const resolveSafeGoogleAvatarUrl = (rawPicture) => {
     return null;
   }
   const trimmed = rawPicture.trim();
-  if (!trimmed.startsWith('https://') || trimmed.length > 512) {
+  if (!trimmed || trimmed.length > 512) {
     return null;
   }
-  return trimmed;
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (
+    parsedUrl.protocol !== 'https:' ||
+    parsedUrl.username ||
+    parsedUrl.password ||
+    `${parsedUrl.origin}/` !== GOOGLE_AVATAR_HOST_PREFIX
+  ) {
+    return null;
+  }
+  const normalized = parsedUrl.toString();
+  if (!normalized.startsWith(GOOGLE_AVATAR_HOST_PREFIX) || normalized.length > 512) {
+    return null;
+  }
+  return normalized;
 };
 
 const sendJsonError = (res, statusCode, message, error = message, extras = {}) =>
@@ -211,11 +234,11 @@ const verifyActiveOtp = async ({ email, purpose, otp, missingMessage, expiredMes
   });
 
   if (!otpRecord) {
-    return { ok: false, statusCode: 400, message: missingMessage };
+    return { ok: false, statusCode: 400, message: missingMessage, reason: 'missing_otp' };
   }
 
   if (new Date() > new Date(otpRecord.expiresAt)) {
-    return { ok: false, statusCode: 400, message: expiredMessage };
+    return { ok: false, statusCode: 400, message: expiredMessage, reason: 'expired_otp' };
   }
 
   if (otpRecord.attempts >= otpRecord.maxAttempts) {
@@ -225,6 +248,7 @@ const verifyActiveOtp = async ({ email, purpose, otp, missingMessage, expiredMes
       ok: false,
       statusCode: 429,
       message: 'Too many incorrect OTP attempts. Please request a new verification code.',
+      reason: 'max_attempts',
     };
   }
 
@@ -237,6 +261,7 @@ const verifyActiveOtp = async ({ email, purpose, otp, missingMessage, expiredMes
       ok: false,
       statusCode: 400,
       message: `Invalid verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
+      reason: 'invalid_otp',
     };
   }
 
@@ -321,6 +346,14 @@ const verifySignupOtp = async (req, res, next) => {
 
     const user = await User.findOne({ where: { email } });
     if (!user) {
+      logSecurityEvent({
+        event: 'otp_verification_failed',
+        code: 'OTP_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        reason: 'unknown_account',
+      });
       return sendJsonError(res, 404, 'Account not found for this email address.');
     }
 
@@ -337,6 +370,15 @@ const verifySignupOtp = async (req, res, next) => {
     });
 
     if (!result.ok) {
+      logSecurityEvent({
+        event: 'otp_verification_failed',
+        code: 'OTP_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        userId: user.id,
+        reason: result.reason,
+      });
       return sendJsonError(res, result.statusCode, result.message);
     }
 
@@ -448,11 +490,28 @@ const login = async (req, res, next) => {
     const user = await User.findOne({ where: { email } });
 
     if (!user) {
+      logSecurityEvent({
+        event: 'auth_login_failed',
+        code: 'LOGIN_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        reason: 'unknown_email',
+      });
       return sendJsonError(res, 401, 'Invalid email or password.', 'Invalid credentials.');
     }
 
     if (!user.passwordHash) {
       await recordFailedLoginAttempt({ req, user });
+      logSecurityEvent({
+        event: 'auth_login_failed',
+        code: 'LOGIN_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        userId: user.id,
+        reason: 'password_not_configured',
+      });
       return sendJsonError(
         res,
         401,
@@ -465,10 +524,28 @@ const login = async (req, res, next) => {
 
     if (!isPasswordValid) {
       await recordFailedLoginAttempt({ req, user });
+      logSecurityEvent({
+        event: 'auth_login_failed',
+        code: 'LOGIN_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        userId: user.id,
+        reason: 'invalid_password',
+      });
       return sendJsonError(res, 401, 'Invalid email or password.', 'Invalid credentials.');
     }
 
     if (user.isVerified !== true) {
+      logSecurityEvent({
+        event: 'auth_login_failed',
+        code: 'LOGIN_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        userId: user.id,
+        reason: 'email_unverified',
+      });
       return sendJsonError(
         res,
         403,
@@ -481,7 +558,7 @@ const login = async (req, res, next) => {
       );
     }
 
-    const sessionData = await finalizeLoginSession({ req, user });
+    const sessionData = await finalizeLoginSession({ req, res, user });
 
     return res.status(200).json({
       success: true,
@@ -513,6 +590,14 @@ const googleLogin = async (req, res, next) => {
       const tokenResponse = await oauthClient.getToken(req.body.code);
       tokens = tokenResponse?.tokens;
     } catch {
+      logSecurityEvent({
+        event: 'google_auth_failed',
+        code: 'GOOGLE_AUTH_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        reason: 'google_token_exchange_failed',
+      });
       return sendJsonError(
         res,
         401,
@@ -522,6 +607,14 @@ const googleLogin = async (req, res, next) => {
 
     const idToken = tokens?.id_token;
     if (!idToken || typeof idToken !== 'string') {
+      logSecurityEvent({
+        event: 'google_auth_failed',
+        code: 'GOOGLE_AUTH_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        reason: 'google_id_token_missing',
+      });
       return sendJsonError(res, 401, 'Invalid Google authorization response. Please try again.');
     }
 
@@ -533,6 +626,14 @@ const googleLogin = async (req, res, next) => {
       });
       payload = ticket.getPayload();
     } catch {
+      logSecurityEvent({
+        event: 'google_auth_failed',
+        code: 'GOOGLE_AUTH_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        reason: 'google_id_token_invalid',
+      });
       return sendJsonError(
         res,
         401,
@@ -547,12 +648,28 @@ const googleLogin = async (req, res, next) => {
       payload.email_verified !== true ||
       payload.aud !== googleClientId
     ) {
+      logSecurityEvent({
+        event: 'google_auth_failed',
+        code: 'GOOGLE_AUTH_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        reason: 'google_email_unverified',
+      });
       return sendJsonError(res, 401, 'Your Google account email must be verified to sign in.');
     }
 
     const email = String(payload.email).trim().toLowerCase();
     const googleId = String(payload.sub).trim();
     if (!email || !googleId || email.length > 190 || googleId.length > 64) {
+      logSecurityEvent({
+        event: 'google_auth_failed',
+        code: 'GOOGLE_AUTH_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        reason: 'google_profile_invalid',
+      });
       return sendJsonError(
         res,
         401,
@@ -624,7 +741,7 @@ const googleLogin = async (req, res, next) => {
       });
     }
 
-    const sessionData = await finalizeLoginSession({ req, user });
+    const sessionData = await finalizeLoginSession({ req, res, user });
 
     return res.status(200).json({
       success: true,
@@ -683,6 +800,14 @@ const resetPassword = async (req, res, next) => {
     const user = await User.findOne({ where: { email } });
 
     if (!user || user.isVerified !== true) {
+      logSecurityEvent({
+        event: 'password_reset_otp_failed',
+        code: 'OTP_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        reason: 'invalid_or_unverified_account',
+      });
       return sendJsonError(
         res,
         400,
@@ -700,15 +825,26 @@ const resetPassword = async (req, res, next) => {
     });
 
     if (!result.ok) {
+      logSecurityEvent({
+        event: 'password_reset_otp_failed',
+        code: 'OTP_FAILED',
+        ip: req.ip,
+        method: req.method,
+        path: req.originalUrl,
+        userId: user.id,
+        reason: result.reason,
+      });
       return sendJsonError(res, result.statusCode, result.message);
     }
 
     const newPasswordHash = await bcryptjs.hash(newPassword, BCRYPT_ROUNDS);
     user.passwordHash = newPasswordHash;
+    user.tokenVersion = Number(user.tokenVersion || 0) + 1;
     await user.save();
 
     result.otpRecord.consumedAt = new Date();
     await result.otpRecord.save();
+    clearAuthCookie(res);
 
     return res.status(200).json({
       success: true,
@@ -815,6 +951,28 @@ const removeAvatar = async (req, res, next) => {
   }
 };
 
+const logout = (req, res) => {
+  clearAuthCookie(res);
+  return res.status(200).json({
+    success: true,
+    message: 'Signed out successfully.',
+  });
+};
+
+const logoutAll = async (req, res, next) => {
+  try {
+    req.user.tokenVersion = Number(req.user.tokenVersion || 0) + 1;
+    await req.user.save();
+    clearAuthCookie(res);
+    return res.status(200).json({
+      success: true,
+      message: 'Signed out from all devices.',
+    });
+  } catch (err) {
+    return handleControllerError(res, next, err);
+  }
+};
+
 module.exports = {
   register,
   verifySignupOtp,
@@ -823,6 +981,8 @@ module.exports = {
   googleLogin,
   forgotPassword,
   resetPassword,
+  logout,
+  logoutAll,
   getMe,
   uploadAvatar,
   removeAvatar,

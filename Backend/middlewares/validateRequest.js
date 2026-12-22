@@ -94,8 +94,7 @@ const historyItemSchema = z.object({
   text: z
     .string('Each history item text must be a string.')
     .trim()
-    .max(4000, 'History message exceeds maximum allowed length.')
-    .transform((text) => text.slice(0, 2000)),
+    .max(1500, 'History message exceeds maximum allowed length of 1500 characters.'),
 });
 
 const sanitizeVisitorName = (val) => {
@@ -118,7 +117,7 @@ const chatRequestSchema = z.object({
     .string('Message is required.')
     .trim()
     .min(1, 'Message cannot be empty.')
-    .max(1000, 'Message must be 1000 characters or fewer.'),
+    .max(600, 'Message must be 600 characters or fewer.'),
   visitorName: z
     .string('Visitor name must be a string.')
     .nullable()
@@ -127,7 +126,7 @@ const chatRequestSchema = z.object({
     .default('Anonymous Recruiter'),
   history: z
     .array(historyItemSchema, 'Conversation history must be an array.')
-    .max(50, 'Conversation history cannot exceed 50 messages.')
+    .max(20, 'Conversation history cannot exceed 20 messages.')
     .nullable()
     .transform((val) => (Array.isArray(val) ? val : []))
     .optional()

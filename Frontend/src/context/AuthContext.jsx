@@ -2,9 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import AuthContext from './authContextInstance';
 import api, {
   AUTH_EXPIRED_EVENT,
-  getStoredAuthToken,
-  setStoredAuthToken,
-  clearStoredAuthToken,
+  clearLegacyAuthToken,
 } from '../services/api';
 
 const ACTIVE_TWIN_SLUG_KEY = 'activeTwinSlug';
@@ -40,13 +38,29 @@ const safeRemoveStorageItem = (key) => {
   } catch {}
 };
 
+const clearStoredEditTokens = () => {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (typeof key === 'string' && key.startsWith('twinEditToken:')) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach((key) => {
+      window.localStorage.removeItem(key);
+    });
+  } catch {}
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [recentLogins, setRecentLogins] = useState([]);
   const [activeTwinSlug, setActiveTwinSlug] = useState(() =>
     normalizeSlugValue(safeGetStorageItem(ACTIVE_TWIN_SLUG_KEY))
   );
-  const [isInitializing, setIsInitializing] = useState(() => Boolean(getStoredAuthToken()));
+  const [isInitializing, setIsInitializing] = useState(true);
 
   const selectActiveTwin = useCallback((slug) => {
     const normalized = normalizeSlugValue(slug);
@@ -65,16 +79,12 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    const token = getStoredAuthToken();
-    if (!token) {
-      return undefined;
-    }
-
     let isMounted = true;
     const controller = new AbortController();
 
     const hydrateSession = async () => {
       try {
+        clearLegacyAuthToken();
         const response = await api.get('/auth/me', {
           signal: controller.signal,
         });
@@ -93,7 +103,6 @@ export function AuthProvider({ children }) {
             setActiveTwinSlug(existingSlug);
           }
         } else {
-          clearStoredAuthToken();
           setUser(null);
           setRecentLogins([]);
         }
@@ -105,7 +114,6 @@ export function AuthProvider({ children }) {
         ) {
           return;
         }
-        clearStoredAuthToken();
         if (isMounted) {
           setUser(null);
           setRecentLogins([]);
@@ -179,11 +187,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const applyLoginSession = useCallback((payload) => {
-    if (!payload?.token || !payload?.user) {
+    if (!payload?.user) {
       return;
     }
 
-    setStoredAuthToken(payload.token);
+    clearLegacyAuthToken();
     setUser(payload.user);
     setRecentLogins([]);
 
@@ -201,7 +209,7 @@ export function AuthProvider({ children }) {
     const response = await api.post('/auth/login', { email, password });
     const payload = response.data?.data;
 
-    if (response.data?.success && payload?.token && payload?.user) {
+    if (response.data?.success && payload?.user) {
       applyLoginSession(payload);
     }
 
@@ -212,7 +220,7 @@ export function AuthProvider({ children }) {
     const response = await api.post('/auth/google', { code });
     const payload = response.data?.data;
 
-    if (!response.data?.success || !payload?.token || !payload?.user) {
+    if (!response.data?.success || !payload?.user) {
       throw new Error(
         response.data?.message || 'Google sign-in returned an invalid session response.'
       );
@@ -255,12 +263,18 @@ export function AuthProvider({ children }) {
     return response.data;
   }, []);
 
-  const logoutUser = useCallback(() => {
-    clearStoredAuthToken();
-    safeRemoveStorageItem(ACTIVE_TWIN_SLUG_KEY);
-    setUser(null);
-    setRecentLogins([]);
-    setActiveTwinSlug(null);
+  const logoutUser = useCallback(async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+    } finally {
+      clearLegacyAuthToken();
+      safeRemoveStorageItem(ACTIVE_TWIN_SLUG_KEY);
+      clearStoredEditTokens();
+      setUser(null);
+      setRecentLogins([]);
+      setActiveTwinSlug(null);
+    }
   }, []);
 
   const uploadAvatar = useCallback(async (file) => {

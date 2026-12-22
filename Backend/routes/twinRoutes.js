@@ -12,6 +12,7 @@ const {
 const {
   createTwinLimiter,
   chatTwinLimiter,
+  chatSlugDailyLimiter,
   standardReadLimiter,
   updateTwinLimiter,
 } = require('../middlewares/rateLimiters');
@@ -159,6 +160,6 @@ router.delete('/my-twins/:slug', updateTwinLimiter, requireAuthUser, validateSlu
 router.get('/analytics/:resumeId', standardReadLimiter, optionalAuthUser, validateSlugParam, getTwinAnalytics);
 router.get('/:slug', standardReadLimiter, optionalAuthUser, validateSlugParam, getTwinBySlug);
 router.patch('/:slug', updateTwinLimiter, validateSlugParam, requireEditToken, validateUpdateTwin, updateTwinBySlug);
-router.post('/:slug/chat', chatTwinLimiter, validateSlugParam, validateChatRequest, chatWithTwin);
+router.post('/:slug/chat', chatTwinLimiter, validateSlugParam, chatSlugDailyLimiter, validateChatRequest, chatWithTwin);
 
 module.exports = router;

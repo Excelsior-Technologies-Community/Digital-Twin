@@ -57,6 +57,11 @@ const User = sequelize.define('User', {
     allowNull: false,
     defaultValue: 0,
   },
+  tokenVersion: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  },
   avatarUrl: {
     type: DataTypes.STRING(512),
     allowNull: true,
