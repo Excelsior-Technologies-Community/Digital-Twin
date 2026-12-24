@@ -1329,7 +1329,7 @@ export default function PublicTwinChat() {
                   </span>
 
                   {isVisitorNameOpen || visitorName.trim() ? (
-                    <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] px-2.5 py-1 max-w-full focus-within:border-[#2D295E] dark:focus-within:border-[#8DB9F0]">
+                    <div className="dt-input-shell dt-input-soft inline-flex items-center gap-1.5 rounded-lg border border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8] dark:bg-[#1B2032] px-2.5 py-1 max-w-full">
                       <User className="w-3 h-3 text-[#6E748F] dark:text-[#7A819E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <input
                         type="text"
@@ -1342,7 +1342,7 @@ export default function PublicTwinChat() {
                         }}
                         aria-label="Your name or company (optional)"
                         placeholder="Your name or company (optional)"
-                        className="w-44 sm:w-52 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-[11px] font-sans text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]"
+                        className="dt-input-inner composer-input w-44 sm:w-52 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-[11px] font-sans text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]"
                       />
                       <button
                         type="button"
@@ -1410,7 +1410,7 @@ export default function PublicTwinChat() {
               </div>
 
               <form onSubmit={handleSendMessage} aria-busy={isTyping} className="relative">
-                <div className="flex items-center gap-2 rounded-2xl p-1.5 transition-all duration-200 bg-white border border-[#E2E5F0] shadow-[0_4px_16px_-8px_rgba(17,19,34,0.08)] focus-within:border-[#2D295E] focus-within:ring-2 focus-within:ring-[#2D295E]/15 dark:bg-[#131724] dark:border-[#23293D] dark:focus-within:border-[#8DB9F0] dark:focus-within:ring-[#8DB9F0]/20">
+                <div className="dt-input-shell flex items-center gap-2 rounded-2xl p-1.5 bg-white border border-[#E2E5F0] shadow-[0_4px_16px_-8px_rgba(17,19,34,0.08)] dark:bg-[#131724] dark:border-[#23293D]">
                   <textarea
                     rows={1}
                     value={inputMessage}
@@ -1425,7 +1425,7 @@ export default function PublicTwinChat() {
                           : 'Ask your Twin...'
                     }
                     disabled={isTyping || isTwinPaused}
-                    className="composer-input flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-sm leading-snug font-sans text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] px-3 py-2.5 resize-none max-h-28 overflow-y-auto disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="dt-input-inner composer-input flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-sm leading-snug font-sans text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] px-3 py-2.5 resize-none max-h-28 overflow-y-auto disabled:opacity-60 disabled:cursor-not-allowed"
                   />
                   <button
                     type="submit"

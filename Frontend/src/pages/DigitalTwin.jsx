@@ -1122,7 +1122,7 @@ export default function DigitalTwin() {
                     ) : (
                       <>
                         <div className="mb-3 space-y-1.5 shrink-0">
-                          <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-3 py-1.5 min-h-[44px] flex items-center gap-2 focus-within:border-[#2D295E] dark:focus-within:border-[#8DB9F0] focus-within:ring-2 focus-within:ring-[#2D295E]/15 dark:focus-within:ring-[#8DB9F0]/20 transition-colors">
+                          <div className="dt-input-shell dt-input-soft bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-3 py-1.5 min-h-[44px] flex items-center gap-2">
                             <Search className="w-3.5 h-3.5 text-[#6E748F] dark:text-[#7A819E] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             <input
                               type="text"
@@ -1130,7 +1130,7 @@ export default function DigitalTwin() {
                               onChange={(e) => setActivitySearch(e.target.value)}
                               aria-label="Search recruiter inquiries"
                               placeholder="Search questions, replies, visitors..."
-                              className="composer-input flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 shadow-none text-xs text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]"
+                              className="dt-input-inner composer-input flex-1 min-w-0 bg-transparent border-0 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 shadow-none text-xs text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]"
                             />
                             {activitySearch && (
                               <button

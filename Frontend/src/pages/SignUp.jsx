@@ -612,10 +612,10 @@ export default function SignUp() {
                     placeholder="e.g. Manav Patel"
                     aria-invalid={Boolean(fieldErrors.name)}
                     aria-describedby={fieldErrors.name ? 'signup-name-error' : undefined}
-                    className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                    className={`dt-input-sunlight w-full h-10 rounded-xl px-3.5 text-sm font-sans outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
                       fieldErrors.name
-                        ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                        : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+                        ? 'dt-input-error border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70'
+                        : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]'
                     }`}
                   />
                   {fieldErrors.name && (
@@ -644,10 +644,10 @@ export default function SignUp() {
                     placeholder="e.g. +91 98765 43210"
                     aria-invalid={Boolean(fieldErrors.phone)}
                     aria-describedby={fieldErrors.phone ? 'signup-phone-error' : undefined}
-                    className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                    className={`dt-input-sunlight w-full h-10 rounded-xl px-3.5 text-sm font-sans outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
                       fieldErrors.phone
-                        ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                        : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+                        ? 'dt-input-error border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70'
+                        : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]'
                     }`}
                   />
                   {fieldErrors.phone && (
@@ -677,10 +677,10 @@ export default function SignUp() {
                   placeholder="you@domain.com"
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? 'signup-email-error' : undefined}
-                  className={`w-full h-10 rounded-xl px-3.5 text-sm font-sans transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
+                  className={`dt-input-sunlight w-full h-10 rounded-xl px-3.5 text-sm font-sans outline-none disabled:opacity-60 disabled:cursor-not-allowed ${
                     fieldErrors.email
-                      ? 'border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70 focus:ring-2 focus:ring-rose-500/25'
-                      : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+                      ? 'dt-input-error border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 placeholder:text-rose-700/70'
+                      : 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E]'
                   }`}
                 />
                 {fieldErrors.email && (

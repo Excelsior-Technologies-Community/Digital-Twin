@@ -1,109 +1,164 @@
-import React from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
-export default function ToastContainer() {
-  const { toasts, dismissToast } = useToast();
-  const shouldReduceMotion = useReducedMotion();
+const getVariantClassName = (type) => {
+  switch (type) {
+    case 'success':
+      return 'dt-toast-success';
+    case 'error':
+      return 'dt-toast-error';
+    case 'warning':
+      return 'dt-toast-warning';
+    case 'info':
+    default:
+      return 'dt-toast-info';
+  }
+};
 
-  const renderIcon = (type) => {
-    switch (type) {
-      case 'success':
-        return (
-          <CheckCircle2
-            className="w-4 h-4 text-[#059669] dark:text-[#34D399] shrink-0"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-        );
-      case 'error':
-        return (
-          <AlertCircle
-            className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-        );
-      case 'warning':
-        return (
-          <AlertTriangle
-            className="w-4 h-4 text-[#8C3F24] dark:text-[#F5B69E] shrink-0"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-        );
-      case 'info':
-      default:
-        return (
-          <Info
-            className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-        );
-    }
-  };
+const getBadgeMeta = (type) => {
+  switch (type) {
+    case 'success':
+      return {
+        Icon: CheckCircle2,
+        badgeClass:
+          'bg-emerald-500/[0.12] text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300',
+      };
+    case 'error':
+      return {
+        Icon: AlertCircle,
+        badgeClass: 'bg-rose-500/[0.12] text-rose-600 dark:bg-rose-400/15 dark:text-rose-300',
+      };
+    case 'warning':
+      return {
+        Icon: AlertTriangle,
+        badgeClass: 'bg-amber-500/15 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
+      };
+    case 'info':
+    default:
+      return {
+        Icon: Info,
+        badgeClass:
+          'bg-violet-500/[0.12] text-violet-700 dark:bg-violet-400/15 dark:text-violet-300',
+      };
+  }
+};
 
-  const getAccentBorder = (type) => {
-    switch (type) {
-      case 'success':
-        return 'border-l-[3px] border-l-[#059669] dark:border-l-[#34D399]';
-      case 'error':
-        return 'border-l-[3px] border-l-rose-600 dark:border-l-rose-400';
-      case 'warning':
-        return 'border-l-[3px] border-l-[#D98263] dark:border-l-[#F5B69E]';
-      case 'info':
-      default:
-        return 'border-l-[3px] border-l-[#2D295E] dark:border-l-[#8DB9F0]';
+function ToastItem({ item, onDismiss, onPause, onResume }) {
+  const cardRef = useRef(null);
+  const isHoveredRef = useRef(false);
+  const isFocusedRef = useRef(false);
+  const durationMs = Number(item.duration);
+  const hasAutoDismiss = Number.isFinite(durationMs) && durationMs > 0;
+  const { Icon, badgeClass } = getBadgeMeta(item.type);
+
+  useEffect(() => {
+    const node = cardRef.current;
+    if (!node || !hasAutoDismiss) return;
+    node.style.setProperty('--dt-toast-duration', `${durationMs}ms`);
+  }, [durationMs, hasAutoDismiss, item.revision]);
+
+  const syncPauseState = () => {
+    if (isHoveredRef.current || isFocusedRef.current) {
+      onPause(item.id);
+    } else {
+      onResume(item.id);
     }
   };
 
   return (
+    <div
+      ref={cardRef}
+      role={item.type === 'error' ? 'alert' : 'status'}
+      aria-live={item.type === 'error' ? 'assertive' : 'polite'}
+      aria-atomic="true"
+      onMouseEnter={() => {
+        isHoveredRef.current = true;
+        syncPauseState();
+      }}
+      onMouseLeave={() => {
+        isHoveredRef.current = false;
+        syncPauseState();
+      }}
+      onFocus={() => {
+        isFocusedRef.current = true;
+        syncPauseState();
+      }}
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget)) {
+          return;
+        }
+        isFocusedRef.current = false;
+        syncPauseState();
+      }}
+      className={`dt-toast-card ${getVariantClassName(item.type)} ${
+        item.isExiting ? 'dt-toast-exiting' : ''
+      } pointer-events-auto relative`}
+    >
+      <div
+        className={`flex gap-3 px-4 pt-3.5 ${hasAutoDismiss ? 'pb-2.5' : 'pb-3.5'} ${
+          item.description ? 'items-start' : 'items-center'
+        }`}
+      >
+        <div
+          className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center ${badgeClass}`}
+          aria-hidden="true"
+        >
+          <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
+        </div>
+
+        <div className="flex-1 min-w-0 pr-1">
+          <p className="font-sans text-[13.5px] font-semibold leading-snug text-[#111322] dark:text-[#F4F6FB] break-words">
+            {item.message}
+          </p>
+          {item.description && (
+            <p className="font-sans text-[12px] leading-relaxed text-[#4E536B] dark:text-[#A3A9C2] mt-0.5 break-words">
+              {item.description}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onDismiss(item.id)}
+          aria-label="Dismiss notification"
+          className="h-7 w-7 shrink-0 rounded-lg flex items-center justify-center text-[#6E748F] hover:text-[#111322] dark:text-[#A3A9C2] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+        >
+          <X className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+
+      {hasAutoDismiss && (
+        <div className="px-4 pb-2.5">
+          <div className="dt-toast-progress-track" aria-hidden="true">
+            <div
+              key={`${item.id}-${item.revision ?? 0}`}
+              className="dt-toast-progress-bar"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ToastContainer() {
+  const { toasts, dismissToast, pauseToast, resumeToast } = useToast();
+
+  return (
     <aside
       aria-label="Notifications"
-      aria-live="polite"
-      aria-atomic="false"
-      className="fixed top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-50 flex flex-col items-stretch sm:items-end gap-2.5 max-w-[calc(100vw-2rem)] sm:max-w-sm sm:w-full pointer-events-none"
+      className="dt-toast-region fixed top-4 inset-x-4 bottom-auto sm:top-20 sm:right-5 sm:bottom-auto sm:left-auto z-[9999] flex flex-col items-center sm:items-end gap-2.5 pointer-events-none"
     >
-      <AnimatePresence mode="popLayout">
-        {toasts.map((item) => (
-          <motion.div
-            key={item.id}
-            layout
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 24, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            role={item.type === 'error' ? 'alert' : 'status'}
-            aria-atomic="true"
-            className={`pointer-events-auto relative overflow-hidden w-full flex items-start gap-3 p-3.5 rounded-2xl border shadow-[0_12px_32px_-12px_rgba(17,19,34,0.16)] bg-white text-[#111322] border-[#E2E5F0] dark:bg-[#131724] dark:text-[#F4F6FB] dark:border-[#23293D] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.65)] ${getAccentBorder(item.type)}`}
-          >
-            <div className="pt-0.5">{renderIcon(item.type)}</div>
-            <div className="flex-1 text-xs font-sans font-medium leading-relaxed break-words">
-              {item.message}
-            </div>
-            <button
-              type="button"
-              onClick={() => dismissToast(item.id)}
-              aria-label="Dismiss notification"
-              className="min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#A3A9C2] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors shrink-0 -mr-1 -mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-            >
-              <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-            {!shouldReduceMotion && (
-              <motion.div
-                key={`${item.id}-${item.revision ?? 0}`}
-                initial={{ scaleX: 1 }}
-                animate={{ scaleX: 0 }}
-                transition={{ duration: (item.duration || 3500) / 1000, ease: 'linear' }}
-                style={{ transformOrigin: 'left' }}
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#2D295E]/75 dark:bg-[#8DB9F0]"
-              />
-            )}
-          </motion.div>
-        ))}
-      </AnimatePresence>
+      {toasts.map((item) => (
+        <ToastItem
+          key={item.id}
+          item={item}
+          onDismiss={dismissToast}
+          onPause={pauseToast}
+          onResume={resumeToast}
+        />
+      ))}
     </aside>
   );
 }

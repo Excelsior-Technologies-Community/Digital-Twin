@@ -128,9 +128,9 @@ export default function OtpInputGrid({
       return 'bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 focus:border-rose-600 focus:ring-2 focus:ring-rose-500/20';
     }
     if (isComplete) {
-      return 'bg-white dark:bg-[#131724] border border-[#059669] dark:border-[#34D399] text-[#111322] dark:text-[#F4F6FB] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25';
+      return 'bg-white dark:bg-[#131724] border border-[#059669] dark:border-[#34D399] text-[#111322] dark:text-[#F4F6FB]';
     }
-    return 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25';
+    return 'bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-[#111322] dark:text-[#F4F6FB]';
   };
 
   const cooldownActive = Number(resendCooldownSeconds) > 0;
@@ -161,7 +161,7 @@ export default function OtpInputGrid({
             onPaste={(e) => handlePaste(index, e)}
             aria-label={`Verification code digit ${index + 1} of 6`}
             aria-invalid={hasError}
-            className={`h-10 sm:h-11 w-full rounded-xl font-mono text-lg sm:text-xl font-semibold text-center tabular-nums transition-all outline-none disabled:opacity-60 disabled:cursor-not-allowed ${getTileClassName()}`}
+            className={`dt-input-sunlight h-10 sm:h-11 w-full rounded-xl font-mono text-lg sm:text-xl font-semibold text-center tabular-nums outline-none disabled:opacity-60 disabled:cursor-not-allowed ${getTileClassName()}`}
           />
         ))}
       </div>

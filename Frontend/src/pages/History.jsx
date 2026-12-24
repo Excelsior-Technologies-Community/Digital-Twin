@@ -648,7 +648,7 @@ export default function History() {
                 onChange={handleSearchChange}
                 aria-label="Search uploaded resumes"
                 placeholder="Search by name, role, tone, or slug..."
-                className="w-full min-h-[44px] pl-10 pr-10 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] text-sm font-sans text-[#111322] dark:text-[#F4F6FB] placeholder-[#6E748F] dark:placeholder-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E]/35 dark:focus-visible:ring-[#8DB9F0]/40 transition-colors"
+                className="dt-input-sunlight w-full min-h-[44px] pl-10 pr-10 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] text-sm font-sans text-[#111322] dark:text-[#F4F6FB] placeholder-[#6E748F] dark:placeholder-[#7A819E] outline-none"
               />
               {searchInput && (
                 <button
@@ -696,7 +696,7 @@ export default function History() {
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   aria-label="Sort resume archive"
-                  className="w-full sm:w-auto min-h-[44px] px-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] text-xs font-sans font-medium text-[#111322] dark:text-[#F4F6FB] cursor-pointer focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E]/35 dark:focus-visible:ring-[#8DB9F0]/40 transition-colors"
+                  className="dt-input-sunlight w-full sm:w-auto min-h-[44px] px-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] text-xs font-sans font-medium text-[#111322] dark:text-[#F4F6FB] cursor-pointer outline-none"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>

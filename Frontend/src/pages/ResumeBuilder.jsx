@@ -50,10 +50,10 @@ function SkillInputRow({ value, error, onChange, onSubmit, surfaceClassName, wra
           placeholder="Add skill or highlight..."
           aria-label="Add skill or highlight"
           aria-invalid={Boolean(error)}
-          className={`flex-1 min-w-0 ${surfaceClassName} border rounded-xl px-3 py-2 text-xs text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:ring-2 outline-none transition-all font-sans ${
+          className={`dt-input-sunlight ${surfaceClassName.includes('EEF0F8') ? 'dt-input-soft ' : ''}flex-1 min-w-0 ${surfaceClassName} border rounded-xl px-3 py-2 text-xs text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] outline-none font-sans ${
             error
-              ? 'border-rose-400 dark:border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/20'
-              : 'border-[#E2E5F0] dark:border-[#23293D] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25'
+              ? 'dt-input-error border-rose-400 dark:border-rose-500/60'
+              : 'border-[#E2E5F0] dark:border-[#23293D]'
           }`}
         />
         <button
@@ -253,6 +253,9 @@ const ResumeBuilder = () => {
   const [sheetHeight, setSheetHeight] = useState(1123);
 
   const stageRef = useRef(null);
+  const previewStageRef = useRef(null);
+  const dotRafRef = useRef(null);
+  const dotPointerRef = useRef({ x: -999, y: -999 });
   const resumeRef = useRef(null);
   const drawerRef = useRef(null);
   const saveTimerRef = useRef(null);
@@ -289,8 +292,41 @@ const ResumeBuilder = () => {
         saveAbortRef.current.abort();
         saveAbortRef.current = null;
       }
+      if (dotRafRef.current !== null) {
+        cancelAnimationFrame(dotRafRef.current);
+        dotRafRef.current = null;
+      }
     };
   }, []);
+
+  const handlePreviewPointerMove = (e) => {
+    const container = previewStageRef.current;
+    if (!container) return;
+    dotPointerRef.current.x = e.clientX;
+    dotPointerRef.current.y = e.clientY;
+    if (dotRafRef.current !== null) return;
+    dotRafRef.current = requestAnimationFrame(() => {
+      dotRafRef.current = null;
+      const node = previewStageRef.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      const x = dotPointerRef.current.x - rect.left;
+      const y = dotPointerRef.current.y - rect.top;
+      node.style.setProperty('--dt-dot-x', `${x}px`);
+      node.style.setProperty('--dt-dot-y', `${y}px`);
+      node.style.setProperty('--dt-dot-active', '1');
+    });
+  };
+
+  const handlePreviewPointerLeave = () => {
+    if (dotRafRef.current !== null) {
+      cancelAnimationFrame(dotRafRef.current);
+      dotRafRef.current = null;
+    }
+    const container = previewStageRef.current;
+    if (!container) return;
+    container.style.setProperty('--dt-dot-active', '0');
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -971,7 +1007,7 @@ const ResumeBuilder = () => {
                   transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeInOut' }}
                   className="overflow-hidden"
                 >
-                  <div className="pt-2.5 pb-0.5">
+                  <div className="pt-2.5 pb-1 px-1">
                     <textarea
                       id="desktop-summary-textarea"
                       aria-label="Executive Summary"
@@ -979,7 +1015,7 @@ const ResumeBuilder = () => {
                       onChange={(e) => setEditedSummary(e.target.value)}
                       placeholder="Write a concise executive summary..."
                       rows={4}
-                      className="w-full min-h-[110px] resize-y bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 text-xs leading-relaxed text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25 outline-none transition-all font-sans"
+                      className="dt-input-sunlight w-full min-h-[110px] resize-y bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 text-xs leading-relaxed text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] outline-none font-sans"
                     />
                     <div className="flex items-center justify-between mt-1.5 px-0.5">
                       <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
@@ -1204,8 +1240,17 @@ const ResumeBuilder = () => {
         </div>
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col bg-[#F7F8FC] dark:bg-[#0B0E17] bg-[radial-gradient(#D5D9E8_1px,transparent_1px)] dark:bg-[radial-gradient(#23293D_1px,transparent_1px)] bg-[length:20px_20px] p-3 sm:p-6 md:p-8 min-h-0 print:block print:h-auto print:overflow-visible print:p-0 print:bg-none print:bg-white print:w-full">
-        <div className="w-full flex items-center justify-center gap-2.5 mb-2 sm:mb-4 print:hidden px-2 sm:px-4">
+      <div
+        ref={previewStageRef}
+        onPointerMove={handlePreviewPointerMove}
+        onPointerLeave={handlePreviewPointerLeave}
+        className="relative isolate flex-1 min-w-0 flex flex-col bg-[#F7F8FC] dark:bg-[#0B0E17] p-3 sm:p-6 md:p-8 min-h-0 print:block print:h-auto print:overflow-visible print:p-0 print:bg-none print:bg-white print:w-full"
+      >
+        <div aria-hidden="true" className="dt-resume-dots-base" />
+        <div aria-hidden="true" className="dt-resume-dots-mask">
+          <div className="dt-resume-dots-cursor-light" />
+        </div>
+        <div className="relative z-10 w-full flex items-center justify-center gap-2.5 mb-2 sm:mb-4 print:hidden px-2 sm:px-4">
           <div role="group" aria-label="Zoom level" className="hidden md:inline-flex bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-1 items-center gap-1 shadow-xs">
             <button
               type="button"
@@ -1296,7 +1341,7 @@ const ResumeBuilder = () => {
 
         <div
           ref={stageRef}
-          className="w-full min-w-0 overflow-x-auto py-4 sm:py-6 px-4 sm:px-6 print:p-0 print:overflow-visible"
+          className="relative z-10 w-full min-w-0 overflow-x-auto py-4 sm:py-6 px-4 sm:px-6 print:p-0 print:overflow-visible"
         >
           <div
             className="relative mx-auto shrink-0 print:!static print:!block print:!w-full print:!h-auto print:!m-0 transition-[width,height] duration-200"
@@ -1466,7 +1511,7 @@ const ResumeBuilder = () => {
                     onChange={(e) => setEditedSummary(e.target.value)}
                     placeholder="Write a concise executive summary..."
                     rows={5}
-                    className="w-full resize-y bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 text-xs leading-relaxed text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] focus:border-[#2D295E] dark:focus:border-[#8DB9F0] focus:ring-2 focus:ring-[#2D295E]/20 dark:focus:ring-[#8DB9F0]/25 outline-none transition-all font-sans"
+                    className="dt-input-sunlight dt-input-soft w-full resize-y bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3 text-xs leading-relaxed text-[#111322] dark:text-[#F4F6FB] placeholder:text-[#6E748F] dark:placeholder:text-[#7A819E] outline-none font-sans"
                   />
                   <div className="flex items-center justify-between mt-1.5 px-1">
                     <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
