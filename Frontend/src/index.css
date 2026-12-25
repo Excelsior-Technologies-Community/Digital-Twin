@@ -422,6 +422,57 @@
   .dt-toast-card:focus-within .dt-toast-progress-bar {
     animation-play-state: paused;
   }
+
+  .animate-dtModalEnter {
+    animation: dtModalEnter 220ms ease-out forwards;
+    will-change: transform, opacity;
+  }
+
+  .dt-auth-modal-backdrop {
+    animation: dtModalBackdropIn 180ms ease-out forwards;
+  }
+
+  .dt-mini-wave-bar {
+    width: 3px;
+    border-radius: 9999px;
+    background-image: linear-gradient(180deg, #6D28D9 0%, #A78BFA 60%, #F5B69E 100%);
+    transform-origin: center bottom;
+    animation: dtMiniWavePulse 1.4s ease-in-out infinite;
+  }
+
+  .dark .dt-mini-wave-bar {
+    background-image: linear-gradient(180deg, #8DB9F0 0%, #A78BFA 55%, #F5B69E 100%);
+  }
+
+  .dt-mini-wave-1 {
+    height: 8px;
+    animation-delay: 0ms;
+  }
+
+  .dt-mini-wave-2 {
+    height: 14px;
+    animation-delay: 140ms;
+  }
+
+  .dt-mini-wave-3 {
+    height: 18px;
+    animation-delay: 280ms;
+  }
+
+  .dt-mini-wave-4 {
+    height: 11px;
+    animation-delay: 420ms;
+  }
+
+  .dt-mini-wave-5 {
+    height: 16px;
+    animation-delay: 560ms;
+  }
+
+  .dt-mini-wave-6 {
+    height: 9px;
+    animation-delay: 700ms;
+  }
 }
 
 @layer utilities {
@@ -710,6 +761,41 @@
   }
 }
 
+@keyframes dtModalEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dtMiniWavePulse {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+    opacity: 0.72;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes dtModalBackdropIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .typing-dot-wave {
     animation: none;
@@ -738,6 +824,20 @@
     animation: none;
     transform: scaleX(1);
     opacity: 0.5;
+  }
+
+  .animate-dtModalEnter {
+    animation: dtToastFadeIn 150ms ease forwards;
+  }
+
+  .dt-mini-wave-bar {
+    animation: none;
+    transform: scaleY(0.8);
+    opacity: 0.9;
+  }
+
+  .dt-auth-modal-backdrop {
+    animation: dtToastFadeIn 150ms ease forwards;
   }
 }
 
@@ -803,7 +903,8 @@
   .dt-resume-dots-base,
   .dt-resume-dots-mask,
   .dt-resume-dots-cursor-light,
-  .dt-toast-region {
+  .dt-toast-region,
+  .dt-auth-modal-portal {
     display: none !important;
   }
 }

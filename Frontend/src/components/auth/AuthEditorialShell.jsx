@@ -29,6 +29,7 @@ export default function AuthEditorialShell({
       return (
         <Link
           to={topRightAction.to}
+          state={topRightAction.state}
           className="inline-flex items-center justify-center min-h-[38px] px-3 sm:px-3.5 rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-xs sm:text-sm font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
         >
           {topRightAction.label}

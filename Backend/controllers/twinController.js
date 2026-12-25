@@ -448,6 +448,15 @@ const buildGroundedCandidateContext = (twin) => {
 
 const createTwin = async (req, res, next) => {
   try {
+    if (!req.user?.id) {
+      return res.status(401).json({
+        success: false,
+        code: 'AUTH_REQUIRED',
+        message: 'Please sign in to upload and analyze your resume.',
+        error: 'Authentication required.',
+      });
+    }
+
     const { resumeId, name, tone, bio } = req.body;
 
     if (!name || !name.trim()) {
@@ -671,7 +680,7 @@ const createTwin = async (req, res, next) => {
       await twin.save();
     } else {
       twin = await Twin.create({
-        userId: req.user?.id || null,
+        userId: req.user.id,
         resumeId: targetResumeId,
         publicSlug,
         ...twinDataToSave,
@@ -682,14 +691,7 @@ const createTwin = async (req, res, next) => {
     if (wasUpdated && Boolean(twin.isIndexable)) {
       clearSitemapCache();
     }
-    let ownerTokenVersion = null;
-    if (twin.userId) {
-      if (req.user?.id && Number(req.user.id) === Number(twin.userId)) {
-        ownerTokenVersion = Number(req.user.tokenVersion ?? 0);
-      } else {
-        ownerTokenVersion = await resolveOwnerTokenVersion(twin.userId);
-      }
-    }
+    const ownerTokenVersion = Number(req.user.tokenVersion ?? 0);
     const editToken = signEditToken({
       twinId: twin.id,
       resumeId: twin.resumeId,

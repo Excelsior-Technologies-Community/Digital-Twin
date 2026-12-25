@@ -13,6 +13,7 @@ import {
   getRateLimitMessage,
   isRateLimitError,
 } from '../utils/rateLimit';
+import { getSafeInternalRedirect } from '../utils/safeRedirect';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -31,6 +32,8 @@ export default function SignIn() {
     typeof location.state?.verifiedEmail === 'string' ? location.state.verifiedEmail.trim() : '';
   const resetEmail =
     typeof location.state?.resetEmail === 'string' ? location.state.resetEmail.trim() : '';
+  const redirectTarget = getSafeInternalRedirect(location.state?.from);
+  const redirectState = redirectTarget ? { from: redirectTarget } : undefined;
 
   const [email, setEmail] = useState(() => verifiedEmail || resetEmail || '');
   const [password, setPassword] = useState('');
@@ -61,9 +64,9 @@ export default function SignIn() {
 
   useEffect(() => {
     if (!isInitializing && isAuthenticated) {
-      navigate(location.state?.from || '/digital-twin', { replace: true });
+      navigate(redirectTarget || '/digital-twin', { replace: true });
     }
-  }, [isInitializing, isAuthenticated, location.state, navigate]);
+  }, [isInitializing, isAuthenticated, redirectTarget, navigate]);
 
   useEffect(() => {
     if (loginCooldownSeconds <= 0) return undefined;
@@ -113,7 +116,7 @@ export default function SignIn() {
 
       toast.success('Signed in successfully.');
       const destination =
-        location.state?.from || (response?.data?.activeTwinSlug ? '/digital-twin' : '/studio');
+        redirectTarget || (response?.data?.activeTwinSlug ? '/digital-twin' : '/studio');
       navigate(destination, { replace: true });
     } catch (error) {
       if (!isMountedRef.current) return;
@@ -193,13 +196,14 @@ export default function SignIn() {
       subtitle="Access your owned Digital Twin, Resume Builder, and recruiter conversation analytics."
       leftPanel={leftPanel}
       mobileCompactSummary={mobileCompactSummary}
-      topRightAction={{ to: '/sign-up', label: 'Create Account' }}
+      topRightAction={{ to: '/sign-up', label: 'Create Account', state: redirectState }}
       stampLabel="WORKSPACE ACCESS"
       footer={
         <p>
           New to Digital Twin?{' '}
           <Link
             to="/sign-up"
+            state={redirectState}
             className="font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
           >
             Create your account
@@ -238,7 +242,10 @@ export default function SignIn() {
             type="button"
             onClick={() =>
               navigate('/sign-up', {
-                state: { resumeVerificationEmail: unverifiedEmailTarget },
+                state: {
+                  resumeVerificationEmail: unverifiedEmailTarget,
+                  ...(redirectTarget ? { from: redirectTarget } : {}),
+                },
               })
             }
             className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full sm:w-auto px-4 py-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] text-xs font-sans font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
@@ -271,7 +278,7 @@ export default function SignIn() {
           setFieldErrors({});
           toast.success('Signed in with Google.');
           const destination =
-            location.state?.from || (result?.activeTwinSlug ? '/digital-twin' : '/studio');
+            redirectTarget || (result?.activeTwinSlug ? '/digital-twin' : '/studio');
           navigate(destination, { replace: true });
         }}
         onError={(message) => {

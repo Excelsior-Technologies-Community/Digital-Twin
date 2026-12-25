@@ -25,18 +25,28 @@ const sendUnauthorized = (res, message, extras = {}) =>
     ...(extras.code ? { code: extras.code } : {}),
   });
 
-const requireAuthUser = async (req, res, next) => {
+const createRequireAuthUser = ({
+  defaultCode = null,
+  missingMessage = 'Authentication token is required.',
+  missingError = null,
+  unverifiedMessage = 'Please verify your email address before continuing.',
+  invalidMessage = 'Invalid or expired authentication token.',
+  invalidError = null,
+} = {}) => async (req, res, next) => {
   const token = extractAuthToken(req);
   if (!token) {
     logSecurityEvent({
       event: 'auth_denied',
-      code: 'UNAUTHORIZED',
+      code: defaultCode || 'UNAUTHORIZED',
       ip: req.ip,
       method: req.method,
       path: req.originalUrl,
       reason: 'missing_auth_token',
     });
-    return sendUnauthorized(res, 'Authentication token is required.');
+    return sendUnauthorized(res, missingMessage, {
+      ...(defaultCode ? { code: defaultCode } : {}),
+      ...(missingError ? { error: missingError } : {}),
+    });
   }
 
   try {
@@ -48,26 +58,32 @@ const requireAuthUser = async (req, res, next) => {
     if (!user) {
       logSecurityEvent({
         event: 'auth_denied',
-        code: 'UNAUTHORIZED',
+        code: defaultCode || 'UNAUTHORIZED',
         ip: req.ip,
         method: req.method,
         path: req.originalUrl,
         reason: 'account_not_found',
       });
-      return sendUnauthorized(res, 'Account no longer exists. Please sign in again.');
+      return sendUnauthorized(res, defaultCode ? missingMessage : 'Account no longer exists. Please sign in again.', {
+        ...(defaultCode ? { code: defaultCode } : {}),
+        ...(missingError ? { error: missingError } : {}),
+      });
     }
 
     if (user.isVerified !== true) {
       logSecurityEvent({
         event: 'auth_denied',
-        code: 'UNAUTHORIZED',
+        code: defaultCode || 'UNAUTHORIZED',
         ip: req.ip,
         method: req.method,
         path: req.originalUrl,
         userId: user.id,
         reason: 'email_unverified',
       });
-      return sendUnauthorized(res, 'Please verify your email address before continuing.');
+      return sendUnauthorized(res, unverifiedMessage, {
+        ...(defaultCode ? { code: defaultCode } : {}),
+        ...(missingError ? { error: missingError } : {}),
+      });
     }
 
     if (Number(decoded.tv ?? 0) !== Number(user.tokenVersion ?? 0)) {
@@ -97,15 +113,29 @@ const requireAuthUser = async (req, res, next) => {
     }
     logSecurityEvent({
       event: 'auth_denied',
-      code: 'UNAUTHORIZED',
+      code: defaultCode || 'UNAUTHORIZED',
       ip: req.ip,
       method: req.method,
       path: req.originalUrl,
       reason: 'invalid_or_expired_token',
     });
-    return sendUnauthorized(res, 'Invalid or expired authentication token.');
+    return sendUnauthorized(res, invalidMessage, {
+      ...(defaultCode ? { code: defaultCode } : {}),
+      ...(invalidError ? { error: invalidError } : {}),
+    });
   }
 };
+
+const requireAuthUser = createRequireAuthUser();
+
+const requireTwinUploadAuth = createRequireAuthUser({
+  defaultCode: 'AUTH_REQUIRED',
+  missingMessage: 'Please sign in to upload and analyze your resume.',
+  missingError: 'Authentication required.',
+  unverifiedMessage: 'Please verify your email address and sign in to upload your resume.',
+  invalidMessage: 'Please sign in to upload and analyze your resume.',
+  invalidError: 'Authentication required.',
+});
 
 const optionalAuthUser = async (req, res, next) => {
   req.user = null;
@@ -137,5 +167,6 @@ const optionalAuthUser = async (req, res, next) => {
 
 module.exports = {
   requireAuthUser,
+  requireTwinUploadAuth,
   optionalAuthUser,
 };

@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import MarketingLayout from '../components/MarketingLayout';
+import AuthRequiredModal from '../components/AuthRequiredModal';
 import { ScrollReveal, StaggerItem } from '../components/MotionReveal';
 import StudioPersonaCard3D, { StudioScannerBeam } from '../components/StudioPersonaCard3D';
 
@@ -207,6 +208,10 @@ const formatCreateTwinError = (error) => {
   }
 
   switch (code) {
+    case 'AUTH_REQUIRED':
+      return serverMessage || 'Please sign in to upload and analyze your resume.';
+    case 'SESSION_REVOKED':
+      return serverMessage || 'Session expired. Please sign in again to upload your resume.';
     case 'UNSUPPORTED_FORMAT':
       return (
         serverMessage ||
@@ -274,6 +279,10 @@ const formatCreateTwinError = (error) => {
       break;
   }
 
+  if (status === 401) {
+    return serverMessage || 'Please sign in to upload and analyze your resume.';
+  }
+
   if (status === 413) {
     return 'Resume file exceeds the 5 MB limit. Please upload a smaller PDF or DOCX file.';
   }
@@ -302,6 +311,7 @@ const formatCreateTwinError = (error) => {
 };
 
 export default function Result() {
+  const location = useLocation();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const vaultScanCardRef = useRef(null);
@@ -310,7 +320,7 @@ export default function Result() {
   const isMountedRef = useRef(true);
   const stageTimersRef = useRef([]);
   const uploadAbortRef = useRef(null);
-  const { selectActiveTwin } = useAuth();
+  const { user, isAuthenticated, isInitializing, selectActiveTwin } = useAuth();
   const { toast } = useToast();
   const shouldReduceMotion = useReducedMotion();
 
@@ -337,6 +347,20 @@ export default function Result() {
   const [errorMsg, setErrorMsg] = useState(null);
   const [activeStage, setActiveStage] = useState(0);
   const [mountHeroScene, setMountHeroScene] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [auth401Triggered, setAuth401Triggered] = useState(false);
+  const showAuthModal =
+    isAuthModalOpen && (auth401Triggered || (!isInitializing && (!isAuthenticated || !user)));
+
+  const ensureAuthenticatedForUpload = () => {
+    if (isInitializing) return false;
+    if (!isAuthenticated || !user) {
+      setAuth401Triggered(false);
+      setIsAuthModalOpen(true);
+      return false;
+    }
+    return true;
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -425,6 +449,10 @@ export default function Result() {
   };
 
   const handleFileChange = (e) => {
+    if (!ensureAuthenticatedForUpload()) {
+      e.target.value = '';
+      return;
+    }
     const selectedFile = e.target.files?.[0];
     validateAndSetFile(selectedFile);
   };
@@ -509,6 +537,7 @@ export default function Result() {
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
+    if (!ensureAuthenticatedForUpload()) return;
     const droppedFile = e.dataTransfer.files?.[0];
     validateAndSetFile(droppedFile);
   };
@@ -532,6 +561,7 @@ export default function Result() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!ensureAuthenticatedForUpload()) return;
     if (isSubmittingRef.current || uploadCooldownSeconds > 0) return;
     setErrorMsg(null);
 
@@ -616,6 +646,10 @@ export default function Result() {
         console.error('Upload Error:', error);
       }
       if (isMountedRef.current) {
+        if (error?.response?.status === 401) {
+          setAuth401Triggered(true);
+          setIsAuthModalOpen(true);
+        }
         if (isRateLimitError(error)) {
           setUploadCooldownSeconds(extractRetryAfterSeconds(error) || 60);
         }
@@ -745,12 +779,18 @@ export default function Result() {
                         role="button"
                         tabIndex={isSubmitting ? -1 : 0}
                         aria-disabled={isSubmitting}
-                        onClick={() => {
-                          if (!isSubmitting) fileInputRef.current?.click();
+                        onClick={(e) => {
+                          if (isSubmitting) return;
+                          if (!ensureAuthenticatedForUpload()) {
+                            e.preventDefault();
+                            return;
+                          }
+                          fileInputRef.current?.click();
                         }}
                         onKeyDown={(e) => {
                           if ((e.key === 'Enter' || e.key === ' ') && !isSubmitting) {
                             e.preventDefault();
+                            if (!ensureAuthenticatedForUpload()) return;
                             fileInputRef.current?.click();
                           }
                         }}
@@ -848,7 +888,14 @@ export default function Result() {
                           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                             <button
                               type="button"
-                              onClick={() => fileInputRef.current?.click()}
+                              onClick={(e) => {
+                                if (isSubmitting) return;
+                                if (!ensureAuthenticatedForUpload()) {
+                                  e.preventDefault();
+                                  return;
+                                }
+                                fileInputRef.current?.click();
+                              }}
                               disabled={isSubmitting}
                               aria-label="Change uploaded resume"
                               className="text-xs font-sans font-semibold text-[#111322] dark:text-[#F4F6FB] hover:text-[#2D295E] dark:hover:text-[#8DB9F0] hover:border-[#CFD4E6] dark:hover:border-[#323A54] px-3.5 py-2 min-h-[44px] bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] rounded-xl transition-colors shadow-2xs flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
@@ -1212,6 +1259,15 @@ export default function Result() {
           </div>
         </div>
       </section>
+
+      <AuthRequiredModal
+        isOpen={showAuthModal}
+        onClose={() => {
+          setIsAuthModalOpen(false);
+          setAuth401Triggered(false);
+        }}
+        redirectTo={`${location.pathname}${location.search}`}
+      />
     </MarketingLayout>
   );
 }

@@ -15,6 +15,7 @@ import {
   getRateLimitMessage,
   isRateLimitError,
 } from '../utils/rateLimit';
+import { getSafeInternalRedirect } from '../utils/safeRedirect';
 
 const PHONE_REGEX = /^[+\d][\d\s\-()]{6,19}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -66,6 +67,8 @@ export default function SignUp() {
     typeof location.state?.resumeVerificationEmail === 'string'
       ? location.state.resumeVerificationEmail.trim().toLowerCase()
       : '';
+  const redirectTarget = getSafeInternalRedirect(location.state?.from);
+  const redirectState = redirectTarget ? { from: redirectTarget } : undefined;
 
   const [stage, setStage] = useState(() => (resumeEmailRaw ? 'otp' : 'details'));
   const [formData, setFormData] = useState(() => ({
@@ -109,9 +112,9 @@ export default function SignUp() {
 
   useEffect(() => {
     if (!isInitializing && isAuthenticated && stage !== 'confirmed') {
-      navigate('/digital-twin', { replace: true });
+      navigate(redirectTarget || '/digital-twin', { replace: true });
     }
-  }, [isInitializing, isAuthenticated, stage, navigate]);
+  }, [isInitializing, isAuthenticated, stage, redirectTarget, navigate]);
 
   useEffect(() => {
     if (stage !== 'otp') return undefined;
@@ -539,7 +542,7 @@ export default function SignUp() {
       subtitle={headerCopy.subtitle}
       leftPanel={leftPanel}
       mobileCompactSummary={mobileCompactSummary}
-      topRightAction={{ to: '/sign-in', label: 'Sign In' }}
+      topRightAction={{ to: '/sign-in', label: 'Sign In', state: redirectState }}
       stampLabel="CANDIDATE ENROLLMENT"
       footer={
         stage !== 'confirmed' && (
@@ -547,6 +550,7 @@ export default function SignUp() {
             Already have a verified credential?{' '}
             <Link
               to="/sign-in"
+              state={redirectState}
               className="font-semibold text-[#2D295E] dark:text-[#8DB9F0] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] rounded"
             >
               Sign in instead
@@ -581,7 +585,7 @@ export default function SignUp() {
                 setFieldErrors({});
                 toast.success('Signed in with Google.');
                 const destination =
-                  location.state?.from || (result?.activeTwinSlug ? '/digital-twin' : '/studio');
+                  redirectTarget || (result?.activeTwinSlug ? '/digital-twin' : '/studio');
                 navigate(destination, { replace: true });
               }}
               onError={(message) => setFormError(message)}
@@ -820,7 +824,10 @@ export default function SignUp() {
               type="button"
               onClick={() =>
                 navigate('/sign-in', {
-                  state: { verifiedEmail: normalizedEmail },
+                  state: {
+                    verifiedEmail: normalizedEmail,
+                    ...(redirectTarget ? { from: redirectTarget } : {}),
+                  },
                 })
               }
               className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] font-sans font-semibold text-sm px-5 py-2.5 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#131724]"
