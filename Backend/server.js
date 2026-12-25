@@ -9,8 +9,10 @@ const sequelize = require('./config/db');
 const { ensureSchemaColumns, ensureDatabaseIndexes } = require('./utils/ensureIndexes');
 const twinRoutes = require('./routes/twinRoutes');
 const authRoutes = require('./routes/authRoutes');
+const mcpRoutes = require('./routes/mcpRoutes');
 const { getSitemapXml } = require('./controllers/seoController');
 const { createCsrfOriginGuard } = require('./middlewares/csrfOriginGuard');
+const { mcpRequestLimiter } = require('./middlewares/rateLimiters');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorMiddleware');
 require('./models/User');
 require('./models/OtpVerification');
@@ -88,7 +90,14 @@ app.use(
       return callback(corsError);
     },
     credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-edit-token'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'x-edit-token',
+      'mcp-session-id',
+      'Last-Event-ID',
+      'mcp-protocol-version',
+    ],
     exposedHeaders: [
       'RateLimit',
       'RateLimit-Policy',
@@ -96,6 +105,7 @@ app.use(
       'RateLimit-Remaining',
       'RateLimit-Reset',
       'Retry-After',
+      'mcp-session-id',
     ],
   })
 );
@@ -151,6 +161,7 @@ app.use(
   })
 );
 app.get('/sitemap.xml', getSitemapXml);
+app.use('/mcp', mcpRequestLimiter, mcpRoutes);
 
 const shouldExposeApiDocs =
   process.env.NODE_ENV !== 'production' || process.env.ENABLE_API_DOCS === 'true';

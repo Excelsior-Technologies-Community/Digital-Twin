@@ -160,11 +160,116 @@ const chatWithFallback = ({
     }
   );
 
+const parseFallbackJsonArgs = (response) => {
+  try {
+    const rawText = response?.text?.();
+    if (typeof rawText !== 'string' || !rawText.trim()) {
+      return null;
+    }
+    const cleaned = rawText
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/```\s*$/, '')
+      .trim();
+    const parsed = JSON.parse(cleaned);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};
+
+const generateStructuredToolCallWithFallback = async ({
+  systemInstruction,
+  contents,
+  functionDeclaration,
+  generationConfig,
+  timeoutMs = 25000,
+}) => {
+  if (!functionDeclaration || typeof functionDeclaration.name !== 'string') {
+    throw new Error('A valid functionDeclaration with a name is required.');
+  }
+
+  const normalizedContents = Array.isArray(contents)
+    ? contents
+    : [{ role: 'user', parts: [{ text: String(contents ?? '') }] }];
+
+  let lastError = null;
+
+  for (let i = 0; i < FALLBACK_MODELS.length; i += 1) {
+    const modelName = FALLBACK_MODELS[i];
+    try {
+      const modelConfig = {
+        model: modelName,
+        tools: [{ functionDeclarations: [functionDeclaration] }],
+        toolConfig: {
+          functionCallingConfig: {
+            mode: 'ANY',
+            allowedFunctionNames: [functionDeclaration.name],
+          },
+        },
+      };
+      if (systemInstruction) {
+        modelConfig.systemInstruction = systemInstruction;
+      }
+      if (generationConfig) {
+        modelConfig.generationConfig = generationConfig;
+      }
+
+      const model = genAI.getGenerativeModel(modelConfig);
+      const result = await withTimeout(
+        model.generateContent({ contents: normalizedContents }, { timeout: timeoutMs }),
+        timeoutMs + 1000,
+        `tool:${functionDeclaration.name}:${modelName}`
+      );
+
+      const calls =
+        typeof result?.response?.functionCalls === 'function'
+          ? result.response.functionCalls()
+          : undefined;
+      const matchedCall = Array.isArray(calls)
+        ? calls.find((call) => call && call.name === functionDeclaration.name)
+        : null;
+
+      if (matchedCall && matchedCall.args && typeof matchedCall.args === 'object' && !Array.isArray(matchedCall.args)) {
+        return {
+          args: matchedCall.args,
+          model: modelName,
+        };
+      }
+
+      const jsonFallback = parseFallbackJsonArgs(result?.response);
+      if (jsonFallback) {
+        return {
+          args: jsonFallback,
+          model: modelName,
+        };
+      }
+
+      throw new Error(`Model did not return expected tool call: ${functionDeclaration.name}`);
+    } catch (err) {
+      lastError = err;
+      console.warn(
+        `Gemini tool(${functionDeclaration.name}) failed on ${modelName} (${err.status || err.code || err.message})`
+      );
+      if (!isRetryableGeminiError(err) || i === FALLBACK_MODELS.length - 1) {
+        break;
+      }
+      await sleepJitter();
+    }
+  }
+
+  throw lastError;
+};
+
 module.exports = {
   FALLBACK_MODELS,
   withTimeout,
   isRetryableGeminiError,
   generateWithFallback,
   chatWithFallback,
+  generateStructuredToolCallWithFallback,
   genAI,
 };

@@ -117,6 +117,35 @@ const authLoginLimiter = buildLimiter({
   message: 'Too many sign-in attempts from this IP. Please wait a few minutes and try again.',
 });
 
+const mcpRequestLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (req, res, _next, limiterOptions) => {
+    const retryAfterSeconds = resolveRetryAfterSeconds(req, res, limiterOptions.windowMs);
+    if (!res.getHeader('Retry-After')) {
+      res.setHeader('Retry-After', String(retryAfterSeconds));
+    }
+    logSecurityEvent({
+      event: 'rate_limit_exceeded',
+      code: 'MCP_RATE_LIMIT_EXCEEDED',
+      ip: req.ip,
+      method: req.method,
+      path: req.originalUrl,
+      reason: 'limit_exceeded',
+    });
+    return res.status(limiterOptions.statusCode || 429).json({
+      jsonrpc: '2.0',
+      error: {
+        code: -32029,
+        message: 'Too many MCP requests. Please retry shortly.',
+      },
+      id: null,
+    });
+  },
+});
+
 module.exports = {
   createTwinLimiter,
   chatTwinLimiter,
@@ -126,4 +155,5 @@ module.exports = {
   authOtpLimiter,
   authVerifyLimiter,
   authLoginLimiter,
+  mcpRequestLimiter,
 };

@@ -1,13 +1,12 @@
 const crypto = require('crypto');
 const { Op, fn, col, where } = require('sequelize');
-const { SchemaType } = require('@google/generative-ai');
 const Twin = require('../models/Twin');
 const User = require('../models/User');
 const TwinConversation = require('../models/TwinConversation');
 const twinCache = require('../utils/twinCache');
 const { signEditToken, verifyEditToken } = require('../utils/editToken');
 const { clearSitemapCache } = require('./seoController');
-const { generateWithFallback, chatWithFallback } = require('../config/gemini');
+const { generateStructuredToolCallWithFallback, chatWithFallback } = require('../config/gemini');
 const {
   ResumeSecurityError,
   logSecurityRejection,
@@ -15,10 +14,17 @@ const {
 } = require('../utils/resumeSecurity');
 const { verifyAndSanitizeResumeText } = require('../utils/resumeVerifier');
 const {
+  redactContactPiiForPublicChat,
   stripXmlFenceTags,
   sanitizePromptText,
   buildFencedRecruiterQuestion,
 } = require('../utils/chatSafety');
+const {
+  extractDigitalTwinProfileSchema,
+  composeTwinChatReplySchema,
+  EXTRACT_DIGITAL_TWIN_PROFILE_TOOL,
+  COMPOSE_TWIN_CHAT_REPLY_TOOL,
+} = require('../mcp/twinToolSchemas');
 const { logSecurityEvent } = require('../utils/securityLogger');
 
 const RESUME_PARSER_SYSTEM_INSTRUCTION = `You are a strict ATS resume verifier and structured JSON extractor.
@@ -39,59 +45,6 @@ Step 2 — Extract Structured Data (ONLY when isResume is true):
 - rejectionReason: null
 - Extract accurate name, title, email, phone, a concise 3-4 sentence professional bio, skills array, experience array (role, company, duration, description), and education array (degree, institution, year).
 - Never invent roles, companies, metrics, or credentials absent from the document.`;
-
-const RESUME_SYNTHESIS_SCHEMA = {
-  type: SchemaType.OBJECT,
-  properties: {
-    isResume: { type: SchemaType.BOOLEAN },
-    documentType: { type: SchemaType.STRING },
-    rejectionReason: { type: SchemaType.STRING, nullable: true },
-    name: { type: SchemaType.STRING },
-    title: { type: SchemaType.STRING },
-    email: { type: SchemaType.STRING },
-    phone: { type: SchemaType.STRING },
-    bio: { type: SchemaType.STRING },
-    skills: {
-      type: SchemaType.ARRAY,
-      items: { type: SchemaType.STRING },
-    },
-    experience: {
-      type: SchemaType.ARRAY,
-      items: {
-        type: SchemaType.OBJECT,
-        properties: {
-          role: { type: SchemaType.STRING },
-          company: { type: SchemaType.STRING },
-          duration: { type: SchemaType.STRING },
-          description: { type: SchemaType.STRING },
-        },
-        required: ['role', 'company', 'duration', 'description'],
-      },
-    },
-    education: {
-      type: SchemaType.ARRAY,
-      items: {
-        type: SchemaType.OBJECT,
-        properties: {
-          degree: { type: SchemaType.STRING },
-          institution: { type: SchemaType.STRING },
-          year: { type: SchemaType.STRING },
-        },
-        required: ['degree', 'institution', 'year'],
-      },
-    },
-  },
-  required: [
-    'isResume',
-    'documentType',
-    'name',
-    'title',
-    'bio',
-    'skills',
-    'experience',
-    'education',
-  ],
-};
 
 const HISTORY_SORT_ORDERS = {
   recent: [
@@ -524,16 +477,39 @@ const createTwin = async (req, res, next) => {
     let parsedResume = null;
     let aiError = null;
     try {
-      const rawText = await generateWithFallback(prompt, {
+      const toolResult = await generateStructuredToolCallWithFallback({
         systemInstruction: RESUME_PARSER_SYSTEM_INSTRUCTION,
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: RESUME_SYNTHESIS_SCHEMA,
-        },
+        contents: prompt,
+        functionDeclaration: EXTRACT_DIGITAL_TWIN_PROFILE_TOOL,
         timeoutMs: 25000,
       });
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-      parsedResume = JSON.parse(cleaned);
+      const validated = extractDigitalTwinProfileSchema.safeParse(toolResult.args);
+      if (validated.success) {
+        parsedResume = validated.data;
+      } else if (toolResult.args && typeof toolResult.args === 'object' && !Array.isArray(toolResult.args)) {
+        const raw = toolResult.args;
+        parsedResume = {
+          isResume: raw.isResume !== false,
+          documentType:
+            typeof raw.documentType === 'string' && raw.documentType.trim()
+              ? raw.documentType.trim()
+              : 'resume',
+          rejectionReason:
+            typeof raw.rejectionReason === 'string' ? raw.rejectionReason : null,
+          name: typeof raw.name === 'string' ? raw.name : '',
+          title: typeof raw.title === 'string' ? raw.title : '',
+          email: typeof raw.email === 'string' ? raw.email : '',
+          phone: typeof raw.phone === 'string' ? raw.phone : '',
+          bio: typeof raw.bio === 'string' ? raw.bio : '',
+          skills: Array.isArray(raw.skills)
+            ? raw.skills.filter((item) => typeof item === 'string')
+            : [],
+          experience: Array.isArray(raw.experience) ? raw.experience : [],
+          education: Array.isArray(raw.education) ? raw.education : [],
+        };
+      } else {
+        throw new Error('Structured profile tool payload failed validation.');
+      }
     } catch (parseErr) {
       aiError = parseErr;
       console.error('Structured resume extraction failed:', parseErr.message);
@@ -948,18 +924,46 @@ SECURITY AND RESPONSE RULES:
     const normalizedHistory = normalizeChatHistory(history);
     const trimmedMessage = message.trim();
     const fencedQuestion = buildFencedRecruiterQuestion(trimmedMessage);
+    const chatContents = [
+      ...normalizedHistory,
+      { role: 'user', parts: [{ text: fencedQuestion }] },
+    ];
 
     let aiReply;
     try {
-      aiReply = await chatWithFallback({
-        history: normalizedHistory,
-        message: fencedQuestion,
-        systemInstruction,
-        generationConfig: {
-          maxOutputTokens: 700,
-        },
-        timeoutMs: 25000,
-      });
+      let structuredReply = null;
+      try {
+        const toolResult = await generateStructuredToolCallWithFallback({
+          systemInstruction,
+          contents: chatContents,
+          functionDeclaration: COMPOSE_TWIN_CHAT_REPLY_TOOL,
+          generationConfig: {
+            maxOutputTokens: 700,
+          },
+          timeoutMs: 25000,
+        });
+        const validatedReply = composeTwinChatReplySchema.safeParse(toolResult.args);
+        if (validatedReply.success) {
+          structuredReply = validatedReply.data.reply;
+        }
+      } catch (toolErr) {
+        console.warn(
+          'Structured chat tool call failed, falling back to text chat:',
+          toolErr?.message || 'Unknown error'
+        );
+      }
+
+      aiReply =
+        structuredReply ||
+        (await chatWithFallback({
+          history: normalizedHistory,
+          message: fencedQuestion,
+          systemInstruction,
+          generationConfig: {
+            maxOutputTokens: 700,
+          },
+          timeoutMs: 25000,
+        }));
     } catch (aiErr) {
       console.error('Error in chatWithTwin AI call:', aiErr.message);
       if (aiErr.code === 'GEMINI_TIMEOUT' || aiErr.status === 504) {
@@ -986,6 +990,7 @@ SECURITY AND RESPONSE RULES:
       });
     }
 
+    const safeReply = redactContactPiiForPublicChat(aiReply).trim();
     const normalizedVisitorName =
       typeof req.body.visitorName === 'string' && req.body.visitorName.trim()
         ? req.body.visitorName.trim()
@@ -996,13 +1001,13 @@ SECURITY AND RESPONSE RULES:
         twinId: twin.id,
         visitorName: normalizedVisitorName,
         question: req.body.message || message,
-        aiResponse: aiReply,
+        aiResponse: safeReply,
       });
     } catch (dbErr) {
       console.error('Error saving TwinConversation to DB:', dbErr?.message || 'Unknown error');
     }
 
-    return res.status(200).json({ reply: aiReply });
+    return res.status(200).json({ reply: safeReply });
   } catch (error) {
     console.error('Error in chatWithTwin:', error?.message || 'Unknown error');
     const errMsg = 'Failed to process AI chat with twin';
