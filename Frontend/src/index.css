@@ -774,6 +774,7 @@
 }
 
 @keyframes dtMiniWavePulse {
+
   0%,
   100% {
     transform: scaleY(0.45);

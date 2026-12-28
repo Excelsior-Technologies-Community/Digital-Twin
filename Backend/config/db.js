@@ -20,6 +20,9 @@ const sequelize = new Sequelize(
     dialectOptions: {
       charset: 'utf8mb4',
       connectTimeout: 10000,
+      ...(process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
+        ? { allowPublicKeyRetrieval: true }
+        : {}),
     },
     define: {
       charset: 'utf8mb4',
