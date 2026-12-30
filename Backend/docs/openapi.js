@@ -46,6 +46,11 @@ const openApiSpec = {
       description:
         'Zero-login STAR-grounded recruiter chat and owner-authorized inquiry analytics.',
     },
+    {
+      name: 'A2A Protocol',
+      description:
+        'Agent-to-Agent (A2A v0.3.0) ES256-signed Agent Card discovery, EC P-256 JWKS, JSON-RPC 2.0 execution, real-time SSE streaming, and owner task telemetry.',
+    },
   ],
   components: {
     securitySchemes: {
@@ -282,6 +287,196 @@ const openApiSpec = {
           question: { type: 'string' },
           aiResponse: { type: 'string', nullable: true },
           createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      A2AAgentSkill: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', example: 'technical-interview' },
+          name: { type: 'string', example: 'Technical Interview' },
+          description: { type: 'string' },
+          tags: {
+            type: 'array',
+            items: { type: 'string' },
+          },
+          examples: {
+            type: 'array',
+            items: { type: 'string' },
+          },
+        },
+      },
+      A2AAgentCard: {
+        type: 'object',
+        description:
+          'Canonical A2A v0.3.0 Agent Card signed with a detached ES256 JWS in signatures[0].',
+        properties: {
+          protocolVersion: { type: 'string', example: '0.3.0' },
+          version: { type: 'string', example: '1.0.0' },
+          name: { type: 'string', example: 'Digital Twin Directory Agent' },
+          description: { type: 'string' },
+          url: { type: 'string', example: 'http://localhost:3000/a2a' },
+          documentationUrl: { type: 'string', example: 'http://localhost:3000/how-it-works' },
+          preferredTransport: { type: 'string', example: 'JSONRPC' },
+          defaultInputModes: {
+            type: 'array',
+            items: { type: 'string' },
+            example: ['text/plain', 'application/json'],
+          },
+          defaultOutputModes: {
+            type: 'array',
+            items: { type: 'string' },
+            example: ['text/plain', 'application/json'],
+          },
+          capabilities: {
+            type: 'object',
+            properties: {
+              streaming: { type: 'boolean', example: true },
+              pushNotifications: { type: 'boolean', example: false },
+              stateTransitionHistory: { type: 'boolean', example: true },
+            },
+          },
+          skills: {
+            type: 'array',
+            items: { $ref: '#/components/schemas/A2AAgentSkill' },
+          },
+          extensions: {
+            type: 'object',
+            additionalProperties: true,
+          },
+          signatures: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['protected', 'signature'],
+              properties: {
+                protected: { type: 'string' },
+                signature: { type: 'string' },
+              },
+            },
+          },
+        },
+      },
+      A2AJwksResponse: {
+        type: 'object',
+        required: ['keys'],
+        properties: {
+          keys: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['kty', 'crv', 'x', 'y', 'alg', 'use', 'kid'],
+              properties: {
+                kty: { type: 'string', example: 'EC' },
+                crv: { type: 'string', example: 'P-256' },
+                x: { type: 'string' },
+                y: { type: 'string' },
+                alg: { type: 'string', example: 'ES256' },
+                use: { type: 'string', example: 'sig' },
+                kid: { type: 'string', example: 'dt-a2a-2ee16416d891' },
+              },
+            },
+          },
+        },
+      },
+      A2AJsonRpcRequest: {
+        type: 'object',
+        required: ['jsonrpc', 'id', 'method', 'params'],
+        properties: {
+          jsonrpc: { type: 'string', enum: ['2.0'], example: '2.0' },
+          id: {
+            oneOf: [
+              { type: 'string', maxLength: 128 },
+              { type: 'number' },
+            ],
+            example: 'req-1',
+          },
+          method: {
+            type: 'string',
+            enum: ['message/send', 'message/stream', 'tasks/get', 'tasks/cancel'],
+            example: 'message/send',
+          },
+          params: {
+            type: 'object',
+            additionalProperties: true,
+            example: {
+              message: {
+                role: 'user',
+                parts: [
+                  {
+                    kind: 'text',
+                    text: 'Verify candidate credentials and core skills.',
+                  },
+                ],
+              },
+              metadata: {
+                skillId: 'credential-verification',
+                callerAgentName: 'Recruiter Agent',
+              },
+            },
+          },
+        },
+      },
+      A2AJsonRpcSuccess: {
+        type: 'object',
+        required: ['jsonrpc', 'id', 'result'],
+        properties: {
+          jsonrpc: { type: 'string', enum: ['2.0'], example: '2.0' },
+          id: {
+            oneOf: [{ type: 'string' }, { type: 'number' }],
+            example: 'req-1',
+          },
+          result: {
+            type: 'object',
+            additionalProperties: true,
+          },
+        },
+      },
+      A2AJsonRpcError: {
+        type: 'object',
+        required: ['jsonrpc', 'id', 'error'],
+        properties: {
+          jsonrpc: { type: 'string', enum: ['2.0'], example: '2.0' },
+          id: {
+            oneOf: [{ type: 'string' }, { type: 'number' }, { type: 'null' }],
+            nullable: true,
+          },
+          error: {
+            type: 'object',
+            required: ['code', 'message'],
+            properties: {
+              code: {
+                type: 'integer',
+                description:
+                  'Standard JSON-RPC codes (-32700, -32600, -32601, -32602, -32603) and A2A codes (-32001 task/twin not found or paused, -32002 task not cancelable, -32029 rate limit or daily shared quota exceeded).',
+                example: -32001,
+              },
+              message: { type: 'string', example: 'A2A task not found for this Digital Twin.' },
+              data: { type: 'object', additionalProperties: true },
+            },
+          },
+        },
+      },
+      A2ATaskSummary: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          contextId: { type: 'string' },
+          skillId: {
+            type: 'string',
+            enum: ['technical-interview', 'role-fit-evaluation', 'credential-verification'],
+          },
+          callerAgentName: { type: 'string', example: 'Acme Recruiter Agent' },
+          state: {
+            type: 'string',
+            enum: ['submitted', 'working', 'input-required', 'completed', 'failed', 'canceled'],
+          },
+          metadata: { type: 'object', additionalProperties: true },
+          artifacts: {
+            type: 'array',
+            items: { type: 'object', additionalProperties: true },
+          },
+          createdAt: { type: 'string', format: 'date-time' },
+          updatedAt: { type: 'string', format: 'date-time' },
         },
       },
     },
@@ -1414,6 +1609,258 @@ const openApiSpec = {
             },
           },
           400: { $ref: '#/components/responses/BadRequest' },
+          401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Forbidden' },
+          404: { $ref: '#/components/responses/NotFound' },
+          429: { $ref: '#/components/responses/RateLimited' },
+        },
+      },
+    },
+    '/.well-known/agent-card.json': {
+      get: {
+        tags: ['A2A Protocol'],
+        summary: 'Retrieve platform directory signed A2A Agent Card',
+        description:
+          'Returns the ES256-signed platform directory Agent Card (alias: /.well-known/agent.json). Rate-limited by a2aDiscoveryLimiter (120 requests / min per IP).',
+        responses: {
+          200: {
+            description: 'Signed platform directory Agent Card.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AAgentCard' },
+              },
+            },
+          },
+          429: { $ref: '#/components/responses/RateLimited' },
+        },
+      },
+    },
+    '/.well-known/jwks.json': {
+      get: {
+        tags: ['A2A Protocol'],
+        summary: 'Retrieve public ES256 JWK Set',
+        description:
+          'Publishes the active EC P-256 public key (use: sig, alg: ES256) for detached JWS verification of Agent Cards.',
+        responses: {
+          200: {
+            description: 'Public JSON Web Key Set.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AJwksResponse' },
+              },
+            },
+          },
+          429: { $ref: '#/components/responses/RateLimited' },
+        },
+      },
+    },
+    '/a2a/{slug}/.well-known/agent-card.json': {
+      get: {
+        tags: ['A2A Protocol'],
+        summary: 'Retrieve per-twin signed A2A Agent Card',
+        description:
+          'Returns a PII-free, ES256-signed Agent Card advertising technical-interview, role-fit-evaluation, and credential-verification skills (alias: /a2a/{slug}/.well-known/agent.json). Rate-limited by a2aDiscoveryLimiter.',
+        parameters: [
+          {
+            name: 'slug',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', pattern: '^[a-z0-9-]{1,120}$' },
+            example: 'aniket-desai-09b2d4',
+          },
+        ],
+        responses: {
+          200: {
+            description: 'Signed candidate Digital Twin Agent Card.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AAgentCard' },
+              },
+            },
+          },
+          400: { $ref: '#/components/responses/BadRequest' },
+          403: { $ref: '#/components/responses/TwinPaused' },
+          404: { $ref: '#/components/responses/NotFound' },
+          429: { $ref: '#/components/responses/RateLimited' },
+        },
+      },
+    },
+    '/a2a': {
+      post: {
+        tags: ['A2A Protocol'],
+        summary: 'Platform discovery JSON-RPC 2.0 endpoint',
+        description:
+          'Supports message/send and message/stream (SSE) for discovering active, indexable Digital Twin candidates (skillId: discover-candidates). Rate-limited by a2aRpcLimiter (30 requests / 5 min per IP returning JSON-RPC -32029). Unsupported HTTP methods return 405.',
+        parameters: [
+          {
+            name: 'A2A-Version',
+            in: 'header',
+            required: false,
+            schema: { type: 'string', example: '0.3.0' },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/A2AJsonRpcRequest' },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description:
+              'JSON-RPC 2.0 result or error object for message/send, or text/event-stream frames (status-update, artifact-update) for message/stream.',
+            content: {
+              'application/json': {
+                schema: {
+                  oneOf: [
+                    { $ref: '#/components/schemas/A2AJsonRpcSuccess' },
+                    { $ref: '#/components/schemas/A2AJsonRpcError' },
+                  ],
+                },
+              },
+              'text/event-stream': {
+                schema: { type: 'string' },
+              },
+            },
+          },
+          400: {
+            description: 'Invalid JSON-RPC 2.0 request envelope (-32600).',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AJsonRpcError' },
+              },
+            },
+          },
+          405: {
+            description: 'Unsupported HTTP verb (-32000). Use POST.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AJsonRpcError' },
+              },
+            },
+          },
+          429: {
+            description: 'A2A RPC rate limit exceeded (JSON-RPC code -32029).',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AJsonRpcError' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/a2a/{slug}': {
+      post: {
+        tags: ['A2A Protocol'],
+        summary: 'Per-twin A2A JSON-RPC 2.0 execution and SSE streaming endpoint',
+        description:
+          'Supports message/send, message/stream (SSE), tasks/get, and tasks/cancel scoped strictly to the specified twin slug. Skills: credential-verification (deterministic), technical-interview (grounded Gemini), and role-fit-evaluation (structured JSON scorecard). Enforces shared 120 req / 24h quota across TwinConversation + A2ATask and a2aRpcLimiter (30 req / 5 min / IP). Key JSON-RPC error codes: -32001 (task or twin not found/paused), -32002 (task not cancelable in terminal state), -32029 (rate limit or daily quota exceeded).',
+        parameters: [
+          {
+            name: 'slug',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', pattern: '^[a-z0-9-]{1,120}$' },
+            example: 'aniket-desai-09b2d4',
+          },
+          {
+            name: 'A2A-Version',
+            in: 'header',
+            required: false,
+            schema: { type: 'string', example: '0.3.0' },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/A2AJsonRpcRequest' },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description:
+              'JSON-RPC 2.0 task result or protocol error (-32001, -32002, -32601, -32602, -32603), or progressive text/event-stream frames (submitted, working, artifact-update, completed/failed) for message/stream.',
+            content: {
+              'application/json': {
+                schema: {
+                  oneOf: [
+                    { $ref: '#/components/schemas/A2AJsonRpcSuccess' },
+                    { $ref: '#/components/schemas/A2AJsonRpcError' },
+                  ],
+                },
+              },
+              'text/event-stream': {
+                schema: { type: 'string' },
+              },
+            },
+          },
+          400: {
+            description: 'Invalid JSON-RPC 2.0 request envelope (-32600).',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AJsonRpcError' },
+              },
+            },
+          },
+          405: {
+            description: 'Unsupported HTTP verb (-32000). Use POST.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AJsonRpcError' },
+              },
+            },
+          },
+          429: {
+            description: 'A2A RPC rate limit or shared 24h per-twin quota exceeded (JSON-RPC code -32029).',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/A2AJsonRpcError' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/api/twins/{slug}/a2a-tasks': {
+      get: {
+        tags: ['A2A Protocol'],
+        summary: 'Retrieve recent A2A task telemetry for a twin owner',
+        description:
+          'Returns the latest 25 persisted A2ATasks rows strictly scoped to the specified Digital Twin slug. Requires matching authenticated owner session (HttpOnly cookie / BearerAuth) or valid EditTokenAuth (x-edit-token). Rate-limited by standardReadLimiter (120 requests / min per IP).',
+        security: [{ BearerAuth: [] }, { EditTokenAuth: [] }],
+        parameters: [
+          {
+            name: 'slug',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', maxLength: 160 },
+            example: 'aniket-desai-09b2d4',
+          },
+        ],
+        responses: {
+          200: {
+            description: 'Latest 25 A2A tasks for the authorized twin.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'tasks'],
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    tasks: {
+                      type: 'array',
+                      items: { $ref: '#/components/schemas/A2ATaskSummary' },
+                    },
+                  },
+                },
+              },
+            },
+          },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },

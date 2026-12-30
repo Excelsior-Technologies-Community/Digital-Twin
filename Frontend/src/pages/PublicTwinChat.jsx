@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import ThemeToggle from '../components/ThemeToggle';
@@ -26,8 +26,15 @@ import {
   Pause,
   Play,
   User,
+  ShieldCheck,
+  Bot,
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+
+const AgentCardModal = React.lazy(() => import('../components/a2a/AgentCardModal'));
+const RecruiterAgentSimulatorModal = React.lazy(
+  () => import('../components/a2a/RecruiterAgentSimulatorModal')
+);
 
 const VISITOR_NAME_STORAGE_KEY = 'digitalTwinVisitorName';
 
@@ -374,6 +381,8 @@ export default function PublicTwinChat() {
   const [chatCooldownSeconds, setChatCooldownSeconds] = useState(0);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [isCredentialsOpen, setIsCredentialsOpen] = useState(false);
+  const [isA2ACardOpen, setIsA2ACardOpen] = useState(false);
+  const [isA2ASimulatorOpen, setIsA2ASimulatorOpen] = useState(false);
 
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
@@ -932,18 +941,44 @@ export default function PublicTwinChat() {
                 className="min-w-[44px] h-[44px] md:h-[36px] sm:w-44 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none shrink-0"
               />
             ) : !twinError && twinData ? (
-              <button
-                type="button"
-                onClick={() => setIsCredentialsOpen(true)}
-                aria-label="View Verified Credentials"
-                aria-expanded={isCredentialsOpen}
-                aria-controls="verified-credentials-drawer"
-                className="shrink-0 min-w-[44px] min-h-[44px] md:min-h-[36px] px-2.5 min-[400px]:px-3 sm:px-3.5 sm:py-1.5 bg-[#EEF0F8] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#1B2032] dark:hover:bg-[#232940] dark:hover:border-[#323A54] dark:text-[#8DB9F0] dark:border-[#23293D] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
-              >
-                <FileCheck2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden min-[400px]:inline sm:hidden">Docs</span>
-                <span className="hidden sm:inline">View Verified Credentials</span>
-              </button>
+              <>
+                {!isTwinPaused && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setIsA2ACardOpen(true)}
+                      aria-label="Inspect A2A Agent Card"
+                      title="A2A Agent Card"
+                      className="shrink-0 min-w-[40px] min-h-[40px] md:min-h-[36px] px-2.5 lg:px-3 lg:py-1.5 bg-white hover:bg-[#EEF0F8] hover:border-[#CFD4E6] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#131724] dark:hover:bg-[#1B2032] dark:hover:border-[#323A54] dark:text-[#8DB9F0] dark:border-[#23293D] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                    >
+                      <ShieldCheck className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="hidden lg:inline">A2A Card</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsA2ASimulatorOpen(true)}
+                      aria-label="Simulate Recruiter Agent"
+                      title="Simulate Recruiter Agent"
+                      className="shrink-0 min-w-[40px] min-h-[40px] md:min-h-[36px] px-2.5 lg:px-3 lg:py-1.5 bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                    >
+                      <Bot className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="hidden lg:inline">Simulate Agent</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsCredentialsOpen(true)}
+                  aria-label="View Verified Credentials"
+                  aria-expanded={isCredentialsOpen}
+                  aria-controls="verified-credentials-drawer"
+                  className="shrink-0 min-w-[44px] min-h-[44px] md:min-h-[36px] px-2.5 min-[400px]:px-3 sm:px-3.5 sm:py-1.5 bg-[#EEF0F8] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#1B2032] dark:hover:bg-[#232940] dark:hover:border-[#323A54] dark:text-[#8DB9F0] dark:border-[#23293D] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                >
+                  <FileCheck2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="hidden min-[400px]:inline sm:hidden">Docs</span>
+                  <span className="hidden sm:inline">View Verified Credentials</span>
+                </button>
+              </>
             ) : null}
             <div className="shrink-0">
               <ThemeToggle />
@@ -1642,6 +1677,28 @@ export default function PublicTwinChat() {
           </div>
         )}
       </AnimatePresence>
+
+      {(isA2ACardOpen || isA2ASimulatorOpen) && !twinError && twinData && !isTwinPaused && (
+        <Suspense fallback={null}>
+          {isA2ACardOpen && (
+            <AgentCardModal
+              isOpen={isA2ACardOpen}
+              onClose={() => setIsA2ACardOpen(false)}
+              slug={twinData?.publicSlug || slug}
+              twinName={twinData?.name}
+              onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
+            />
+          )}
+          {isA2ASimulatorOpen && (
+            <RecruiterAgentSimulatorModal
+              isOpen={isA2ASimulatorOpen}
+              onClose={() => setIsA2ASimulatorOpen(false)}
+              slug={twinData?.publicSlug || slug}
+              twinName={twinData?.name}
+            />
+          )}
+        </Suspense>
+      )}
     </div>
   );
 }

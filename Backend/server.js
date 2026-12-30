@@ -10,15 +10,18 @@ const { ensureSchemaColumns, ensureDatabaseIndexes } = require('./utils/ensureIn
 const twinRoutes = require('./routes/twinRoutes');
 const authRoutes = require('./routes/authRoutes');
 const mcpRoutes = require('./routes/mcpRoutes');
+const a2aWellKnownRoutes = require('./routes/a2aWellKnownRoutes');
+const a2aRoutes = require('./routes/a2aRoutes');
 const { getSitemapXml } = require('./controllers/seoController');
 const { createCsrfOriginGuard } = require('./middlewares/csrfOriginGuard');
-const { mcpRequestLimiter } = require('./middlewares/rateLimiters');
+const { mcpRequestLimiter, a2aDiscoveryLimiter } = require('./middlewares/rateLimiters');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorMiddleware');
 require('./models/User');
 require('./models/OtpVerification');
 require('./models/UserLoginLog');
 require('./models/Twin');
 require('./models/TwinConversation');
+require('./models/A2ATask');
 
 const app = express();
 
@@ -97,6 +100,8 @@ app.use(
       'mcp-session-id',
       'Last-Event-ID',
       'mcp-protocol-version',
+      'A2A-Version',
+      'A2A-Extensions',
     ],
     exposedHeaders: [
       'RateLimit',
@@ -106,6 +111,8 @@ app.use(
       'RateLimit-Reset',
       'Retry-After',
       'mcp-session-id',
+      'A2A-Version',
+      'A2A-Extensions',
     ],
   })
 );
@@ -162,6 +169,8 @@ app.use(
 );
 app.get('/sitemap.xml', getSitemapXml);
 app.use('/mcp', mcpRequestLimiter, mcpRoutes);
+app.use('/.well-known', a2aDiscoveryLimiter, a2aWellKnownRoutes);
+app.use('/a2a', a2aRoutes);
 
 const shouldExposeApiDocs =
   process.env.NODE_ENV !== 'production' || process.env.ENABLE_API_DOCS === 'true';

@@ -83,9 +83,27 @@ const resolveCookieSameSite = () => {
   return ALLOWED_SAME_SITE.has(raw) ? raw : 'lax';
 };
 
+const resolveCookieSecure = (sameSite) => {
+  if (sameSite === 'none') {
+    return true;
+  }
+  const raw = String(process.env.COOKIE_SECURE || '').trim().toLowerCase();
+  if (raw === 'true') {
+    return true;
+  }
+  if (raw === 'false') {
+    return false;
+  }
+  const frontendUrl = String(process.env.FRONTEND_URL || '').trim().toLowerCase();
+  if (frontendUrl) {
+    return frontendUrl.startsWith('https://');
+  }
+  return process.env.NODE_ENV === 'production';
+};
+
 const getAuthCookieOptions = () => {
   const sameSite = resolveCookieSameSite();
-  const secure = process.env.NODE_ENV === 'production' || sameSite === 'none';
+  const secure = resolveCookieSecure(sameSite);
   return {
     httpOnly: true,
     secure,

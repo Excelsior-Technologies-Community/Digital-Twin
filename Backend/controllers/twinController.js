@@ -3,6 +3,7 @@ const { Op, fn, col, where } = require('sequelize');
 const Twin = require('../models/Twin');
 const User = require('../models/User');
 const TwinConversation = require('../models/TwinConversation');
+const A2ATask = require('../models/A2ATask');
 const twinCache = require('../utils/twinCache');
 const { signEditToken, verifyEditToken } = require('../utils/editToken');
 const { clearSitemapCache } = require('./seoController');
@@ -1333,6 +1334,111 @@ const deleteMyTwin = async (req, res, next) => {
   }
 };
 
+const getTwinA2ATasks = async (req, res, next) => {
+  try {
+    const { slug } = req.params;
+
+    const twin = await Twin.findOne({
+      where: { publicSlug: slug },
+      attributes: ['id', 'userId', 'resumeId', 'publicSlug'],
+    });
+
+    if (!twin) {
+      return res.status(404).json({
+        success: false,
+        message: 'Digital Twin not found.',
+        error: 'Digital Twin not found.',
+      });
+    }
+
+    const ownerTokenVersionCache = new Map();
+    const authorized = await isAuthorizedTwinViewer(req, twin, ownerTokenVersionCache);
+
+    if (!authorized) {
+      const candidateTokens = extractCandidateTokens(req);
+      let hasActiveEditToken = false;
+      for (const token of candidateTokens) {
+        try {
+          const decoded = verifyEditToken(token);
+          if (decoded.ownerTokenVersion !== undefined && twin.userId) {
+            const ownerTv = await resolveOwnerTokenVersion(
+              twin.userId,
+              ownerTokenVersionCache
+            );
+            if (ownerTv === null || Number(decoded.ownerTokenVersion) !== Number(ownerTv)) {
+              continue;
+            }
+          }
+          hasActiveEditToken = true;
+          break;
+        } catch {
+          continue;
+        }
+      }
+
+      if (!req.user?.id && !hasActiveEditToken) {
+        logSecurityEvent({
+          event: 'a2a_tasks_access_denied',
+          code: 'UNAUTHORIZED',
+          ip: req.ip,
+          method: req.method,
+          path: '/api/twins/:slug/a2a-tasks',
+          slug: twin.publicSlug,
+          reason: 'a2a_tasks_auth_required',
+        });
+        const unauthMsg = 'Authentication or valid edit token is required to view A2A tasks.';
+        return res.status(401).json({
+          success: false,
+          message: unauthMsg,
+          error: unauthMsg,
+        });
+      }
+
+      logSecurityEvent({
+        event: 'a2a_tasks_access_denied',
+        code: 'BOLA_FORBIDDEN',
+        ip: req.ip,
+        method: req.method,
+        path: '/api/twins/:slug/a2a-tasks',
+        userId: req.user?.id,
+        slug: twin.publicSlug,
+        reason: 'a2a_tasks_forbidden',
+      });
+      const forbiddenMsg = 'You are not authorized to view A2A tasks for this twin.';
+      return res.status(403).json({
+        success: false,
+        message: forbiddenMsg,
+        error: forbiddenMsg,
+      });
+    }
+
+    const tasks = await A2ATask.findAll({
+      where: { twinId: twin.id },
+      attributes: [
+        'id',
+        'contextId',
+        'skillId',
+        'callerAgentName',
+        'state',
+        'metadata',
+        'artifacts',
+        'createdAt',
+        'updatedAt',
+      ],
+      order: [['createdAt', 'DESC']],
+      limit: 25,
+    });
+
+    return res.status(200).json({
+      success: true,
+      tasks,
+    });
+  } catch (error) {
+    console.error('Error in getTwinA2ATasks:', error?.message || 'Unknown error');
+    return next(error);
+  }
+};
+
 module.exports = {
   buildGroundedCandidateContext,
   createTwin,
@@ -1340,6 +1446,7 @@ module.exports = {
   updateTwinBySlug,
   chatWithTwin,
   getTwinAnalytics,
+  getTwinA2ATasks,
   getMyTwins,
   issueOwnerTwinEditToken,
   updateMyTwinStatus,

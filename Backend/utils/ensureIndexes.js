@@ -4,6 +4,7 @@ const OtpVerification = require('../models/OtpVerification');
 const UserLoginLog = require('../models/UserLoginLog');
 const Twin = require('../models/Twin');
 const TwinConversation = require('../models/TwinConversation');
+const A2ATask = require('../models/A2ATask');
 
 const extractTableName = (entry) => {
   if (typeof entry === 'string') {
@@ -330,12 +331,13 @@ const ensureDatabaseIndexes = async (sequelize) => {
   await ensureSchemaColumns(sequelize);
 
   const queryInterface = sequelize.getQueryInterface();
-  const [usersTable, otpTable, loginLogsTable, twinsTable, conversationsTable] = await Promise.all([
+  const [usersTable, otpTable, loginLogsTable, twinsTable, conversationsTable, a2aTasksTable] = await Promise.all([
     resolveActualTableName(queryInterface, User.getTableName()),
     resolveActualTableName(queryInterface, OtpVerification.getTableName()),
     resolveActualTableName(queryInterface, UserLoginLog.getTableName()),
     resolveActualTableName(queryInterface, Twin.getTableName()),
     resolveActualTableName(queryInterface, TwinConversation.getTableName()),
+    resolveActualTableName(queryInterface, A2ATask.getTableName()),
   ]);
 
   await ensureUsersGoogleIndex(sequelize, usersTable);
@@ -392,6 +394,21 @@ const ensureDatabaseIndexes = async (sequelize) => {
       tableName: conversationsTable,
       name: 'idx_twin_conversations_twin_created',
       fields: ['twinId', 'createdAt'],
+    },
+    a2aTasksTable && {
+      tableName: a2aTasksTable,
+      name: 'idx_a2a_tasks_twin_created',
+      fields: ['twinId', 'createdAt'],
+    },
+    a2aTasksTable && {
+      tableName: a2aTasksTable,
+      name: 'idx_a2a_tasks_context',
+      fields: ['contextId'],
+    },
+    a2aTasksTable && {
+      tableName: a2aTasksTable,
+      name: 'idx_a2a_tasks_slug_created',
+      fields: ['publicSlug', 'createdAt'],
     },
   ].filter(Boolean);
 

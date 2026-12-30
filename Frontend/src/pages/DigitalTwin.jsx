@@ -12,7 +12,13 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO } from '../hooks/useSEO';
 import { getRateLimitMessage, isRateLimitError } from '../utils/rateLimit';
 
+import A2AActivityPanel from '../components/a2a/A2AActivityPanel';
+
 const SkillGraph3D = React.lazy(() => import('../components/SkillGraph3D'));
+const AgentCardModal = React.lazy(() => import('../components/a2a/AgentCardModal'));
+const RecruiterAgentSimulatorModal = React.lazy(
+  () => import('../components/a2a/RecruiterAgentSimulatorModal')
+);
 
 import {
   Copy,
@@ -31,7 +37,9 @@ import {
   QrCode,
   Download,
   Search,
-  X
+  X,
+  ShieldCheck,
+  Bot
 } from 'lucide-react';
 
 const parseJsonArray = (value) => {
@@ -197,6 +205,9 @@ export default function DigitalTwin() {
   const [copied, setCopied] = useState(false);
   const [isActivityOpen, setIsActivityOpen] = useState(true);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [isA2ACardOpen, setIsA2ACardOpen] = useState(false);
+  const [isA2ASimulatorOpen, setIsA2ASimulatorOpen] = useState(false);
+  const [a2aRefreshKey, setA2aRefreshKey] = useState(0);
   const [activitySearch, setActivitySearch] = useState('');
   const [retryTick, setRetryTick] = useState(0);
   const [isUpdatingIndexable, setIsUpdatingIndexable] = useState(false);
@@ -503,6 +514,10 @@ export default function DigitalTwin() {
   };
 
   const resolvedSlug = twinProfile?.publicSlug || twinProfile?.slug;
+  const cachedA2AEditToken = useMemo(
+    () => (resolvedSlug ? safeGetStorageItem(`twinEditToken:${resolvedSlug}`) : null),
+    [resolvedSlug]
+  );
   const isTwinIndexable = Boolean(twinProfile?.isIndexable);
   const isTwinActive = twinProfile?.isActive !== false && twinProfile?.isActive !== 0;
 
@@ -892,6 +907,28 @@ export default function DigitalTwin() {
                   >
                     <QrCode className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                     <span>Share QR</span>
+                  </button>
+                )}
+
+                {resolvedSlug && (
+                  <button
+                    type="button"
+                    onClick={() => setIsA2ACardOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-[#1B2032] hover:bg-[#EEF0F8] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                    <span>A2A Card</span>
+                  </button>
+                )}
+
+                {resolvedSlug && (
+                  <button
+                    type="button"
+                    onClick={() => setIsA2ASimulatorOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-[#1B2032] hover:bg-[#EEF0F8] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+                  >
+                    <Bot className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Simulate Agent</span>
                   </button>
                 )}
 
@@ -1428,6 +1465,16 @@ export default function DigitalTwin() {
               </StaggerItem>
             </div>
 
+            {resolvedSlug && (
+              <A2AActivityPanel
+                slug={resolvedSlug}
+                editToken={cachedA2AEditToken}
+                refreshKey={a2aRefreshKey}
+                onOpenCard={() => setIsA2ACardOpen(true)}
+                onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
+              />
+            )}
+
             <section aria-label="Verified extraction dossier" className="space-y-6">
               <ScrollReveal
                 distance={18}
@@ -1802,6 +1849,29 @@ export default function DigitalTwin() {
           </AnimatePresence>,
           document.body
         )}
+
+      {(isA2ACardOpen || isA2ASimulatorOpen) && resolvedSlug && (
+        <Suspense fallback={null}>
+          {isA2ACardOpen && (
+            <AgentCardModal
+              isOpen={isA2ACardOpen}
+              onClose={() => setIsA2ACardOpen(false)}
+              slug={resolvedSlug}
+              twinName={twinProfile?.name}
+              onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
+            />
+          )}
+          {isA2ASimulatorOpen && (
+            <RecruiterAgentSimulatorModal
+              isOpen={isA2ASimulatorOpen}
+              onClose={() => setIsA2ASimulatorOpen(false)}
+              slug={resolvedSlug}
+              twinName={twinProfile?.name}
+              onSimulationComplete={() => setA2aRefreshKey((prev) => prev + 1)}
+            />
+          )}
+        </Suspense>
+      )}
     </MarketingLayout>
   );
 }

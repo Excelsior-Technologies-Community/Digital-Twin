@@ -146,6 +146,48 @@ const mcpRequestLimiter = rateLimit({
   },
 });
 
+const a2aDiscoveryLimiter = buildLimiter({
+  windowMs: 60 * 1000,
+  limit: 120,
+  code: 'A2A_RATE_LIMIT_EXCEEDED',
+  message: 'Too many A2A discovery requests. Please retry shortly.',
+});
+
+const a2aRpcLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (req, res, _next, limiterOptions) => {
+    const retryAfterSeconds = resolveRetryAfterSeconds(req, res, limiterOptions.windowMs);
+    if (!res.getHeader('Retry-After')) {
+      res.setHeader('Retry-After', String(retryAfterSeconds));
+    }
+    logSecurityEvent({
+      event: 'rate_limit_exceeded',
+      code: 'A2A_RPC_RATE_LIMIT_EXCEEDED',
+      ip: req.ip,
+      method: req.method,
+      path: req.originalUrl,
+      slug: req.params?.slug ? String(req.params.slug).trim().toLowerCase() : undefined,
+      reason: 'limit_exceeded',
+    });
+    const rpcId =
+      req.body && typeof req.body === 'object' && !Array.isArray(req.body) && req.body.id !== undefined
+        ? req.body.id
+        : null;
+    return res.status(limiterOptions.statusCode || 429).json({
+      jsonrpc: '2.0',
+      error: {
+        code: -32029,
+        message: 'Too many A2A RPC requests. Please retry shortly.',
+        data: { retryAfterSeconds },
+      },
+      id: rpcId,
+    });
+  },
+});
+
 module.exports = {
   createTwinLimiter,
   chatTwinLimiter,
@@ -156,4 +198,6 @@ module.exports = {
   authVerifyLimiter,
   authLoginLimiter,
   mcpRequestLimiter,
+  a2aDiscoveryLimiter,
+  a2aRpcLimiter,
 };

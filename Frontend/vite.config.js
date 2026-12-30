@@ -3,6 +3,18 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    proxy: {
+      '/.well-known': {
+        target: process.env.VITE_BACKEND_PROXY_TARGET || 'http://localhost:5000',
+        changeOrigin: false,
+      },
+      '/a2a': {
+        target: process.env.VITE_BACKEND_PROXY_TARGET || 'http://localhost:5000',
+        changeOrigin: false,
+      },
+    },
+  },
   build: {
     sourcemap: false,
     rolldownOptions: {
