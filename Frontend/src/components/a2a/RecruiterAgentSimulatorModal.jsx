@@ -2,16 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertCircle,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
-  Copy,
   Loader2,
   Play,
   ShieldCheck,
   Square,
-  Terminal,
   X,
 } from 'lucide-react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -52,10 +49,10 @@ const ROLE_PRESETS = [
 ];
 
 const INITIAL_STEPS = [
-  { id: 'discover', label: '1. Discover Card', status: 'pending', elapsedMs: null },
-  { id: 'verify', label: '2. Verify ES256', status: 'pending', elapsedMs: null },
-  { id: 'stream', label: '3. Stream Screening', status: 'pending', elapsedMs: null },
-  { id: 'persist', label: '4. Verify Persistence', status: 'pending', elapsedMs: null },
+  { id: 'discover', label: '1. Discover Profile', status: 'pending' },
+  { id: 'verify', label: '2. Verify Signature', status: 'pending' },
+  { id: 'stream', label: '3. Live Screening', status: 'pending' },
+  { id: 'persist', label: '4. Save Record', status: 'pending' },
 ];
 
 const createContextId = () => {
@@ -64,14 +61,6 @@ const createContextId = () => {
   }
   return `ctx-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
 };
-
-const getTimeLabel = () =>
-  new Date().toLocaleTimeString([], {
-    hour12: false,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
 
 const waitWithAbort = (ms, signal) =>
   new Promise((resolve, reject) => {
@@ -109,34 +98,25 @@ export default function RecruiterAgentSimulatorModal({
 }) {
   const modalRef = useRef(null);
   const abortRef = useRef(null);
-  const copyTimerRef = useRef(null);
-  const wireSeqRef = useRef(0);
 
   const [selectedPresetId, setSelectedPresetId] = useState(ROLE_PRESETS[0].id);
   const [interviewQuestion, setInterviewQuestion] = useState(ROLE_PRESETS[0].question);
   const [jobDescription, setJobDescription] = useState(ROLE_PRESETS[0].jobDescription);
-  const [mobileTab, setMobileTab] = useState('visual');
+  const [isJdOpen, setIsJdOpen] = useState(false);
 
   const [isRunning, setIsRunning] = useState(false);
   const [steps, setSteps] = useState(INITIAL_STEPS);
   const [runError, setRunError] = useState(null);
-  const [contextId, setContextId] = useState(null);
   const [credentialsResult, setCredentialsResult] = useState(null);
   const [interviewResult, setInterviewResult] = useState({
     statusText: '',
     answerText: '',
-    taskId: null,
   });
   const [roleFitResult, setRoleFitResult] = useState({
     statusText: '',
     scorecard: null,
-    summaryText: '',
-    taskId: null,
   });
-  const [persistenceResult, setPersistenceResult] = useState(null);
-  const [wireLog, setWireLog] = useState([]);
-  const [expandedWireIds, setExpandedWireIds] = useState({});
-  const [wireCopied, setWireCopied] = useState(false);
+  const [isRecordSaved, setIsRecordSaved] = useState(false);
 
   const handleClose = () => {
     if (abortRef.current) {
@@ -164,34 +144,15 @@ export default function RecruiterAgentSimulatorModal({
         abortRef.current.abort();
         abortRef.current = null;
       }
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = null;
-      }
     };
   }, []);
 
-  const updateStep = (stepId, nextStatus, elapsedMs = null) => {
+  const updateStep = (stepId, nextStatus) => {
     setSteps((prev) =>
       prev.map((step) =>
-        step.id === stepId
-          ? { ...step, status: nextStatus, elapsedMs: elapsedMs ?? step.elapsedMs }
-          : step
+        step.id === stepId ? { ...step, status: nextStatus } : step
       )
     );
-  };
-
-  const appendWireEntry = (direction, label, payload) => {
-    wireSeqRef.current += 1;
-    const id = `wire-${wireSeqRef.current}`;
-    const entry = {
-      id,
-      timestamp: getTimeLabel(),
-      direction,
-      label,
-      payload,
-    };
-    setWireLog((prev) => [...prev, entry]);
   };
 
   const handlePresetSelect = (preset) => {
@@ -206,31 +167,7 @@ export default function RecruiterAgentSimulatorModal({
       abortRef.current = null;
     }
     setIsRunning(false);
-    setRunError('Simulation stopped by user.');
-  };
-
-  const handleCopyWireLog = async () => {
-    if (wireLog.length === 0) return;
-    try {
-      if (!navigator?.clipboard?.writeText) {
-        throw new Error('Clipboard unavailable');
-      }
-      await navigator.clipboard.writeText(JSON.stringify(wireLog, null, 2));
-      setWireCopied(true);
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = setTimeout(() => {
-        copyTimerRef.current = null;
-        setWireCopied(false);
-      }, 1800);
-    } catch {
-      setWireCopied(false);
-    }
-  };
-
-  const toggleWireEntry = (id) => {
-    setExpandedWireIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    setRunError('Simulation stopped.');
   };
 
   const handleRunSimulation = async () => {
@@ -250,50 +187,39 @@ export default function RecruiterAgentSimulatorModal({
     abortRef.current = controller;
 
     const activeContextId = createContextId();
-    setContextId(activeContextId);
     setIsRunning(true);
     setRunError(null);
     setSteps(INITIAL_STEPS);
     setCredentialsResult(null);
-    setInterviewResult({ statusText: '', answerText: '', taskId: null });
-    setRoleFitResult({ statusText: '', scorecard: null, summaryText: '', taskId: null });
-    setPersistenceResult(null);
-    setWireLog([]);
-    setExpandedWireIds({});
+    setInterviewResult({ statusText: '', answerText: '' });
+    setRoleFitResult({ statusText: '', scorecard: null });
+    setIsRecordSaved(false);
 
     let activeStepId = 'discover';
 
     try {
       activeStepId = 'discover';
       updateStep('discover', 'active');
-      const discoverStarted = performance.now();
       const [card, jwks] = await Promise.all([
         fetchTwinAgentCard(slug, controller.signal),
         fetchJwks(controller.signal),
       ]);
-      const discoverMs = Math.max(0, Math.round(performance.now() - discoverStarted));
-      appendWireEntry('IN', `GET /a2a/${slug}/.well-known/agent-card.json (${discoverMs}ms)`, card);
-      appendWireEntry('IN', 'GET /.well-known/jwks.json', jwks);
-      updateStep('discover', 'done', discoverMs);
+      updateStep('discover', 'done');
 
       activeStepId = 'verify';
       updateStep('verify', 'active');
-      const verifyStarted = performance.now();
-      const { verification, jwks: refreshedJwks, retriedJwks } =
-        await verifyAgentCardWithJwksRefresh(card, jwks, controller.signal);
-      const verifyMs = Math.max(0, Math.round(performance.now() - verifyStarted));
-      if (retriedJwks) {
-        appendWireEntry('IN', 'GET /.well-known/jwks.json (rotated key refresh)', refreshedJwks);
-      }
-      appendWireEntry('LOCAL', `Web Crypto ES256 Verify (${verifyMs}ms)`, verification);
+      const { verification } = await verifyAgentCardWithJwksRefresh(
+        card,
+        jwks,
+        controller.signal
+      );
       if (!verification.verified && !verification.unavailable) {
         throw new Error(verification.reason || 'ES256 signature verification failed.');
       }
-      updateStep('verify', 'done', verifyMs);
+      updateStep('verify', 'done');
 
       activeStepId = 'stream';
       updateStep('stream', 'active');
-      const streamStarted = performance.now();
 
       const turn1Params = {
         message: {
@@ -311,17 +237,11 @@ export default function RecruiterAgentSimulatorModal({
           callerAgentName: 'Acme Recruiter Agent',
         },
       };
-      appendWireEntry('OUT', 'POST message/send [credential-verification]', turn1Params);
       const turn1 = await sendA2ARpc(
         slug,
         'message/send',
         turn1Params,
         controller.signal
-      );
-      appendWireEntry(
-        'IN',
-        `200 OK credential-verification (${turn1.latencyMs}ms)`,
-        turn1.rpcResponse
       );
       const turn1Data = extractArtifactPart(
         turn1.rpcResponse?.result?.artifacts,
@@ -340,36 +260,32 @@ export default function RecruiterAgentSimulatorModal({
           callerAgentName: 'Acme Recruiter Agent',
         },
       };
-      appendWireEntry('OUT', 'POST message/stream [technical-interview]', turn2Params);
       let turn2FailureReason = '';
       const turn2 = await streamA2AMessage(slug, turn2Params, {
         signal: controller.signal,
-        onFrame: (frame, meta) => {
+        onFrame: (frame) => {
           const result = frame?.result;
-          appendWireEntry(
-            'SSE',
-            `interview ${result?.kind || 'event'} ${result?.status?.state || ''} (${meta.elapsedMs}ms)`.trim(),
-            frame
-          );
           if (result?.kind === 'status-update') {
             const statusText =
               result?.status?.message?.parts?.[0]?.text ||
-              `Status: ${result?.status?.state || 'updating'}`;
+              (result?.status?.state === 'working'
+                ? 'Reviewing verified experience...'
+                : '');
             if (result?.status?.state === 'failed' && result?.status?.message?.parts?.[0]?.text) {
               turn2FailureReason = result.status.message.parts[0].text;
             }
-            setInterviewResult((prev) => ({
-              ...prev,
-              statusText,
-              taskId: result.taskId || prev.taskId,
-            }));
+            if (statusText) {
+              setInterviewResult((prev) => ({
+                ...prev,
+                statusText,
+              }));
+            }
           } else if (result?.kind === 'artifact-update') {
             const textPart = extractArtifactPart([result.artifact], 'text');
-            setInterviewResult((prev) => ({
-              ...prev,
+            setInterviewResult({
+              statusText: 'Completed',
               answerText: textPart?.text || '',
-              taskId: result.taskId || prev.taskId,
-            }));
+            });
           }
         },
       });
@@ -396,38 +312,32 @@ export default function RecruiterAgentSimulatorModal({
           jobDescription: trimmedJd,
         },
       };
-      appendWireEntry('OUT', 'POST message/stream [role-fit-evaluation]', turn3Params);
       let turn3FailureReason = '';
       const turn3 = await streamA2AMessage(slug, turn3Params, {
         signal: controller.signal,
-        onFrame: (frame, meta) => {
+        onFrame: (frame) => {
           const result = frame?.result;
-          appendWireEntry(
-            'SSE',
-            `role-fit ${result?.kind || 'event'} ${result?.status?.state || ''} (${meta.elapsedMs}ms)`.trim(),
-            frame
-          );
           if (result?.kind === 'status-update') {
             const statusText =
               result?.status?.message?.parts?.[0]?.text ||
-              `Status: ${result?.status?.state || 'updating'}`;
+              (result?.status?.state === 'working'
+                ? 'Scoring alignment against role requirements...'
+                : '');
             if (result?.status?.state === 'failed' && result?.status?.message?.parts?.[0]?.text) {
               turn3FailureReason = result.status.message.parts[0].text;
             }
-            setRoleFitResult((prev) => ({
-              ...prev,
-              statusText,
-              taskId: result.taskId || prev.taskId,
-            }));
+            if (statusText) {
+              setRoleFitResult((prev) => ({
+                ...prev,
+                statusText,
+              }));
+            }
           } else if (result?.kind === 'artifact-update') {
-            const textPart = extractArtifactPart([result.artifact], 'text');
             const dataPart = extractArtifactPart([result.artifact], 'data');
-            setRoleFitResult((prev) => ({
-              ...prev,
-              summaryText: textPart?.text || '',
+            setRoleFitResult({
+              statusText: 'Completed',
               scorecard: dataPart?.data || null,
-              taskId: result.taskId || prev.taskId,
-            }));
+            });
           }
         },
       });
@@ -435,43 +345,27 @@ export default function RecruiterAgentSimulatorModal({
         throw new Error(turn3FailureReason || 'Role-fit evaluation stream failed on backend.');
       }
       if (!turn3.finalTaskId) {
-        throw new Error('Role-fit evaluation did not return a persisted task ID.');
+        throw new Error('Role-fit evaluation did not return a saved task record.');
       }
-      const streamMs = Math.max(0, Math.round(performance.now() - streamStarted));
-      updateStep('stream', 'done', streamMs);
+      updateStep('stream', 'done');
 
       activeStepId = 'persist';
       updateStep('persist', 'active');
-      const getParams = { id: turn3.finalTaskId, historyLength: 10 };
-      appendWireEntry('OUT', 'POST tasks/get', getParams);
-      const persisted = await sendA2ARpc(
+      await sendA2ARpc(
         slug,
         'tasks/get',
-        getParams,
+        { id: turn3.finalTaskId, historyLength: 10 },
         controller.signal
       );
-      appendWireEntry(
-        'IN',
-        `200 OK tasks/get (${persisted.latencyMs}ms)`,
-        persisted.rpcResponse
-      );
-      const taskRecord = persisted.rpcResponse?.result;
-      setPersistenceResult({
-        id: taskRecord?.id || turn3.finalTaskId,
-        state: taskRecord?.status?.state || 'unknown',
-        historyCount: Array.isArray(taskRecord?.history) ? taskRecord.history.length : 0,
-        latencyMs: persisted.latencyMs,
-      });
-      updateStep('persist', 'done', persisted.latencyMs);
+      setIsRecordSaved(true);
+      updateStep('persist', 'done');
       onSimulationComplete?.();
     } catch (err) {
       if (controller.signal.aborted || err?.name === 'AbortError') {
         return;
       }
       updateStep(activeStepId, 'error');
-      const message = err?.message || 'A2A handshake simulation failed.';
-      setRunError(message);
-      appendWireEntry('ERR', message, err?.rpcResponse || { message });
+      setRunError(err?.message || 'A2A handshake simulation failed.');
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
@@ -499,6 +393,10 @@ export default function RecruiterAgentSimulatorModal({
         ? 'a2a-gauge-arc a2a-gauge-arc--warn'
         : 'a2a-gauge-arc';
 
+  const hasResults = Boolean(
+    credentialsResult || interviewResult.statusText || roleFitResult.statusText || isRunning
+  );
+
   return createPortal(
     <div
       className="a2a-backdrop"
@@ -517,7 +415,7 @@ export default function RecruiterAgentSimulatorModal({
         <div className="a2a-modal-header">
           <div className="min-w-0 space-y-1">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
-              Autonomous Screening Simulator
+              Autonomous Screening
             </span>
             <h2
               id="a2a-sim-modal-title"
@@ -530,15 +428,15 @@ export default function RecruiterAgentSimulatorModal({
             type="button"
             onClick={handleClose}
             aria-label="Close Recruiter Agent Simulator"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#A3A9C2] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors shrink-0 cursor-pointer"
+            className="a2a-icon-close shrink-0"
           >
             <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="a2a-modal-body flex flex-col gap-3.5 overflow-y-auto">
-          <div className="a2a-surface p-3.5 space-y-3 shrink-0">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="a2a-modal-body space-y-5">
+          <div className="a2a-surface p-4 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 {ROLE_PRESETS.map((preset) => (
                   <button
@@ -561,17 +459,17 @@ export default function RecruiterAgentSimulatorModal({
                   <button
                     type="button"
                     onClick={handleStopSimulation}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+                    className="a2a-btn a2a-btn--danger"
                   >
                     <Square className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Stop Simulation</span>
+                    <span>Stop</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={handleRunSimulation}
                     disabled={!slug}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    className="a2a-btn a2a-btn--primary"
                   >
                     <Play className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>Run Live A2A Handshake</span>
@@ -580,38 +478,58 @@ export default function RecruiterAgentSimulatorModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <label className="block space-y-1 min-w-0">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] block">
-                  Technical Interview Question
-                </span>
+            <div className="space-y-2.5">
+              <label className="block space-y-1.5 min-w-0">
+                <span className="a2a-section-label">Technical Interview Question</span>
                 <input
                   type="text"
                   value={interviewQuestion}
                   onChange={(e) => setInterviewQuestion(e.target.value)}
                   disabled={isRunning}
                   maxLength={1000}
-                  className="dt-input-sunlight w-full min-h-[38px] rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] px-3 py-2 text-xs text-[#111322] dark:text-[#F4F6FB]"
+                  className="dt-input-sunlight w-full min-h-[40px] rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] px-3.5 py-2 text-xs sm:text-[13px] text-[#111322] dark:text-[#F4F6FB]"
                 />
               </label>
 
-              <label className="block space-y-1 min-w-0">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] block">
-                  Target Job Description
-                </span>
-                <textarea
-                  rows={2}
-                  value={jobDescription}
-                  onChange={(e) => setJobDescription(e.target.value)}
-                  disabled={isRunning}
-                  maxLength={4000}
-                  className="dt-input-sunlight w-full rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] px-3 py-2 text-xs text-[#111322] dark:text-[#F4F6FB] resize-none"
-                />
-              </label>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setIsJdOpen((prev) => !prev)}
+                  aria-expanded={isJdOpen}
+                  aria-controls="a2a-custom-jd-panel"
+                  className="a2a-inline-toggle"
+                >
+                  {isJdOpen ? (
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                  <span>{isJdOpen ? 'Hide job description' : 'Customize job description'}</span>
+                </button>
+
+                <div
+                  id="a2a-custom-jd-panel"
+                  className={`a2a-collapse ${isJdOpen ? 'a2a-collapse--open' : ''}`}
+                >
+                  <div className="a2a-collapse-inner">
+                    <label className="block space-y-1.5 pt-2.5 min-w-0">
+                      <span className="a2a-section-label">Target Job Description</span>
+                      <textarea
+                        rows={3}
+                        value={jobDescription}
+                        onChange={(e) => setJobDescription(e.target.value)}
+                        disabled={isRunning}
+                        maxLength={4000}
+                        className="dt-input-sunlight w-full rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] px-3.5 py-2 text-xs sm:text-[13px] text-[#111322] dark:text-[#F4F6FB] resize-y"
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="a2a-stepper shrink-0">
+          <div className="a2a-stepper">
             {steps.map((step) => (
               <div
                 key={step.id}
@@ -626,26 +544,21 @@ export default function RecruiterAgentSimulatorModal({
                 }`}
               >
                 {step.status === 'active' ? (
-                  <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
+                  <Loader2 className="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
                 ) : step.status === 'done' ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 ) : step.status === 'error' ? (
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <span className="w-3.5 h-3.5 rounded-full border border-current shrink-0 opacity-60" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-full border border-current shrink-0 opacity-55" aria-hidden="true" />
                 )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold truncate">{step.label}</p>
-                  {step.elapsedMs !== null && (
-                    <p className="font-mono text-[10px] opacity-80">{step.elapsedMs}ms</p>
-                  )}
-                </div>
+                <p className="text-xs font-semibold truncate">{step.label}</p>
               </div>
             ))}
           </div>
 
           {runError && (
-            <div className="a2a-trust-banner a2a-trust-banner--warning shrink-0">
+            <div className="a2a-trust-banner a2a-trust-banner--warning">
               <div className="flex items-center gap-2 text-xs font-medium">
                 <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{runError}</span>
@@ -653,327 +566,258 @@ export default function RecruiterAgentSimulatorModal({
             </div>
           )}
 
-          <div className="flex lg:hidden items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileTab('visual')}
-              className={`flex-1 min-h-[38px] rounded-xl text-xs font-semibold border cursor-pointer ${
-                mobileTab === 'visual'
-                  ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0]'
-                  : 'bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] border-[#E2E5F0] dark:border-[#23293D]'
-              }`}
-            >
-              Visual Handshake
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileTab('wire')}
-              className={`flex-1 min-h-[38px] rounded-xl text-xs font-semibold border cursor-pointer ${
-                mobileTab === 'wire'
-                  ? 'bg-[#2D295E] text-white border-[#2D295E] dark:bg-[#8DB9F0] dark:text-[#0B0E17] dark:border-[#8DB9F0]'
-                  : 'bg-white dark:bg-[#131724] text-[#4E536B] dark:text-[#A3A9C2] border-[#E2E5F0] dark:border-[#23293D]'
-              }`}
-            >
-              Wire Log ({wireLog.length})
-            </button>
-          </div>
-
-          <div className="a2a-sim-grid">
-            <div className={`a2a-pane ${mobileTab !== 'visual' ? 'a2a-pane--hidden-mobile' : ''}`}>
-              <div className="a2a-pane-header">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB]">
-                  Visual Handshake &amp; Scorecard
-                </span>
-                {contextId && (
-                  <span className="font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E] truncate">
-                    ctx {contextId.slice(0, 8)}
-                  </span>
-                )}
+          <div className="a2a-results-stack">
+            {!hasResults ? (
+              <div className="a2a-surface px-6 py-12 flex flex-col items-center justify-center text-center gap-2.5">
+                <ShieldCheck className="w-8 h-8 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.6} aria-hidden="true" />
+                <p className="font-display text-base font-bold text-[#111322] dark:text-[#F4F6FB]">
+                  Ready to screen this Digital Twin
+                </p>
+                <p className="text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] max-w-lg leading-relaxed">
+                  Select a role preset or customize the prompt above, then run a live recruiter screening to generate a verified profile snapshot, interview answer, and executive role-fit scorecard.
+                </p>
               </div>
-
-              <div className="a2a-pane-scroll space-y-3.5">
-                {!credentialsResult && !interviewResult.statusText && !roleFitResult.statusText && !isRunning ? (
-                  <div className="h-full min-h-[12rem] flex flex-col items-center justify-center text-center gap-2 px-4">
-                    <ShieldCheck className="w-7 h-7 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.6} aria-hidden="true" />
-                    <p className="font-display text-sm font-bold text-[#111322] dark:text-[#F4F6FB]">
-                      Ready to run live A2A protocol handshake
-                    </p>
-                    <p className="text-xs text-[#4E536B] dark:text-[#A3A9C2] max-w-md leading-relaxed">
-                      Executes discovery, browser ES256 verification, credential verification, streamed technical Q&amp;A, structured role-fit evaluation, and MySQL task persistence checks against this Digital Twin.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    {credentialsResult && (
-                      <div className="a2a-surface-elevated p-3.5 space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#2D295E] dark:text-[#8DB9F0]">
-                            Turn 1 &middot; Credential Verification
-                          </span>
-                          <span className="a2a-badge a2a-badge--ok">Verified Record</span>
-                        </div>
-                        <p className="text-xs font-semibold text-[#111322] dark:text-[#F4F6FB]">
+            ) : (
+              <>
+                {credentialsResult && (
+                  <div className="a2a-surface-elevated p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="a2a-section-label">Verified Profile Snapshot</span>
+                        <h3 className="font-display text-base font-bold text-[#111322] dark:text-[#F4F6FB] mt-0.5">
                           {credentialsResult.name}
                           {credentialsResult.title ? ` — ${credentialsResult.title}` : ''}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {(credentialsResult.skills || []).slice(0, 12).map((skill) => (
-                            <span key={skill} className="a2a-chip">
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-                        <p className="font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E]">
-                          {(credentialsResult.experience || []).length} experience entries &middot;{' '}
-                          {(credentialsResult.education || []).length} education entries &middot; PII redacted
-                        </p>
+                        </h3>
+                      </div>
+                      <span className="a2a-badge a2a-badge--ok">Verified Record</span>
+                    </div>
+
+                    <div className="a2a-snapshot-stats">
+                      <div className="a2a-stat-cell">
+                        <span className="a2a-stat-value">
+                          {(credentialsResult.skills || []).length}
+                        </span>
+                        <span className="a2a-stat-label">Skills</span>
+                      </div>
+                      <div className="a2a-stat-cell">
+                        <span className="a2a-stat-value">
+                          {(credentialsResult.experience || []).length}
+                        </span>
+                        <span className="a2a-stat-label">Experience</span>
+                      </div>
+                      <div className="a2a-stat-cell">
+                        <span className="a2a-stat-value">
+                          {(credentialsResult.education || []).length}
+                        </span>
+                        <span className="a2a-stat-label">Education</span>
+                      </div>
+                    </div>
+
+                    {Array.isArray(credentialsResult.skills) && credentialsResult.skills.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {credentialsResult.skills.slice(0, 10).map((skill) => (
+                          <span key={skill} className="a2a-chip">
+                            {skill}
+                          </span>
+                        ))}
                       </div>
                     )}
+                  </div>
+                )}
 
-                    {(interviewResult.statusText || interviewResult.answerText) && (
-                      <div className="a2a-surface-elevated p-3.5 space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#2D295E] dark:text-[#8DB9F0]">
-                            Turn 2 &middot; Technical Interview (SSE)
-                          </span>
-                          {interviewResult.statusText && (
-                            <span className="a2a-badge">{interviewResult.statusText}</span>
-                          )}
-                        </div>
-                        <p className="text-xs font-medium text-[#4E536B] dark:text-[#A3A9C2]">
-                          Q: {interviewQuestion}
+                {(interviewResult.statusText || interviewResult.answerText) && (
+                  <div className="a2a-surface-elevated p-5 space-y-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="a2a-section-label">Technical Interview</span>
+                      {interviewResult.statusText && !interviewResult.answerText && (
+                        <span className="a2a-badge">{interviewResult.statusText}</span>
+                      )}
+                      {interviewResult.answerText && (
+                        <span className="a2a-badge a2a-badge--ok">Completed</span>
+                      )}
+                    </div>
+
+                    <div className="a2a-qa-question">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] block mb-1">
+                        Recruiter Agent
+                      </span>
+                      <p className="text-xs sm:text-sm font-medium text-[#111322] dark:text-[#F4F6FB] leading-relaxed">
+                        {interviewQuestion}
+                      </p>
+                    </div>
+
+                    {interviewResult.answerText ? (
+                      <div className="a2a-qa-answer">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2D295E] dark:text-[#8DB9F0] block mb-1">
+                          {twinName || 'Digital Twin'}
+                        </span>
+                        <p className="text-xs sm:text-sm leading-relaxed text-[#111322] dark:text-[#F4F6FB] whitespace-pre-wrap">
+                          {interviewResult.answerText}
                         </p>
-                        {interviewResult.answerText ? (
-                          <p className="text-xs sm:text-sm leading-relaxed text-[#111322] dark:text-[#F4F6FB] whitespace-pre-wrap">
-                            {interviewResult.answerText}
-                          </p>
-                        ) : (
-                          <div className="inline-flex items-center gap-2 text-xs text-[#6E748F] dark:text-[#7A819E]">
-                            <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Streaming grounded answer...</span>
-                          </div>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-2 text-xs text-[#6E748F] dark:text-[#7A819E] py-1">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Streaming response...</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {(roleFitResult.statusText || scorecard) && (
+                  <div className="a2a-surface-elevated p-5 sm:p-6 space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="a2a-section-label">Executive Role-Fit Scorecard</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {roleFitResult.statusText && !scorecard && (
+                          <span className="a2a-badge">{roleFitResult.statusText}</span>
+                        )}
+                        {scorecard?.evaluationMode === 'fallback' && (
+                          <span className="a2a-badge a2a-badge--warn">Local Fallback</span>
+                        )}
+                        {scorecard?.verdict && (
+                          <span
+                            className={`a2a-badge ${
+                              fitScore >= 80
+                                ? 'a2a-badge--ok'
+                                : fitScore < 60
+                                  ? 'a2a-badge--warn'
+                                  : ''
+                            }`}
+                          >
+                            {scorecard.verdict}
+                          </span>
                         )}
                       </div>
-                    )}
+                    </div>
 
-                    {(roleFitResult.statusText || scorecard) && (
-                      <div className="a2a-surface-elevated p-4 space-y-3.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#2D295E] dark:text-[#8DB9F0]">
-                            Turn 3 &middot; Role-Fit Scorecard (SSE)
-                          </span>
-                          {roleFitResult.statusText && !scorecard && (
-                            <span className="a2a-badge">{roleFitResult.statusText}</span>
-                          )}
-                          {scorecard?.evaluationMode === 'fallback' && (
-                            <span className="a2a-badge a2a-badge--warn">Local Fallback</span>
-                          )}
-                          {scorecard?.verdict && (
-                            <span
-                              className={`a2a-badge ${
-                                fitScore >= 80
-                                  ? 'a2a-badge--ok'
-                                  : fitScore < 60
-                                    ? 'a2a-badge--warn'
-                                    : ''
-                              }`}
-                            >
-                              {scorecard.verdict}
-                            </span>
-                          )}
-                        </div>
-
-                        {scorecard ? (
-                          <>
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                              <div className="a2a-gauge" aria-label={`Fit score ${fitScore} out of 100`}>
-                                <svg viewBox="0 0 100 100" aria-hidden="true">
-                                  <circle cx="50" cy="50" r={gaugeRadius} className="a2a-gauge-track" />
-                                  <circle
-                                    cx="50"
-                                    cy="50"
-                                    r={gaugeRadius}
-                                    className={gaugeArcClass}
-                                    strokeDasharray={gaugeCircumference}
-                                    strokeDashoffset={gaugeOffset}
-                                  />
-                                </svg>
-                                <div className="a2a-gauge-label">
-                                  <span className="font-display text-lg font-bold text-[#111322] dark:text-[#F4F6FB] leading-none">
-                                    {fitScore}
-                                  </span>
-                                  <span className="font-mono text-[9px] uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E]">
-                                    / 100
-                                  </span>
-                                </div>
-                              </div>
-                              <p className="text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed flex-1">
-                                {scorecard.summary}
-                              </p>
+                    {scorecard ? (
+                      <>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                          <div className="a2a-gauge" aria-label={`Fit score ${fitScore} out of 100`}>
+                            <svg viewBox="0 0 100 100" aria-hidden="true">
+                              <circle cx="50" cy="50" r={gaugeRadius} className="a2a-gauge-track" />
+                              <circle
+                                cx="50"
+                                cy="50"
+                                r={gaugeRadius}
+                                className={gaugeArcClass}
+                                strokeDasharray={gaugeCircumference}
+                                strokeDashoffset={gaugeOffset}
+                              />
+                            </svg>
+                            <div className="a2a-gauge-label">
+                              <span className="font-display text-xl font-bold text-[#111322] dark:text-[#F4F6FB] leading-none">
+                                {fitScore}
+                              </span>
+                              <span className="font-mono text-[9px] uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E]">
+                                / 100
+                              </span>
                             </div>
+                          </div>
+                          <p className="text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed flex-1">
+                            {scorecard.summary}
+                          </p>
+                        </div>
 
-                            {Array.isArray(scorecard.matchedSkills) && scorecard.matchedSkills.length > 0 && (
-                              <div className="space-y-1.5">
-                                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] block">
-                                  Matched Skills
-                                </span>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {scorecard.matchedSkills.map((skill) => (
-                                    <span key={`match-${skill}`} className="a2a-chip a2a-chip--match">
-                                      {skill}
-                                    </span>
-                                  ))}
-                                </div>
+                        <div className="a2a-scorecard-grid">
+                          <div className="a2a-surface p-4 space-y-2.5">
+                            <span className="a2a-section-label">Matched Skills</span>
+                            {Array.isArray(scorecard.matchedSkills) && scorecard.matchedSkills.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {scorecard.matchedSkills.map((skill) => (
+                                  <span key={`match-${skill}`} className="a2a-chip a2a-chip--match">
+                                    {skill}
+                                  </span>
+                                ))}
                               </div>
+                            ) : (
+                              <p className="text-xs text-[#6E748F] dark:text-[#7A819E]">
+                                No direct skill matches flagged.
+                              </p>
                             )}
+                          </div>
 
-                            {Array.isArray(scorecard.transferableSkills) && scorecard.transferableSkills.length > 0 && (
-                              <div className="space-y-1.5">
-                                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] block">
-                                  Transferable Skills
-                                </span>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {scorecard.transferableSkills.map((skill) => (
-                                    <span key={`transfer-${skill}`} className="a2a-chip">
-                                      {skill}
-                                    </span>
-                                  ))}
-                                </div>
+                          <div className="a2a-surface p-4 space-y-2.5">
+                            <span className="a2a-section-label">Areas to Explore / Gaps</span>
+                            {Array.isArray(scorecard.gaps) && scorecard.gaps.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {scorecard.gaps.map((gap) => (
+                                  <span key={`gap-${gap}`} className="a2a-chip a2a-chip--gap">
+                                    {gap}
+                                  </span>
+                                ))}
                               </div>
+                            ) : (
+                              <p className="text-xs text-[#6E748F] dark:text-[#7A819E]">
+                                No major capability gaps flagged.
+                              </p>
                             )}
+                          </div>
+                        </div>
 
-                            {Array.isArray(scorecard.gaps) && scorecard.gaps.length > 0 && (
-                              <div className="space-y-1.5">
-                                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] block">
-                                  Gaps To Probe
+                        {Array.isArray(scorecard.transferableSkills) && scorecard.transferableSkills.length > 0 && (
+                          <div className="space-y-2">
+                            <span className="a2a-section-label">Transferable Strengths</span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {scorecard.transferableSkills.map((skill) => (
+                                <span key={`transfer-${skill}`} className="a2a-chip">
+                                  {skill}
                                 </span>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {scorecard.gaps.map((gap) => (
-                                    <span key={`gap-${gap}`} className="a2a-chip a2a-chip--gap">
-                                      {gap}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {Array.isArray(scorecard.followUpQuestions) && scorecard.followUpQuestions.length > 0 && (
-                              <div className="space-y-1.5">
-                                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] block">
-                                  Follow-Up Interview Questions
-                                </span>
-                                <ul className="space-y-1 text-xs text-[#4E536B] dark:text-[#A3A9C2] list-disc pl-4">
-                                  {scorecard.followUpQuestions.map((question) => (
-                                    <li key={question}>{question}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          <div className="inline-flex items-center gap-2 text-xs text-[#6E748F] dark:text-[#7A819E]">
-                            <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Streaming role-fit scorecard...</span>
+                              ))}
+                            </div>
                           </div>
                         )}
-                      </div>
-                    )}
 
-                    {persistenceResult && (
-                      <div className="a2a-trust-banner a2a-trust-banner--verified">
-                        <div className="flex items-center gap-2 text-xs font-semibold">
-                          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <span>
-                            Persisted task {persistenceResult.id.slice(0, 8)} verified via tasks/get
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="a2a-badge a2a-badge--ok">{persistenceResult.state}</span>
-                          <span className="a2a-badge">{persistenceResult.historyCount} history msgs</span>
-                          <span className="a2a-badge">{persistenceResult.latencyMs}ms</span>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className={`a2a-pane ${mobileTab !== 'wire' ? 'a2a-pane--hidden-mobile' : ''}`}>
-              <div className="a2a-pane-header">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111322] dark:text-[#F4F6FB]">
-                  <Terminal className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Live Wire Log (JSON-RPC / SSE)</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyWireLog}
-                  disabled={wireLog.length === 0}
-                  className="min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-[11px] font-medium text-[#111322] dark:text-[#F4F6FB] disabled:opacity-50 cursor-pointer"
-                >
-                  {wireCopied ? (
-                    <>
-                      <Check className="w-3 h-3 text-[#059669] dark:text-[#34D399]" strokeWidth={1.75} aria-hidden="true" />
-                      <span className="text-[#059669] dark:text-[#34D399]">Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Copy Wire Log</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="a2a-pane-scroll space-y-2">
-                {wireLog.length === 0 ? (
-                  <p className="font-mono text-xs text-[#6E748F] dark:text-[#7A819E] py-8 text-center">
-                    Raw HTTP, JSON-RPC 2.0, and SSE frames will stream here.
-                  </p>
-                ) : (
-                  wireLog.map((entry) => {
-                    const expanded = Boolean(expandedWireIds[entry.id]);
-                    return (
-                      <div key={entry.id} className="a2a-wire-entry">
-                        <button
-                          type="button"
-                          onClick={() => toggleWireEntry(entry.id)}
-                          aria-expanded={expanded}
-                          className="a2a-wire-summary"
-                        >
-                          <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
-                            {expanded ? (
-                              <ChevronDown className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                            ) : (
-                              <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                            )}
-                            <span className="font-bold text-[#8DB9F0] shrink-0">[{entry.direction}]</span>
-                            <span className="truncate">{entry.label}</span>
-                          </span>
-                          <span className="opacity-65 shrink-0">{entry.timestamp}</span>
-                        </button>
-                        {expanded && (
-                          <pre className="a2a-wire-pre">
-                            {JSON.stringify(entry.payload, null, 2)}
-                          </pre>
+                        {Array.isArray(scorecard.followUpQuestions) && scorecard.followUpQuestions.length > 0 && (
+                          <div className="space-y-2.5 pt-2 border-t border-[#E2E5F0] dark:border-[#23293D]">
+                            <span className="a2a-section-label">Suggested Follow-Up Questions</span>
+                            <ol className="a2a-question-list">
+                              {scorecard.followUpQuestions.map((question, idx) => (
+                                <li key={question} className="a2a-question-item">
+                                  <span className="a2a-question-num">
+                                    {String(idx + 1).padStart(2, '0')}
+                                  </span>
+                                  <span className="text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                                    {question}
+                                  </span>
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
                         )}
+                      </>
+                    ) : (
+                      <div className="inline-flex items-center gap-2 text-xs text-[#6E748F] dark:text-[#7A819E] py-1">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Evaluating candidate fit...</span>
                       </div>
-                    );
-                  })
+                    )}
+                  </div>
                 )}
-              </div>
-            </div>
+
+                {isRecordSaved && (
+                  <div className="a2a-trust-banner a2a-trust-banner--verified">
+                    <div className="flex items-center gap-2 text-xs font-semibold">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Screening record saved to Agent Activity.</span>
+                    </div>
+                    <span className="a2a-badge a2a-badge--ok">Completed</span>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
 
         <div className="a2a-modal-footer">
-          <span className="font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E]">
-            Live protocol traffic &middot; Zero mock data &middot; PII redacted
+          <span className="text-xs text-[#6E748F] dark:text-[#7A819E]">
+            Live verified screening • Contact details protected
           </span>
           <button
             type="button"
             onClick={handleClose}
-            className="min-h-[38px] px-4 py-1.5 rounded-xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] cursor-pointer"
+            className="a2a-btn a2a-btn--outline"
           >
             Close
           </button>

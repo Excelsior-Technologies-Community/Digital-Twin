@@ -22,6 +22,21 @@ import {
 } from '../../services/a2aApi';
 import './a2a.css';
 
+const SKILL_COPY = {
+  'technical-interview': {
+    title: 'Technical Interview',
+    description: 'Answers screening questions grounded directly in verified career projects and experience.',
+  },
+  'role-fit-evaluation': {
+    title: 'Role-Fit Evaluation',
+    description: 'Compares a target job description against verified skills to generate a structured fit scorecard.',
+  },
+  'credential-verification': {
+    title: 'Credential Verification',
+    description: 'Returns a contact-redacted snapshot of verified skills, roles, and education entries.',
+  },
+};
+
 export default function AgentCardModal({
   isOpen,
   onClose,
@@ -36,11 +51,10 @@ export default function AgentCardModal({
   const [loadState, setLoadState] = useState({
     status: 'idle',
     card: null,
-    jwks: null,
     verification: null,
     error: null,
   });
-  const [copiedKey, setCopiedKey] = useState(null);
+  const [copied, setCopied] = useState(false);
   const [isRawOpen, setIsRawOpen] = useState(false);
 
   useFocusTrap(isOpen, modalRef, onClose);
@@ -77,7 +91,6 @@ export default function AgentCardModal({
       setLoadState({
         status: 'loading',
         card: null,
-        jwks: null,
         verification: null,
         error: null,
       });
@@ -87,7 +100,7 @@ export default function AgentCardModal({
           fetchTwinAgentCard(slug, controller.signal),
           fetchJwks(controller.signal),
         ]);
-        const { verification, jwks: resolvedJwks } = await verifyAgentCardWithJwksRefresh(
+        const { verification } = await verifyAgentCardWithJwksRefresh(
           card,
           jwks,
           controller.signal
@@ -96,7 +109,6 @@ export default function AgentCardModal({
         setLoadState({
           status: 'ready',
           card,
-          jwks: resolvedJwks,
           verification,
           error: null,
         });
@@ -108,7 +120,6 @@ export default function AgentCardModal({
         setLoadState({
           status: 'error',
           card: null,
-          jwks: null,
           verification: null,
           error: err?.message || 'Unable to load Agent Card right now.',
         });
@@ -123,32 +134,27 @@ export default function AgentCardModal({
     };
   }, [isOpen, slug, reloadTick]);
 
-  const endpoints = useMemo(() => {
+  const fallbackCardUrl = useMemo(() => {
     const origin = resolveA2APublicBaseUrl();
-    const encodedSlug = encodeURIComponent(slug || '');
-    const cardUrl = `${origin}/a2a/${encodedSlug}/.well-known/agent-card.json`;
-    const rpcUrl = `${origin}/a2a/${encodedSlug}`;
-    const jwksUrl = `${origin}/.well-known/jwks.json`;
-    const curlSnippet = `curl -sS -X POST "${rpcUrl}" -H "Content-Type: application/json" -H "A2A-Version: 0.3.0" -d '{"jsonrpc":"2.0","id":"demo-1","method":"message/send","params":{"message":{"role":"user","parts":[{"kind":"text","text":"Verify candidate credentials and core skills."}]},"metadata":{"skillId":"credential-verification","callerAgentName":"CLI Probe"}}}'`;
-    return { cardUrl, rpcUrl, jwksUrl, curlSnippet };
+    return `${origin}/a2a/${encodeURIComponent(slug || '')}/.well-known/agent-card.json`;
   }, [slug]);
 
-  const handleCopy = async (key, text) => {
+  const handleCopyCardUrl = async (urlToCopy) => {
     try {
       if (!navigator?.clipboard?.writeText) {
         throw new Error('Clipboard unavailable');
       }
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
+      await navigator.clipboard.writeText(urlToCopy);
+      setCopied(true);
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current);
       }
       copyTimerRef.current = setTimeout(() => {
         copyTimerRef.current = null;
-        setCopiedKey(null);
+        setCopied(false);
       }, 1800);
     } catch {
-      setCopiedKey(null);
+      setCopied(false);
     }
   };
 
@@ -158,11 +164,10 @@ export default function AgentCardModal({
 
   const { status, card, verification, error } = loadState;
   const isVerified = Boolean(verification?.verified);
-  const capabilities = [];
-  if (card?.preferredTransport === 'JSONRPC') capabilities.push('JSON-RPC 2.0');
-  if (card?.capabilities?.streaming) capabilities.push('SSE Streaming');
-  if (card?.capabilities?.stateTransitionHistory) capabilities.push('State History');
   const skills = Array.isArray(card?.skills) ? card.skills : [];
+  const agentCardUrl = card?.url
+    ? `${card.url}/.well-known/agent-card.json`
+    : fallbackCardUrl;
 
   return createPortal(
     <div
@@ -182,7 +187,7 @@ export default function AgentCardModal({
         <div className="a2a-modal-header">
           <div className="min-w-0 space-y-1">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
-              A2A Protocol Discovery
+              A2A Discovery Card
             </span>
             <h2
               id="a2a-card-modal-title"
@@ -195,13 +200,13 @@ export default function AgentCardModal({
             type="button"
             onClick={onClose}
             aria-label="Close Agent Card inspector"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#4E536B] hover:text-[#111322] dark:text-[#A3A9C2] dark:hover:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors shrink-0 cursor-pointer"
+            className="a2a-icon-close shrink-0"
           >
             <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="a2a-modal-body space-y-4">
+        <div className="a2a-modal-body space-y-5">
           {status === 'loading' || status === 'idle' ? (
             <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
               <Loader2
@@ -210,7 +215,7 @@ export default function AgentCardModal({
                 aria-hidden="true"
               />
               <p className="text-sm font-sans text-[#4E536B] dark:text-[#A3A9C2]">
-                Fetching Agent Card and verifying ES256 signature via Web Crypto...
+                Verifying cryptographic signature in your browser...
               </p>
             </div>
           ) : status === 'error' ? (
@@ -218,17 +223,17 @@ export default function AgentCardModal({
               <div className="flex items-start gap-2.5">
                 <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold">Failed to verify Agent Card</p>
+                  <p className="text-sm font-semibold">Unable to verify Agent Card</p>
                   <p className="text-xs leading-relaxed">{error}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setReloadTick((prev) => prev + 1)}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold cursor-pointer"
+                className="a2a-btn a2a-btn--primary"
               >
                 <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>Retry Verification</span>
+                <span>Retry</span>
               </button>
             </div>
           ) : (
@@ -238,39 +243,38 @@ export default function AgentCardModal({
                   isVerified ? 'a2a-trust-banner--verified' : 'a2a-trust-banner--warning'
                 }`}
               >
-                <div className="flex items-start gap-2.5 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
                   {isVerified ? (
-                    <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                    <ShieldCheck className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   ) : (
-                    <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                    <ShieldAlert className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   )}
                   <div className="min-w-0 space-y-0.5">
-                    <p className="text-sm font-semibold">
+                    <p className="text-sm font-semibold leading-snug">
                       {isVerified
                         ? 'Verified (ES256)'
                         : verification?.unavailable
-                          ? 'Browser Verification Unavailable'
-                          : 'Signature Verification Warning'}
+                          ? 'Verification Unavailable'
+                          : 'Verification Warning'}
                     </p>
-                    <p className="text-xs leading-relaxed">
+                    <p className="text-xs opacity-90 truncate">
                       {isVerified
-                        ? 'Detached JWS signature matched the live JWKS EC P-256 public key in your browser.'
+                        ? 'Signature matched the published public key in your browser.'
                         : verification?.reason || 'Signature could not be verified.'}
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <span className="a2a-badge">{verification?.alg || 'ES256'}</span>
                   <span className="a2a-badge">
                     <KeyRound className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                     <span>{verification?.kid || 'unknown-kid'}</span>
                   </span>
-                  <span className="a2a-badge">{verification?.alg || 'ES256'}</span>
-                  <span className="a2a-badge">v{card?.protocolVersion || '0.3.0'}</span>
                   {!isVerified && (
                     <button
                       type="button"
                       onClick={() => setReloadTick((prev) => prev + 1)}
-                      className="inline-flex items-center gap-1 min-h-[28px] px-2.5 rounded-full bg-white dark:bg-[#131724] border border-current text-[10px] font-mono font-bold uppercase tracking-wider cursor-pointer"
+                      className="a2a-badge a2a-badge--warn cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                       <span>Retry</span>
@@ -279,112 +283,39 @@ export default function AgentCardModal({
                 </div>
               </div>
 
-              <div className="a2a-surface p-4 space-y-3">
-                <div className="space-y-1">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block">
-                    Agent Identity
-                  </span>
-                  <h3 className="font-display text-base font-bold text-[#111322] dark:text-[#F4F6FB]">
-                    {card?.name}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                    {card?.description}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {capabilities.map((cap) => (
-                    <span key={cap} className="a2a-badge">
-                      {cap}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block">
+              <div className="space-y-2">
+                <span className="a2a-section-label">
                   Advertised Skills ({skills.length})
                 </span>
-                <div className="grid grid-cols-1 gap-2.5">
-                  {skills.map((skill) => (
-                    <div key={skill.id} className="a2a-skill-card space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-display text-sm font-bold text-[#111322] dark:text-[#F4F6FB]">
-                          {skill.name}
-                        </h4>
-                        <span className="a2a-badge">{skill.id}</span>
+                <div className="a2a-skill-list">
+                  {skills.map((skill) => {
+                    const copy = SKILL_COPY[skill.id];
+                    return (
+                      <div key={skill.id} className="a2a-skill-row">
+                        <h3 className="font-display text-sm font-bold text-[#111322] dark:text-[#F4F6FB]">
+                          {copy?.title || skill.name}
+                        </h3>
+                        <p className="text-xs sm:text-[13px] text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
+                          {copy?.description || skill.description}
+                        </p>
                       </div>
-                      <p className="text-xs text-[#4E536B] dark:text-[#A3A9C2] leading-relaxed">
-                        {skill.description}
-                      </p>
-                      {Array.isArray(skill.tags) && skill.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {skill.tags.slice(0, 8).map((tag) => (
-                            <span key={`${skill.id}-${tag}`} className="a2a-chip">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] block">
-                  Protocol Endpoints
-                </span>
-                <div className="space-y-2">
-                  {[
-                    { key: 'card', label: 'Agent Card URL', value: card?.url ? `${card.url}/.well-known/agent-card.json` : endpoints.cardUrl },
-                    { key: 'rpc', label: 'JSON-RPC Endpoint', value: card?.url || endpoints.rpcUrl },
-                    { key: 'jwks', label: 'JWKS URI', value: card?.extensions?.jwksUri || endpoints.jwksUrl },
-                  ].map((item) => (
-                    <div
-                      key={item.key}
-                      className="a2a-surface p-2.5 flex items-center justify-between gap-2 min-w-0"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6E748F] dark:text-[#7A819E] block">
-                          {item.label}
-                        </span>
-                        <span className="font-mono text-xs text-[#2D295E] dark:text-[#8DB9F0] break-all">
-                          {item.value}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(item.key, item.value)}
-                        className="shrink-0 min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-xs font-medium text-[#111322] dark:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        {copiedKey === item.key ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#34D399]" strokeWidth={1.75} aria-hidden="true" />
-                            <span className="text-[#059669] dark:text-[#34D399]">Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Copy</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
-                    Quick Test Snippet (cURL)
+                <span className="a2a-section-label">Agent Card URL</span>
+                <div className="a2a-endpoint-row">
+                  <span className="font-mono text-xs text-[#2D295E] dark:text-[#8DB9F0] break-all min-w-0 flex-1">
+                    {agentCardUrl}
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleCopy('curl', endpoints.curlSnippet)}
-                    className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] text-xs font-medium text-[#111322] dark:text-[#F4F6FB] cursor-pointer"
+                    onClick={() => handleCopyCardUrl(agentCardUrl)}
+                    className="a2a-btn a2a-btn--outline shrink-0"
                   >
-                    {copiedKey === 'curl' ? (
+                    {copied ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#34D399]" strokeWidth={1.75} aria-hidden="true" />
                         <span className="text-[#059669] dark:text-[#34D399]">Copied</span>
@@ -392,12 +323,11 @@ export default function AgentCardModal({
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        <span>Copy cURL</span>
+                        <span>Copy</span>
                       </>
                     )}
                   </button>
                 </div>
-                <pre className="a2a-code-block">{endpoints.curlSnippet}</pre>
               </div>
 
               <div className="a2a-surface overflow-hidden">
@@ -405,7 +335,7 @@ export default function AgentCardModal({
                   type="button"
                   onClick={() => setIsRawOpen((prev) => !prev)}
                   aria-expanded={isRawOpen}
-                  className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] transition-colors cursor-pointer"
+                  className="a2a-disclosure-btn"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     {isRawOpen ? (
@@ -415,13 +345,10 @@ export default function AgentCardModal({
                     )}
                     <span>Raw Signed Agent Card JSON</span>
                   </span>
-                  <span className="font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E]">
-                    signatures[0]
-                  </span>
                 </button>
                 {isRawOpen && (
                   <div className="p-3 border-t border-[#E2E5F0] dark:border-[#23293D]">
-                    <pre className="a2a-code-block">
+                    <pre className="a2a-raw-code">
                       {JSON.stringify(card, null, 2)}
                     </pre>
                   </div>
@@ -435,7 +362,7 @@ export default function AgentCardModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] cursor-pointer"
+            className="a2a-btn a2a-btn--outline"
           >
             Close
           </button>
@@ -446,7 +373,7 @@ export default function AgentCardModal({
               onOpenSimulator?.();
             }}
             disabled={!slug}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            className="a2a-btn a2a-btn--primary"
           >
             <Play className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Simulate Recruiter Agent</span>

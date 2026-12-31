@@ -6,10 +6,49 @@ import {
   ChevronRight,
   Play,
   RefreshCw,
-  ShieldCheck,
 } from 'lucide-react';
 import { fetchOwnerA2ATasks } from '../../services/a2aApi';
 import './a2a.css';
+
+const DEFAULT_VISIBLE_COUNT = 4;
+
+const SKILL_LABELS = {
+  'credential-verification': 'Credential Check',
+  'technical-interview': 'Technical Interview',
+  'role-fit-evaluation': 'Role-Fit Evaluation',
+  'discover-candidates': 'Directory Discovery',
+};
+
+const formatSkillLabel = (skillId) => {
+  if (typeof skillId !== 'string' || !skillId.trim()) {
+    return 'Agent Screening';
+  }
+  const normalized = skillId.trim().toLowerCase();
+  if (SKILL_LABELS[normalized]) {
+    return SKILL_LABELS[normalized];
+  }
+  return normalized
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
+
+const formatStateMeta = (state) => {
+  if (state === 'completed') {
+    return { label: 'Completed', className: 'a2a-badge a2a-badge--ok' };
+  }
+  if (state === 'failed') {
+    return { label: 'Failed', className: 'a2a-badge a2a-badge--err' };
+  }
+  if (state === 'canceled') {
+    return { label: 'Canceled', className: 'a2a-badge a2a-badge--warn' };
+  }
+  if (state === 'working' || state === 'submitted' || state === 'input-required') {
+    return { label: 'In Progress', className: 'a2a-badge' };
+  }
+  return { label: 'Pending', className: 'a2a-badge' };
+};
 
 const formatTaskTimestamp = (value) => {
   if (!value) return 'Recent';
@@ -19,13 +58,6 @@ const formatTaskTimestamp = (value) => {
     dateStyle: 'short',
     timeStyle: 'short',
   });
-};
-
-const getStateBadgeClass = (state) => {
-  if (state === 'completed') return 'a2a-badge a2a-badge--ok';
-  if (state === 'failed') return 'a2a-badge a2a-badge--err';
-  if (state === 'canceled') return 'a2a-badge a2a-badge--warn';
-  return 'a2a-badge';
 };
 
 const extractTaskPreview = (task) => {
@@ -52,11 +84,11 @@ export default function A2AActivityPanel({
   slug,
   editToken,
   refreshKey = 0,
-  onOpenCard,
   onOpenSimulator,
 }) {
   const [manualTick, setManualTick] = useState(0);
   const [expandedTaskIds, setExpandedTaskIds] = useState({});
+  const [showAll, setShowAll] = useState(false);
   const [panelState, setPanelState] = useState({
     status: 'loading',
     tasks: [],
@@ -103,7 +135,7 @@ export default function A2AActivityPanel({
           error:
             err?.response?.data?.message ||
             err?.message ||
-            'Unable to load A2A agent activity.',
+            'Unable to load agent activity.',
         });
       }
     };
@@ -121,62 +153,38 @@ export default function A2AActivityPanel({
   };
 
   const { status, tasks, error } = panelState;
+  const hasOverflow = tasks.length > DEFAULT_VISIBLE_COUNT;
+  const visibleTasks = showAll ? tasks : tasks.slice(0, DEFAULT_VISIBLE_COUNT);
+  const hiddenCount = Math.max(0, tasks.length - DEFAULT_VISIBLE_COUNT);
 
   return (
     <section
       aria-label="A2A Agent Activity"
       className="bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-2xl p-5 sm:p-6 shadow-sm dark:shadow-black/25 space-y-4"
     >
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono font-bold text-[10px] uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E]">
-              Agent-to-Agent Telemetry
-            </span>
-            <span className="a2a-badge">{tasks.length}</span>
-          </div>
-          <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB]">
-            A2A Agent Activity
+      <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E5F0] dark:border-[#23293D]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate">
+            Agent Activity
           </h2>
+          <span className="a2a-badge">{tasks.length}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setManualTick((prev) => prev + 1)}
-            disabled={status === 'loading' || !slug}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] border border-[#E2E5F0] dark:border-[#23293D] text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] disabled:opacity-50 cursor-pointer"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] ${
-                status === 'loading' ? 'animate-spin motion-reduce:animate-none' : ''
-              }`}
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenCard?.()}
-            disabled={!slug}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1B2032] hover:bg-[#EEF0F8] dark:hover:bg-[#232940] border border-[#E2E5F0] dark:border-[#23293D] text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] disabled:opacity-50 cursor-pointer"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-            <span>Inspect Card</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenSimulator?.()}
-            disabled={!slug}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold disabled:opacity-50 cursor-pointer"
-          >
-            <Play className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Run Simulator</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setManualTick((prev) => prev + 1)}
+          disabled={status === 'loading' || !slug}
+          className="a2a-btn a2a-btn--soft shrink-0"
+        >
+          <RefreshCw
+            className={`w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0] ${
+              status === 'loading' ? 'animate-spin motion-reduce:animate-none' : ''
+            }`}
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span>Refresh</span>
+        </button>
       </div>
 
       {status === 'loading' && tasks.length === 0 ? (
@@ -193,7 +201,7 @@ export default function A2AActivityPanel({
           <button
             type="button"
             onClick={() => setManualTick((prev) => prev + 1)}
-            className="min-h-[34px] px-3 py-1 rounded-lg bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold cursor-pointer"
+            className="a2a-btn a2a-btn--primary"
           >
             Retry
           </button>
@@ -203,40 +211,41 @@ export default function A2AActivityPanel({
           <Bot className="w-6 h-6 mx-auto text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
           <div className="space-y-1">
             <h3 className="font-display text-sm font-bold text-[#111322] dark:text-[#F4F6FB]">
-              No external A2A agent tasks yet
+              No agent activity yet
             </h3>
             <p className="text-xs text-[#4E536B] dark:text-[#A3A9C2] max-w-md mx-auto leading-relaxed">
-              Run a simulated recruiter agent handshake to verify ES256 discovery, streamed screening, role-fit scoring, and task logging.
+              External recruiter agent checks, interviews, and role-fit evaluations will appear here once run.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenSimulator?.()}
-            disabled={!slug}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2D295E] hover:bg-[#201C47] dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] text-white dark:text-[#0B0E17] text-xs font-semibold cursor-pointer"
-          >
-            <Play className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Run First A2A Handshake</span>
-          </button>
+          {onOpenSimulator && (
+            <button
+              type="button"
+              onClick={() => onOpenSimulator()}
+              disabled={!slug}
+              className="a2a-btn a2a-btn--primary"
+            >
+              <Play className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>Run First Handshake</span>
+            </button>
+          )}
         </div>
       ) : (
-        <div className="space-y-2.5 max-h-[28rem] overflow-y-auto pr-1">
-          {tasks.map((task) => {
+        <div className="space-y-2.5">
+          {visibleTasks.map((task) => {
             const expanded = Boolean(expandedTaskIds[task.id]);
             const preview = extractTaskPreview(task);
-            const latencyMs =
-              typeof task?.metadata?.latencyMs === 'number'
-                ? task.metadata.latencyMs
-                : null;
+            const stateMeta = formatStateMeta(task.state);
             return (
-              <div key={task.id} className="a2a-activity-card space-y-2">
+              <div key={task.id} className="a2a-activity-card space-y-2.5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <span className="text-xs sm:text-sm font-semibold text-[#111322] dark:text-[#F4F6FB] truncate">
-                      {task.callerAgentName || 'External A2A Agent'}
+                      {task.callerAgentName || 'External Agent'}
                     </span>
-                    <span className="a2a-badge">{task.skillId}</span>
-                    <span className={getStateBadgeClass(task.state)}>{task.state}</span>
+                    <span className="a2a-badge a2a-badge--label">
+                      {formatSkillLabel(task.skillId)}
+                    </span>
+                    <span className={stateMeta.className}>{stateMeta.label}</span>
                     {preview.fitScore !== null && (
                       <span
                         className={`a2a-badge ${
@@ -252,10 +261,9 @@ export default function A2AActivityPanel({
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-[#6E748F] dark:text-[#7A819E] shrink-0">
-                    {latencyMs !== null && <span>{latencyMs}ms</span>}
-                    <span>{formatTaskTimestamp(task.createdAt)}</span>
-                  </div>
+                  <span className="text-[11px] font-mono text-[#6E748F] dark:text-[#7A819E] shrink-0">
+                    {formatTaskTimestamp(task.createdAt)}
+                  </span>
                 </div>
 
                 {(preview.text || preview.data) && (
@@ -263,26 +271,26 @@ export default function A2AActivityPanel({
                     type="button"
                     onClick={() => toggleExpand(task.id)}
                     aria-expanded={expanded}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded"
                   >
                     {expanded ? (
                       <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     ) : (
                       <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     )}
-                    <span>{expanded ? 'Hide Artifact Output' : 'Preview Artifact Output'}</span>
+                    <span>{expanded ? 'Hide Output' : 'View Output'}</span>
                   </button>
                 )}
 
                 {expanded && (
-                  <div className="space-y-2 pt-1">
+                  <div className="space-y-2.5 pt-1">
                     {preview.text && (
-                      <p className="text-xs leading-relaxed text-[#4E536B] dark:text-[#A3A9C2] whitespace-pre-wrap bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-lg p-3">
+                      <p className="text-xs leading-relaxed text-[#4E536B] dark:text-[#A3A9C2] whitespace-pre-wrap bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3.5">
                         {preview.text}
                       </p>
                     )}
                     {preview.data && (
-                      <pre className="a2a-code-block">
+                      <pre className="a2a-raw-code">
                         {JSON.stringify(preview.data, null, 2)}
                       </pre>
                     )}
@@ -291,6 +299,28 @@ export default function A2AActivityPanel({
               </div>
             );
           })}
+
+          {hasOverflow && (
+            <div className="pt-1 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="a2a-btn a2a-btn--ghost"
+              >
+                {showAll ? (
+                  <>
+                    <ChevronDown className="w-3.5 h-3.5 rotate-180" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Show less</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Show more ({hiddenCount})</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>

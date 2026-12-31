@@ -1470,7 +1470,6 @@ export default function DigitalTwin() {
                 slug={resolvedSlug}
                 editToken={cachedA2AEditToken}
                 refreshKey={a2aRefreshKey}
-                onOpenCard={() => setIsA2ACardOpen(true)}
                 onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
               />
             )}
