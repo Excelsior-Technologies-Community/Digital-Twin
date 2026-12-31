@@ -13,7 +13,7 @@ const openApiSpec = {
     title: 'Digital Twin API',
     version: '1.0.0',
     description:
-      'REST API for OTP-verified candidate accounts, 5 MB PDF/DOCX resume ingestion (3-layer binary security, prompt-injection guard, and resume verification), Gemini strict JSON schema extraction, 3D WebGL skill mapping, privacy-first isIndexable search discovery with dynamic /sitemap.xml, and STAR-grounded recruiter Q&A.',
+      'REST API for OTP-verified candidate accounts, 5 MB PDF/DOCX resume ingestion (3-layer binary security, prompt-injection guard, and resume verification), Gemini strict JSON schema extraction, 3D WebGL skill mapping, privacy-first isIndexable search discovery with dynamic /sitemap.xml, STAR-grounded recruiter Q&A, and real-time voice readiness paired with the /ws/voice/{slug} WebSocket upgrade gateway (Gemini Live native audio with PII-redacted transcript persistence into TwinConversations).',
   },
   servers: [
     {
@@ -50,6 +50,11 @@ const openApiSpec = {
       name: 'A2A Protocol',
       description:
         'Agent-to-Agent (A2A v0.3.0) ES256-signed Agent Card discovery, EC P-256 JWKS, JSON-RPC 2.0 execution, real-time SSE streaming, and owner task telemetry.',
+    },
+    {
+      name: 'Real-Time Voice',
+      description:
+        'Voice readiness status endpoint paired with the WebSocket upgrade gateway at /ws/voice/{slug} (16 kHz PCM capture, 24 kHz PCM playback, barge-in interruption, shared 120 req / 24h per-twin quota, and PII-redacted transcript persistence into TwinConversations).',
     },
   ],
   components: {
@@ -1823,6 +1828,44 @@ const openApiSpec = {
               },
             },
           },
+        },
+      },
+    },
+    '/api/twins/{slug}/voice-status': {
+      get: {
+        tags: ['Real-Time Voice'],
+        summary: 'Check real-time voice readiness for a Digital Twin',
+        description:
+          'Returns whether server-side Gemini Live voice is configured, whether the specified twin link is active, the maximum session duration in seconds, and the tone-matched prebuilt voice name. Live audio streams over the separate WebSocket upgrade gateway at /ws/voice/{slug} (optional ?visitorName=... query parameter).',
+        parameters: [
+          {
+            name: 'slug',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', pattern: '^[a-z0-9-]{1,120}$' },
+            example: 'aarav-mehta-eaa2a5',
+          },
+        ],
+        responses: {
+          200: {
+            description: 'Voice availability metadata for the specified Digital Twin.',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['enabled', 'active', 'maxDurationSeconds', 'voiceName'],
+                  properties: {
+                    enabled: { type: 'boolean', example: true },
+                    active: { type: 'boolean', example: true },
+                    maxDurationSeconds: { type: 'integer', minimum: 30, example: 300 },
+                    voiceName: { type: 'string', example: 'Fenrir' },
+                  },
+                },
+              },
+            },
+          },
+          404: { $ref: '#/components/responses/NotFound' },
+          429: { $ref: '#/components/responses/RateLimited' },
         },
       },
     },

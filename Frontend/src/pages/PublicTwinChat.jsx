@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useSEO, getSiteBaseUrl } from '../hooks/useSEO';
+import { fetchTwinVoiceStatus } from '../services/voiceApi';
 import {
   extractRetryAfterSeconds,
   formatCooldownTime,
@@ -28,6 +29,7 @@ import {
   User,
   ShieldCheck,
   Bot,
+  Mic,
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
@@ -35,6 +37,7 @@ const AgentCardModal = React.lazy(() => import('../components/a2a/AgentCardModal
 const RecruiterAgentSimulatorModal = React.lazy(
   () => import('../components/a2a/RecruiterAgentSimulatorModal')
 );
+const VoiceCallModal = React.lazy(() => import('../components/voice/VoiceCallModal'));
 
 const VISITOR_NAME_STORAGE_KEY = 'digitalTwinVisitorName';
 
@@ -383,6 +386,8 @@ export default function PublicTwinChat() {
   const [isCredentialsOpen, setIsCredentialsOpen] = useState(false);
   const [isA2ACardOpen, setIsA2ACardOpen] = useState(false);
   const [isA2ASimulatorOpen, setIsA2ASimulatorOpen] = useState(false);
+  const [isVoiceCallOpen, setIsVoiceCallOpen] = useState(false);
+  const [voiceStatusState, setVoiceStatusState] = useState({ slug: '', enabled: false });
 
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
@@ -613,6 +618,38 @@ export default function PublicTwinChat() {
 
   const { isAuthenticated } = useAuth();
   const isTwinPaused = twinData?.isActive === false || twinData?.isActive === 0;
+  const activeVoiceSlug =
+    !twinError && twinData && !isTwinPaused ? twinData.publicSlug || slug || '' : '';
+  const voiceEnabled = Boolean(
+    activeVoiceSlug &&
+      voiceStatusState.slug === activeVoiceSlug &&
+      voiceStatusState.enabled
+  );
+
+  useEffect(() => {
+    if (!activeVoiceSlug) return undefined;
+    let isMounted = true;
+    const controller = new AbortController();
+
+    fetchTwinVoiceStatus(activeVoiceSlug, controller.signal)
+      .then((res) => {
+        if (!isMounted || controller.signal.aborted) return;
+        setVoiceStatusState({
+          slug: activeVoiceSlug,
+          enabled: Boolean(res?.enabled && res?.active),
+        });
+      })
+      .catch(() => {
+        if (!isMounted || controller.signal.aborted) return;
+        setVoiceStatusState({ slug: activeVoiceSlug, enabled: false });
+      });
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [activeVoiceSlug]);
+
   const hasOwnerEditAccess = Boolean(
     slug && (safeGetLocalStorageItem(`twinEditToken:${slug}`) || isAuthenticated)
   );
@@ -944,6 +981,18 @@ export default function PublicTwinChat() {
               <>
                 {!isTwinPaused && (
                   <>
+                    {voiceEnabled && (
+                      <button
+                        type="button"
+                        onClick={() => setIsVoiceCallOpen(true)}
+                        aria-label="Start Voice Call"
+                        title="Voice Call"
+                        className="shrink-0 min-w-[40px] min-h-[40px] md:min-h-[36px] px-2.5 lg:px-3 lg:py-1.5 bg-white hover:bg-[#EEF0F8] hover:border-[#CFD4E6] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#131724] dark:hover:bg-[#1B2032] dark:hover:border-[#323A54] dark:text-[#8DB9F0] dark:border-[#23293D] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                      >
+                        <Mic className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span className="hidden lg:inline">Voice Call</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setIsA2ACardOpen(true)}
@@ -1678,7 +1727,10 @@ export default function PublicTwinChat() {
         )}
       </AnimatePresence>
 
-      {(isA2ACardOpen || isA2ASimulatorOpen) && !twinError && twinData && !isTwinPaused && (
+      {(isA2ACardOpen || isA2ASimulatorOpen || (isVoiceCallOpen && voiceEnabled)) &&
+        !twinError &&
+        twinData &&
+        !isTwinPaused && (
         <Suspense fallback={null}>
           {isA2ACardOpen && (
             <AgentCardModal
@@ -1695,6 +1747,16 @@ export default function PublicTwinChat() {
               onClose={() => setIsA2ASimulatorOpen(false)}
               slug={twinData?.publicSlug || slug}
               twinName={twinData?.name}
+            />
+          )}
+          {isVoiceCallOpen && voiceEnabled && (
+            <VoiceCallModal
+              isOpen={isVoiceCallOpen}
+              onClose={() => setIsVoiceCallOpen(false)}
+              slug={twinData?.publicSlug || slug}
+              twinName={twinData?.name}
+              twinTitle={twinData?.title}
+              visitorName={visitorName}
             />
           )}
         </Suspense>

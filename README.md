@@ -43,6 +43,7 @@ Full-stack AI Digital Twin platform built with React, Vite, Express 5, MySQL 8.4
 - **Backend Health Check:** `http://localhost:3000/api/health` (or `http://localhost:5000/api/health`)
 - **MCP Server (Streamable HTTP):** `http://localhost:3000/mcp` (or `http://localhost:5000/mcp`)
 - **A2A Agent Card Discovery:** `http://localhost:3000/.well-known/agent-card.json` (and `/.well-known/jwks.json`)
+- **Voice WebSocket Gateway:** `ws://localhost:3000/ws/voice/:slug` (readiness: `GET /api/twins/:slug/voice-status`)
 
 Uploaded avatars persist in the `backend_uploads` Docker volume and database state persists in the `mysql_data` volume.
 
@@ -89,6 +90,26 @@ curl -sS -X POST "http://localhost:3000/a2a/aniket-desai-09b2d4" \
   -H "A2A-Version: 0.3.0" \
   -d '{"jsonrpc":"2.0","id":"demo-1","method":"message/send","params":{"message":{"role":"user","parts":[{"kind":"text","text":"Verify candidate credentials and core skills."}]},"metadata":{"skillId":"credential-verification","callerAgentName":"CLI Probe"}}}'
 ```
+
+## Real-Time Voice 3D Twin
+
+Digital Twin supports live two-way voice interviews directly in the browser with an articulated waist-up 3D humanoid robot:
+
+- **Audio & Transport Architecture:** Browser `AudioWorklet` captures 16 kHz mono PCM microphone audio and plays 24 kHz PCM responses gaplessly with instant barge-in interruption, streaming over the Express `ws` WebSocket gateway (`/ws/voice/:slug`) to Gemini Live native audio (`v1beta`).
+- **3D Humanoid Stage:** Pure Three.js sculpted pearl-white and dark-titanium waist-up robot with a dot-matrix LED visor (`512x256` canvas), concentric vertical-bar audio waveform backdrop, and question-aware hand, head, and face gestures driven by live conversation transcripts and audio bands. Place an optional rigged `.glb` model at `Frontend/public/models/robot-twin.glb` to auto-load and animate it in place of the procedural rig (missing files return a clean HTTP `404` via Nginx).
+- **Persistence & Guardrails:** Completed and interrupted voice Q&A turns are PII-redacted, XML-fence stripped, capped (`2000` chars question / `4000` chars response, max `30` turns per session), and persisted directly into `TwinConversations` (`<Visitor> (Voice)` or `Voice Recruiter`) so they appear automatically in the Recruiter Feed and count toward the shared `120 req / 24h` per-twin quota.
+
+### Voice Endpoints
+
+| Protocol / Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/twins/:slug/voice-status` | Returns `{ enabled, active, maxDurationSeconds, voiceName }` for a twin |
+| `WS` | `/ws/voice/:slug` | Bidirectional real-time voice session (optional `?visitorName=...`, Origin-checked, IP rate-limited) |
+
+### Optional Voice Environment Variables
+
+- `GEMINI_LIVE_MODEL` — Primary Gemini Live native audio model override (defaults to `gemini-2.5-flash-native-audio-preview-12-2025` with fallback models).
+- `VOICE_MAX_SESSION_SECONDS` — Maximum duration for a single voice session in seconds (default `300`, clamped `30`–`1800`, warns `30s` before end).
 
 ## CI/CD Pipeline
 

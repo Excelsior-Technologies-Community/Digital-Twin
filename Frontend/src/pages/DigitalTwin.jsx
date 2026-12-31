@@ -19,6 +19,7 @@ const AgentCardModal = React.lazy(() => import('../components/a2a/AgentCardModal
 const RecruiterAgentSimulatorModal = React.lazy(
   () => import('../components/a2a/RecruiterAgentSimulatorModal')
 );
+const VoiceCallModal = React.lazy(() => import('../components/voice/VoiceCallModal'));
 
 import {
   Copy,
@@ -39,7 +40,8 @@ import {
   Search,
   X,
   ShieldCheck,
-  Bot
+  Bot,
+  Mic
 } from 'lucide-react';
 
 const parseJsonArray = (value) => {
@@ -207,6 +209,7 @@ export default function DigitalTwin() {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isA2ACardOpen, setIsA2ACardOpen] = useState(false);
   const [isA2ASimulatorOpen, setIsA2ASimulatorOpen] = useState(false);
+  const [isVoiceCallOpen, setIsVoiceCallOpen] = useState(false);
   const [a2aRefreshKey, setA2aRefreshKey] = useState(0);
   const [activitySearch, setActivitySearch] = useState('');
   const [retryTick, setRetryTick] = useState(0);
@@ -907,6 +910,17 @@ export default function DigitalTwin() {
                   >
                     <QrCode className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
                     <span>Share QR</span>
+                  </button>
+                )}
+
+                {resolvedSlug && isTwinActive && (
+                  <button
+                    type="button"
+                    onClick={() => setIsVoiceCallOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-[#1B2032] hover:bg-[#EEF0F8] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
+                  >
+                    <Mic className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Voice Twin</span>
                   </button>
                 )}
 
@@ -1849,7 +1863,7 @@ export default function DigitalTwin() {
           document.body
         )}
 
-      {(isA2ACardOpen || isA2ASimulatorOpen) && resolvedSlug && (
+      {(isA2ACardOpen || isA2ASimulatorOpen || (isVoiceCallOpen && isTwinActive)) && resolvedSlug && (
         <Suspense fallback={null}>
           {isA2ACardOpen && (
             <AgentCardModal
@@ -1867,6 +1881,15 @@ export default function DigitalTwin() {
               slug={resolvedSlug}
               twinName={twinProfile?.name}
               onSimulationComplete={() => setA2aRefreshKey((prev) => prev + 1)}
+            />
+          )}
+          {isVoiceCallOpen && isTwinActive && (
+            <VoiceCallModal
+              isOpen={isVoiceCallOpen}
+              onClose={() => setIsVoiceCallOpen(false)}
+              slug={resolvedSlug}
+              twinName={twinProfile?.name}
+              twinTitle={twinProfile?.title}
             />
           )}
         </Suspense>

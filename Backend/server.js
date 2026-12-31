@@ -1,4 +1,5 @@
 require('dotenv').config();
+const http = require('http');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -12,6 +13,7 @@ const authRoutes = require('./routes/authRoutes');
 const mcpRoutes = require('./routes/mcpRoutes');
 const a2aWellKnownRoutes = require('./routes/a2aWellKnownRoutes');
 const a2aRoutes = require('./routes/a2aRoutes');
+const { attachVoiceWebSocketServer } = require('./routes/voiceWsServer');
 const { getSitemapXml } = require('./controllers/seoController');
 const { createCsrfOriginGuard } = require('./middlewares/csrfOriginGuard');
 const { mcpRequestLimiter, a2aDiscoveryLimiter } = require('./middlewares/rateLimiters');
@@ -217,6 +219,7 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 let server = null;
+let voiceWsHandle = null;
 let isShuttingDown = false;
 
 const gracefulShutdown = async (signal) => {
@@ -231,6 +234,10 @@ const gracefulShutdown = async (signal) => {
   forceExitTimer.unref();
 
   try {
+    if (voiceWsHandle) {
+      voiceWsHandle.closeAll();
+      voiceWsHandle = null;
+    }
     if (server) {
       await new Promise((resolve, reject) => {
         server.close((err) => (err ? reject(err) : resolve()));
@@ -254,7 +261,9 @@ const startServer = async () => {
     await sequelize.sync();
     await ensureDatabaseIndexes(sequelize);
     console.log('MySQL Database Connected & Synced');
-    server = app.listen(PORT, () => console.log(`Server running on port ${PORT}...`));
+    server = http.createServer(app);
+    voiceWsHandle = attachVoiceWebSocketServer(server, { allowedOrigins });
+    server.listen(PORT, () => console.log(`Server running on port ${PORT}...`));
   } catch (err) {
     console.error('Database sync failed:', err.message);
     process.exitCode = 1;

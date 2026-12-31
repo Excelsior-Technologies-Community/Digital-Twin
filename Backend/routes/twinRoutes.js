@@ -96,6 +96,7 @@ const {
   chatWithTwin,
   getTwinAnalytics,
   getTwinA2ATasks,
+  getTwinVoiceStatus,
   getMyTwins,
   issueOwnerTwinEditToken,
   updateMyTwinStatus,
@@ -160,6 +161,7 @@ router.patch('/my-twins/:slug/status', updateTwinLimiter, requireAuthUser, valid
 router.delete('/my-twins/:slug', updateTwinLimiter, requireAuthUser, validateSlugParam, deleteMyTwin);
 router.get('/analytics/:resumeId', standardReadLimiter, optionalAuthUser, validateSlugParam, getTwinAnalytics);
 router.get('/:slug/a2a-tasks', standardReadLimiter, optionalAuthUser, validateSlugParam, getTwinA2ATasks);
+router.get('/:slug/voice-status', standardReadLimiter, validateSlugParam, getTwinVoiceStatus);
 router.get('/:slug', standardReadLimiter, optionalAuthUser, validateSlugParam, getTwinBySlug);
 router.patch('/:slug', updateTwinLimiter, validateSlugParam, requireEditToken, validateUpdateTwin, updateTwinBySlug);
 router.post('/:slug/chat', chatTwinLimiter, validateSlugParam, chatSlugDailyLimiter, validateChatRequest, chatWithTwin);

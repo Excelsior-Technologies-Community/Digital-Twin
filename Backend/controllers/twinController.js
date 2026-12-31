@@ -1439,6 +1439,43 @@ const getTwinA2ATasks = async (req, res, next) => {
   }
 };
 
+const getTwinVoiceStatus = async (req, res, next) => {
+  try {
+    const { slug } = req.params;
+    const cachedTwin = twinCache.getBySlug(slug);
+    let twinRecord = cachedTwin;
+
+    if (!twinRecord) {
+      const twin = await Twin.findOne({
+        where: { publicSlug: slug },
+        attributes: ['id', 'isActive', 'tone'],
+      });
+      if (!twin) {
+        return res.status(404).json({
+          success: false,
+          message: 'Digital Twin not found.',
+          error: 'Digital Twin not found.',
+        });
+      }
+      twinRecord = twin.toJSON();
+    }
+
+    const {
+      resolveVoiceName,
+      resolveVoiceMaxDurationSeconds,
+    } = require('../services/voiceLiveService');
+
+    return res.status(200).json({
+      enabled: Boolean(String(process.env.GEMINI_API_KEY || '').trim()),
+      active: isTwinActiveValue(twinRecord),
+      maxDurationSeconds: resolveVoiceMaxDurationSeconds(),
+      voiceName: resolveVoiceName(twinRecord.tone),
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   buildGroundedCandidateContext,
   createTwin,
@@ -1447,6 +1484,7 @@ module.exports = {
   chatWithTwin,
   getTwinAnalytics,
   getTwinA2ATasks,
+  getTwinVoiceStatus,
   getMyTwins,
   issueOwnerTwinEditToken,
   updateMyTwinStatus,

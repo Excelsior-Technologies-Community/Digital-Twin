@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@google/generative-ai": "^0.24.1",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "bcryptjs": "^3.0.3",
@@ -32,6 +33,7 @@
     "pdf-parse": "^1.1.1",
     "sequelize": "^6.37.8",
     "swagger-ui-express": "^5.0.1",
+    "ws": "^8.23.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -44,6 +44,8 @@ services:
       ENABLE_API_DOCS: ${ENABLE_API_DOCS:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-}
+      VOICE_MAX_SESSION_SECONDS: ${VOICE_MAX_SESSION_SECONDS:-300}
       JWT_SECRET: ${JWT_SECRET:-change_this_local_docker_jwt_secret_at_least_32_chars}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       COOKIE_SAME_SITE: ${COOKIE_SAME_SITE:-lax}
