@@ -31,20 +31,6 @@ const getFirstName = (name) => {
   return first || 'Account';
 };
 
-const formatLastLogin = (isoDate) => {
-  if (!isoDate) return '';
-  try {
-    const parsed = new Date(isoDate);
-    if (Number.isNaN(parsed.getTime())) return '';
-    return new Intl.DateTimeFormat(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(parsed);
-  } catch {
-    return '';
-  }
-};
-
 export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -164,15 +150,12 @@ export default function Navbar() {
     : 'bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs';
 
   const firstName = getFirstName(user?.name);
-  const formattedLastLogin = formatLastLogin(user?.lastLoginAt);
-  const signInCount = Number(user?.loginCount) > 0 ? Number(user.loginCount) : 1;
 
   const profileDirectoryLinks = [
     {
       to: '/history',
       label: 'Resume History',
       subtitle: 'All uploaded twins & archives',
-      index: '01',
       icon: History,
       isActive: isHistoryRoute,
     },
@@ -180,7 +163,6 @@ export default function Navbar() {
       to: '/digital-twin',
       label: 'My Digital Twin',
       subtitle: '3D skill graph & recruiter feed',
-      index: '02',
       icon: User,
       isActive: isDigitalTwinRoute,
     },
@@ -188,7 +170,6 @@ export default function Navbar() {
       to: '/studio',
       label: 'Ingestion Studio',
       subtitle: 'Upload & synthesize new PDF',
-      index: '03',
       icon: Layers,
       isActive: isStudioActive,
     },
@@ -350,87 +331,67 @@ export default function Navbar() {
                   }}
                   className="hidden md:block absolute right-0 top-full mt-3 w-[340px] max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl border border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] shadow-[0_20px_44px_-16px_rgba(17,19,34,0.18)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.65)] overflow-hidden z-50"
                 >
-                  <div className="relative px-4 py-3.5 border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8]/70 dark:bg-[#1B2032]/70 overflow-hidden">
+                  <div className="relative px-5 py-[18px] border-b border-[#E2E5F0] dark:border-[#23293D] bg-[#EEF0F8]/70 dark:bg-[#1B2032]/70 overflow-hidden">
                     <InteractiveGridPattern cellSize={24} />
 
-                    <div className="relative z-10 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
+                    <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={openAvatarModal}
+                        aria-label="View or update profile picture"
+                        className="relative group shrink-0 rounded-2xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                      >
+                        <UserAvatar
+                          name={user.name}
+                          avatarUrl={user.avatarUrl}
+                          size="lg"
+                          className="w-14 h-14 !rounded-2xl text-xl"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center shadow-xs group-hover:border-[#2D295E] dark:group-hover:border-[#8DB9F0] transition-colors"
+                        >
+                          <Camera className="w-2.5 h-2.5 text-[#111322] dark:text-[#F4F6FB]" strokeWidth={1.75} />
+                        </span>
+                      </button>
+
+                      <div className="min-w-0 flex-1 flex flex-col items-start justify-center">
+                        <p className="w-full font-display font-bold text-[18px] leading-tight tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate">
+                          {user.name}
+                        </p>
+                        <p className="w-full font-sans text-[13px] leading-snug text-[#4E536B] dark:text-[#A3A9C2] truncate mt-0.5">
+                          {user.email}
+                        </p>
                         <button
                           type="button"
                           onClick={openAvatarModal}
-                          aria-label="View or update profile picture"
-                          className="relative group shrink-0 rounded-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                          className="mt-1.5 inline-flex items-center font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                         >
-                          <UserAvatar
-                            name={user.name}
-                            avatarUrl={user.avatarUrl}
-                            size="md"
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] flex items-center justify-center shadow-xs group-hover:border-[#2D295E] dark:group-hover:border-[#8DB9F0] transition-colors"
-                          >
-                            <Camera className="w-2.5 h-2.5 text-[#111322] dark:text-[#F4F6FB]" strokeWidth={1.75} />
-                          </span>
+                          {user.avatarUrl ? 'Edit photo' : 'Add photo'}
                         </button>
-                        <div className="min-w-0">
-                          <p className="font-display font-bold text-[17px] leading-tight tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate">
-                            {user.name}
-                          </p>
-                          <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] truncate mt-0.5">
-                            {user.email}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={openAvatarModal}
-                            className="inline-flex items-center min-h-[40px] sm:min-h-[32px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                          >
-                            {user.avatarUrl ? 'Edit photo' : 'Add photo'}
-                          </button>
-                        </div>
-                      </div>
-
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#EEF0F8] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#1B2032] dark:text-[#8DB9F0] dark:border-[#23293D] font-mono text-[10px] font-semibold uppercase tracking-wider shrink-0">
-                        VERIFIED
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 divide-x divide-[#E2E5F0] dark:divide-[#23293D] border-b border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724]">
-                    <div className="px-4 py-2.5 min-w-0">
-                      <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
-                        Active Twin
-                      </span>
-                      {effectiveActiveTwinSlug ? (
-                        <span
-                          title={effectiveActiveTwinSlug}
-                          className="mt-1 block font-mono text-[11px] font-medium text-[#111322] dark:text-[#F4F6FB] truncate"
-                        >
-                          {effectiveActiveTwinSlug}
-                        </span>
-                      ) : (
-                        <span className="mt-1 block font-mono text-[11px] text-[#6E748F] dark:text-[#7A819E]">
-                          None yet
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="px-4 py-2.5 min-w-0">
-                      <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
-                        Sign-Ins
-                      </span>
-                      <div className="mt-1 flex items-baseline gap-1.5">
-                        <span className="font-mono text-xs font-semibold text-[#111322] dark:text-[#F4F6FB] tabular-nums">
-                          {signInCount}
-                        </span>
-                        <span className="font-sans text-[11px] text-[#6E748F] dark:text-[#7A819E]">
-                          Recorded
-                        </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-2 space-y-0.5">
+                  <div className="w-full px-5 py-3 border-b border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] min-w-0">
+                    <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
+                      Active Twin
+                    </span>
+                    {effectiveActiveTwinSlug ? (
+                      <span
+                        title={effectiveActiveTwinSlug}
+                        className="mt-1 block font-mono text-xs font-medium text-[#111322] dark:text-[#F4F6FB] truncate"
+                      >
+                        {effectiveActiveTwinSlug}
+                      </span>
+                    ) : (
+                      <span className="mt-1 block font-mono text-xs text-[#6E748F] dark:text-[#7A819E]">
+                        None yet
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="p-2.5 space-y-0.5">
                     {profileDirectoryLinks.map((item) => {
                       const RowIcon = item.icon;
                       return (
@@ -439,59 +400,41 @@ export default function Navbar() {
                           to={item.to}
                           aria-current={item.isActive ? 'page' : undefined}
                           onClick={() => setIsProfileMenuOpen(false)}
-                          className={`min-h-[44px] rounded-xl px-3 py-2 flex items-center justify-between gap-3 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                          className={`min-h-[44px] w-full rounded-xl px-2.5 py-2.5 flex items-center gap-3 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
                             item.isActive
                               ? 'bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#CFD4E6] dark:border-[#323A54]'
                               : 'border border-transparent hover:bg-[#EEF0F8]/75 dark:hover:bg-[#1B2032]/75'
                           }`}
                         >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <RowIcon
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                              className={`w-4 h-4 shrink-0 transition-colors ${
-                                item.isActive
-                                  ? 'text-[#2D295E] dark:text-[#8DB9F0]'
-                                  : 'text-[#4E536B] dark:text-[#A3A9C2] group-hover:text-[#2D295E] dark:group-hover:text-[#8DB9F0]'
-                              }`}
-                            />
-                            <div className="min-w-0">
-                              <span className="text-sm font-sans font-medium text-[#111322] dark:text-[#F4F6FB] leading-tight truncate block">
-                                {item.label}
-                              </span>
-                              <p className="text-[11px] font-sans text-[#6E748F] dark:text-[#7A819E] truncate leading-snug mt-0.5">
-                                {item.subtitle}
-                              </p>
-                            </div>
-                          </div>
-                          <span
+                          <RowIcon
+                            strokeWidth={1.75}
                             aria-hidden="true"
-                            className={`font-mono text-[10px] font-semibold tracking-wider tabular-nums shrink-0 ${
+                            className={`w-4 h-4 shrink-0 transition-colors ${
                               item.isActive
                                 ? 'text-[#2D295E] dark:text-[#8DB9F0]'
-                                : 'text-[#6E748F] dark:text-[#7A819E]'
+                                : 'text-[#4E536B] dark:text-[#A3A9C2] group-hover:text-[#2D295E] dark:group-hover:text-[#8DB9F0]'
                             }`}
-                          >
-                            {item.index}
-                          </span>
+                          />
+                          <div className="min-w-0 flex-1">
+                            <span className="text-sm font-sans font-medium text-[#111322] dark:text-[#F4F6FB] leading-tight truncate block">
+                              {item.label}
+                            </span>
+                            <p className="text-[11px] font-sans text-[#6E748F] dark:text-[#7A819E] truncate leading-snug mt-0.5">
+                              {item.subtitle}
+                            </p>
+                          </div>
                         </Link>
                       );
                     })}
                   </div>
 
-                  <div className="px-4 py-2.5 border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/75 flex items-center justify-between gap-3">
-                    <p
-                      title={formattedLastLogin || undefined}
-                      className="font-mono text-[10px] leading-snug text-[#6E748F] dark:text-[#7A819E] truncate min-w-0"
-                    >
-                      {formattedLastLogin ? `Last sign-in · ${formattedLastLogin}` : 'Active session'}
-                    </p>
+                  <div className="px-4 py-3 border-t border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#0B0E17]/75">
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 rounded-lg border text-xs font-sans font-medium text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100/70 dark:text-rose-300 dark:bg-rose-950/40 dark:border-rose-800/60 dark:hover:bg-rose-950/65 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                      className="w-full h-10 px-3.5 rounded-xl border flex items-center justify-center gap-2 text-xs sm:text-[13px] font-sans font-medium text-rose-700 bg-rose-50/80 border-rose-200 hover:bg-rose-100/80 dark:text-rose-300 dark:bg-rose-950/35 dark:border-rose-800/60 dark:hover:bg-rose-950/65 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
-                      <LogOut className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Sign Out</span>
                     </button>
                   </div>
@@ -567,8 +510,8 @@ export default function Navbar() {
               {!isInitializing && isAuthenticated && user && (
                 <div className="pt-2.5 mt-1 border-t border-[#E2E5F0] dark:border-[#23293D] space-y-2.5">
                   <div className="rounded-xl border border-[#E2E5F0] dark:border-[#23293D] bg-[#F7F8FC] dark:bg-[#1B2032]/75 p-3.5 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div>
+                      <div className="flex items-center gap-3 min-w-0">
                         <button
                           type="button"
                           onClick={openAvatarModal}
@@ -587,34 +530,33 @@ export default function Navbar() {
                             <Camera className="w-2.5 h-2.5 text-[#111322] dark:text-[#F4F6FB]" strokeWidth={1.75} />
                           </span>
                         </button>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="font-display font-bold text-sm tracking-tight text-[#111322] dark:text-[#F4F6FB] leading-tight truncate">
                             {user.name}
                           </p>
-                          <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] truncate mt-0.5">
+                          <p className="font-sans text-xs text-[#6E748F] dark:text-[#7A819E] truncate mt-1">
                             {user.email}
                           </p>
-                          <button
-                            type="button"
-                            onClick={openAvatarModal}
-                            className="inline-flex items-center min-h-[40px] sm:min-h-[32px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
-                          >
-                            {user.avatarUrl ? 'Manage photo' : 'Add photo'}
-                          </button>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-[#EEF0F8] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#1B2032] dark:text-[#8DB9F0] dark:border-[#23293D] font-mono text-[10px] font-semibold uppercase tracking-wider shrink-0">
-                        VERIFIED
-                      </span>
+                      <div className="mt-2">
+                        <button
+                          type="button"
+                          onClick={openAvatarModal}
+                          className="inline-flex items-center min-h-[36px] px-1.5 -ml-1.5 font-mono text-[11px] font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                        >
+                          {user.avatarUrl ? 'Edit photo' : 'Add photo'}
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="pt-2 border-t border-[#E2E5F0] dark:border-[#23293D] flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[10px] text-[#6E748F] dark:text-[#7A819E]">
-                      <span className="truncate min-w-0 max-w-full">
-                        {effectiveActiveTwinSlug ? `Twin: ${effectiveActiveTwinSlug}` : 'No active twin'}
+                    <div className="pt-2 border-t border-[#E2E5F0] dark:border-[#23293D] min-w-0">
+                      <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E]">
+                        Active Twin
                       </span>
-                      {formattedLastLogin && (
-                        <span className="truncate">Last sign-in: {formattedLastLogin}</span>
-                      )}
+                      <span className="mt-0.5 block font-mono text-xs font-medium text-[#111322] dark:text-[#F4F6FB] truncate">
+                        {effectiveActiveTwinSlug || 'None yet'}
+                      </span>
                     </div>
                   </div>
 

@@ -154,8 +154,79 @@ export default function A2AActivityPanel({
 
   const { status, tasks, error } = panelState;
   const hasOverflow = tasks.length > DEFAULT_VISIBLE_COUNT;
-  const visibleTasks = showAll ? tasks : tasks.slice(0, DEFAULT_VISIBLE_COUNT);
-  const hiddenCount = Math.max(0, tasks.length - DEFAULT_VISIBLE_COUNT);
+  const primaryTasks = tasks.slice(0, DEFAULT_VISIBLE_COUNT);
+  const extraTasks = hasOverflow ? tasks.slice(DEFAULT_VISIBLE_COUNT) : [];
+  const hiddenCount = extraTasks.length;
+
+  const renderTaskCard = (task, isHidden = false) => {
+    const expanded = Boolean(expandedTaskIds[task.id]);
+    const preview = extractTaskPreview(task);
+    const stateMeta = formatStateMeta(task.state);
+    return (
+      <div key={task.id} className="a2a-activity-card space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="text-xs sm:text-sm font-semibold text-[#111322] dark:text-[#F4F6FB] truncate">
+              {task.callerAgentName || 'External Agent'}
+            </span>
+            <span className="a2a-badge a2a-badge--label">
+              {formatSkillLabel(task.skillId)}
+            </span>
+            <span className={stateMeta.className}>{stateMeta.label}</span>
+            {preview.fitScore !== null && (
+              <span
+                className={`a2a-badge ${
+                  preview.fitScore >= 80
+                    ? 'a2a-badge--ok'
+                    : preview.fitScore < 60
+                      ? 'a2a-badge--warn'
+                      : ''
+                }`}
+              >
+                Fit {preview.fitScore}/100
+              </span>
+            )}
+          </div>
+
+          <span className="text-[11px] font-mono text-[#6E748F] dark:text-[#7A819E] shrink-0">
+            {formatTaskTimestamp(task.createdAt)}
+          </span>
+        </div>
+
+        {(preview.text || preview.data) && (
+          <button
+            type="button"
+            tabIndex={isHidden ? -1 : undefined}
+            onClick={() => toggleExpand(task.id)}
+            aria-expanded={expanded}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded"
+          >
+            {expanded ? (
+              <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>{expanded ? 'Hide Output' : 'View Output'}</span>
+          </button>
+        )}
+
+        {expanded && (
+          <div className="space-y-2.5 pt-1">
+            {preview.text && (
+              <p className="text-xs leading-relaxed text-[#4E536B] dark:text-[#A3A9C2] whitespace-pre-wrap bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3.5">
+                {preview.text}
+              </p>
+            )}
+            {preview.data && (
+              <pre className="a2a-raw-code">
+                {JSON.stringify(preview.data, null, 2)}
+              </pre>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <section
@@ -230,96 +301,50 @@ export default function A2AActivityPanel({
           )}
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {visibleTasks.map((task) => {
-            const expanded = Boolean(expandedTaskIds[task.id]);
-            const preview = extractTaskPreview(task);
-            const stateMeta = formatStateMeta(task.state);
-            return (
-              <div key={task.id} className="a2a-activity-card space-y-2.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2 min-w-0">
-                    <span className="text-xs sm:text-sm font-semibold text-[#111322] dark:text-[#F4F6FB] truncate">
-                      {task.callerAgentName || 'External Agent'}
-                    </span>
-                    <span className="a2a-badge a2a-badge--label">
-                      {formatSkillLabel(task.skillId)}
-                    </span>
-                    <span className={stateMeta.className}>{stateMeta.label}</span>
-                    {preview.fitScore !== null && (
-                      <span
-                        className={`a2a-badge ${
-                          preview.fitScore >= 80
-                            ? 'a2a-badge--ok'
-                            : preview.fitScore < 60
-                              ? 'a2a-badge--warn'
-                              : ''
-                        }`}
-                      >
-                        Fit {preview.fitScore}/100
-                      </span>
-                    )}
-                  </div>
-
-                  <span className="text-[11px] font-mono text-[#6E748F] dark:text-[#7A819E] shrink-0">
-                    {formatTaskTimestamp(task.createdAt)}
-                  </span>
-                </div>
-
-                {(preview.text || preview.data) && (
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(task.id)}
-                    aria-expanded={expanded}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#2D295E] dark:text-[#8DB9F0] hover:underline cursor-pointer rounded"
-                  >
-                    {expanded ? (
-                      <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    ) : (
-                      <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    )}
-                    <span>{expanded ? 'Hide Output' : 'View Output'}</span>
-                  </button>
-                )}
-
-                {expanded && (
-                  <div className="space-y-2.5 pt-1">
-                    {preview.text && (
-                      <p className="text-xs leading-relaxed text-[#4E536B] dark:text-[#A3A9C2] whitespace-pre-wrap bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl p-3.5">
-                        {preview.text}
-                      </p>
-                    )}
-                    {preview.data && (
-                      <pre className="a2a-raw-code">
-                        {JSON.stringify(preview.data, null, 2)}
-                      </pre>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div>
+          <div className="space-y-2.5">
+            {primaryTasks.map((task) => renderTaskCard(task, false))}
+          </div>
 
           {hasOverflow && (
-            <div className="pt-1 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setShowAll((prev) => !prev)}
-                className="a2a-btn a2a-btn--ghost"
+            <>
+              <div
+                aria-hidden={!showAll}
+                className={`a2a-extra-collapse ${showAll ? 'a2a-extra-collapse--open' : ''}`}
               >
-                {showAll ? (
-                  <>
-                    <ChevronDown className="w-3.5 h-3.5 rotate-180" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Show less</span>
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Show more ({hiddenCount})</span>
-                  </>
-                )}
-              </button>
-            </div>
+                <div className="a2a-extra-collapse-inner">
+                  <div className="space-y-2.5 pt-2.5">
+                    {extraTasks.map((task, idx) => (
+                      <div
+                        key={task.id}
+                        className="a2a-extra-item"
+                        style={{
+                          '--a2a-item-delay': `${Math.min(idx * 80, 480)}ms`,
+                        }}
+                      >
+                        {renderTaskCard(task, !showAll)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-3.5 flex justify-center">
+                <button
+                  type="button"
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll((prev) => !prev)}
+                  className="a2a-btn a2a-btn--ghost"
+                >
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 a2a-chevron ${showAll ? 'a2a-chevron--open' : ''}`}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span>{showAll ? 'Show less' : `Show more (${hiddenCount})`}</span>
+                </button>
+              </div>
+            </>
           )}
         </div>
       )}

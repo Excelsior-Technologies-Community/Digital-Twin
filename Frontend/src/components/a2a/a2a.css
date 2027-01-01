@@ -855,6 +855,69 @@
   border-color: #323A54;
 }
 
+.a2a-extra-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.a2a-extra-collapse--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+}
+
+.a2a-extra-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.a2a-extra-item {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+  will-change: opacity, transform;
+}
+
+.a2a-extra-collapse--open .a2a-extra-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) var(--a2a-item-delay, 0ms),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1) var(--a2a-item-delay, 0ms);
+}
+
+.a2a-chevron {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.a2a-chevron--open {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a2a-extra-collapse,
+  .a2a-extra-collapse--open,
+  .a2a-extra-item,
+  .a2a-extra-collapse--open .a2a-extra-item,
+  .a2a-chevron {
+    transition: none;
+  }
+
+  .a2a-extra-item {
+    transform: none;
+  }
+}
+
 @media (max-width: 639px) {
   .a2a-backdrop {
     padding: 0.375rem;

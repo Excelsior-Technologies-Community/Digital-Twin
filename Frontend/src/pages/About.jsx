@@ -359,7 +359,7 @@ export default function About() {
               <div
                 role="tablist"
                 aria-label="Grounding pipeline stages"
-                className="flex-1 flex flex-col rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] divide-y divide-[#E2E5F0] dark:divide-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
+                className="flex-1 flex flex-col rounded-2xl bg-white dark:bg-[#131724] border border-[#E2E5F0] dark:border-[#23293D] overflow-hidden shadow-[0_10px_30px_-16px_rgba(17,19,34,0.12)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.6)]"
               >
                 {CONTRACT_STAGES.map((stage, idx) => {
                   const isActive = activeStage === idx;
@@ -372,10 +372,12 @@ export default function About() {
                       aria-selected={isActive}
                       aria-controls="contract-inspector-panel"
                       onClick={() => setActiveStage(idx)}
-                      className={`flex-1 w-full text-left p-5 flex flex-col justify-center transition-colors border-l-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                      className={`flex-1 w-full text-left p-5 flex flex-col justify-center transition-colors border-l-0 border-r-0 border-b-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] ${
+                        idx > 0 ? 'border-t border-[#E2E5F0] dark:border-[#23293D]' : 'border-t-0'
+                      } ${
                         isActive
-                          ? 'border-l-[#2D295E] dark:border-l-[#8DB9F0] bg-[#EEF0F8]/70 dark:bg-[#1B2032]'
-                          : 'border-l-transparent bg-white dark:bg-[#131724] hover:bg-[#F7F8FC] dark:hover:bg-[#1B2032]/50'
+                          ? 'bg-[#EEF0F8]/70 dark:bg-[#1B2032]'
+                          : 'bg-white dark:bg-[#131724] hover:bg-[#F7F8FC] dark:hover:bg-[#1B2032]/50'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">

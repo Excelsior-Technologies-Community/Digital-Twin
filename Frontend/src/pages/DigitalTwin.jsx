@@ -1480,12 +1480,14 @@ export default function DigitalTwin() {
             </div>
 
             {resolvedSlug && (
-              <A2AActivityPanel
-                slug={resolvedSlug}
-                editToken={cachedA2AEditToken}
-                refreshKey={a2aRefreshKey}
-                onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
-              />
+              <ScrollReveal distance={20}>
+                <A2AActivityPanel
+                  slug={resolvedSlug}
+                  editToken={cachedA2AEditToken}
+                  refreshKey={a2aRefreshKey}
+                  onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
+                />
+              </ScrollReveal>
             )}
 
             <section aria-label="Verified extraction dossier" className="space-y-6">

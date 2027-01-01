@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
 const getVariantClassName = (type) => {
@@ -20,7 +20,7 @@ const getBadgeMeta = (type) => {
   switch (type) {
     case 'success':
       return {
-        Icon: CheckCircle2,
+        Icon: null,
         badgeClass:
           'bg-emerald-500/[0.12] text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300',
       };
@@ -101,10 +101,37 @@ function ToastItem({ item, onDismiss, onPause, onResume }) {
         }`}
       >
         <div
-          className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center ${badgeClass}`}
+          key={`${item.id}-${item.revision ?? 0}-icon`}
+          className={`dt-toast-icon-badge h-9 w-9 shrink-0 rounded-full flex items-center justify-center ${badgeClass}`}
           aria-hidden="true"
         >
-          <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
+          {item.type === 'success' ? (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="w-[22px] h-[22px]"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9.5"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="dt-toast-check-circle"
+              />
+              <path
+                d="M8 12.4l2.7 2.7 5.6-5.9"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="dt-toast-check-path"
+              />
+            </svg>
+          ) : (
+            <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
+          )}
         </div>
 
         <div className="flex-1 min-w-0 pr-1">

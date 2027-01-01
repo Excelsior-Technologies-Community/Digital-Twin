@@ -265,134 +265,77 @@
   .dt-toast-card {
     --dt-toast-bg: #FFFFFF;
     --dt-toast-duration: 3800ms;
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #6D28D9 0%,
-        #8B5CF6 26%,
-        #C084FC 46%,
-        #F5B69E 64%,
-        #FCD34D 78%,
-        #A855F7 92%,
-        #6D28D9 100%);
     --dt-toast-progress: linear-gradient(90deg, #6D28D9 0%, #8B5CF6 55%, #F5B69E 100%);
     min-width: min(280px, 100%);
     max-width: min(390px, 100%);
     width: fit-content;
     border-radius: 1rem;
-    border: 1.5px solid transparent;
-    background-image: linear-gradient(var(--dt-toast-bg), var(--dt-toast-bg)), var(--dt-toast-edge);
-    background-origin: border-box;
-    background-clip: padding-box, border-box;
-    box-shadow: 0 12px 32px -10px rgba(17, 19, 34, 0.14), 0 2px 8px -2px rgba(139, 92, 246, 0.1);
-    animation: dtSunlightBorderSpin 5.5s linear infinite, dtToastIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    border: none;
+    outline: none;
+    background-color: var(--dt-toast-bg);
+    box-shadow: 0 14px 36px -10px rgba(17, 19, 34, 0.16), 0 4px 12px -4px rgba(17, 19, 34, 0.08);
+    animation: dtToastIn 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     will-change: transform, opacity;
   }
 
   .dark .dt-toast-card {
     --dt-toast-bg: #131724;
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #8B5CF6 0%,
-        #A78BFA 24%,
-        #D8B4FE 46%,
-        #F5B69E 64%,
-        #FDE68A 78%,
-        #8DB9F0 92%,
-        #8B5CF6 100%);
     --dt-toast-progress: linear-gradient(90deg, #8B5CF6 0%, #A78BFA 55%, #F5B69E 100%);
-    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(167, 139, 250, 0.08);
+    border: none;
+    outline: none;
+    box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.62), 0 4px 14px -4px rgba(0, 0, 0, 0.42);
   }
 
   .dt-toast-card.dt-toast-exiting {
-    animation: dtSunlightBorderSpin 5.5s linear infinite, dtToastOut 180ms ease-in forwards;
+    animation: dtToastOut 180ms ease-in forwards;
   }
 
-  .dt-toast-card:hover,
-  .dt-toast-card:focus-within {
-    animation-play-state: paused, running;
+  .dt-toast-icon-badge {
+    animation: dtToastIconPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  .dt-toast-check-circle {
+    stroke-dasharray: 62;
+    stroke-dashoffset: 62;
+    animation: dtToastCheckDraw 340ms cubic-bezier(0.65, 0, 0.45, 1) forwards;
+  }
+
+  .dt-toast-check-path {
+    stroke-dasharray: 16;
+    stroke-dashoffset: 16;
+    animation: dtToastCheckDraw 360ms cubic-bezier(0.65, 0, 0.45, 1) 140ms forwards;
   }
 
   .dt-toast-success {
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #059669 0%,
-        #10B981 26%,
-        #8B5CF6 52%,
-        #C084FC 66%,
-        #F5B69E 80%,
-        #10B981 100%);
     --dt-toast-progress: linear-gradient(90deg, #059669 0%, #10B981 100%);
   }
 
   .dark .dt-toast-success {
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #34D399 0%,
-        #10B981 28%,
-        #A78BFA 54%,
-        #D8B4FE 68%,
-        #F5B69E 82%,
-        #34D399 100%);
     --dt-toast-progress: linear-gradient(90deg, #10B981 0%, #34D399 100%);
   }
 
   .dt-toast-error {
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #E11D48 0%,
-        #FB7185 30%,
-        #8B5CF6 58%,
-        #F5B69E 78%,
-        #E11D48 100%);
     --dt-toast-progress: linear-gradient(90deg, #E11D48 0%, #FB7185 100%);
   }
 
   .dark .dt-toast-error {
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #FB7185 0%,
-        #FDA4AF 30%,
-        #A78BFA 58%,
-        #F5B69E 78%,
-        #FB7185 100%);
     --dt-toast-progress: linear-gradient(90deg, #FB7185 0%, #FDA4AF 100%);
   }
 
   .dt-toast-warning {
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #D97706 0%,
-        #F59E0B 30%,
-        #F5B69E 58%,
-        #8B5CF6 80%,
-        #D97706 100%);
     --dt-toast-progress: linear-gradient(90deg, #D97706 0%, #F59E0B 100%);
   }
 
   .dark .dt-toast-warning {
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #FBBF24 0%,
-        #FDE68A 30%,
-        #F5B69E 58%,
-        #A78BFA 80%,
-        #FBBF24 100%);
     --dt-toast-progress: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%);
   }
 
   .dt-toast-info {
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #6D28D9 0%,
-        #8B5CF6 26%,
-        #C084FC 46%,
-        #F5B69E 64%,
-        #FCD34D 78%,
-        #A855F7 92%,
-        #6D28D9 100%);
     --dt-toast-progress: linear-gradient(90deg, #6D28D9 0%, #8B5CF6 55%, #F5B69E 100%);
   }
 
   .dark .dt-toast-info {
-    --dt-toast-edge: conic-gradient(from var(--dt-sunlight-angle),
-        #8B5CF6 0%,
-        #A78BFA 24%,
-        #D8B4FE 46%,
-        #F5B69E 64%,
-        #FDE68A 78%,
-        #8DB9F0 92%,
-        #8B5CF6 100%);
     --dt-toast-progress: linear-gradient(90deg, #8B5CF6 0%, #A78BFA 55%, #F5B69E 100%);
   }
 
@@ -430,48 +373,6 @@
 
   .dt-auth-modal-backdrop {
     animation: dtModalBackdropIn 180ms ease-out forwards;
-  }
-
-  .dt-mini-wave-bar {
-    width: 3px;
-    border-radius: 9999px;
-    background-image: linear-gradient(180deg, #6D28D9 0%, #A78BFA 60%, #F5B69E 100%);
-    transform-origin: center bottom;
-    animation: dtMiniWavePulse 1.4s ease-in-out infinite;
-  }
-
-  .dark .dt-mini-wave-bar {
-    background-image: linear-gradient(180deg, #8DB9F0 0%, #A78BFA 55%, #F5B69E 100%);
-  }
-
-  .dt-mini-wave-1 {
-    height: 8px;
-    animation-delay: 0ms;
-  }
-
-  .dt-mini-wave-2 {
-    height: 14px;
-    animation-delay: 140ms;
-  }
-
-  .dt-mini-wave-3 {
-    height: 18px;
-    animation-delay: 280ms;
-  }
-
-  .dt-mini-wave-4 {
-    height: 11px;
-    animation-delay: 420ms;
-  }
-
-  .dt-mini-wave-5 {
-    height: 16px;
-    animation-delay: 560ms;
-  }
-
-  .dt-mini-wave-6 {
-    height: 9px;
-    animation-delay: 700ms;
   }
 }
 
@@ -710,12 +611,35 @@
 @keyframes dtToastIn {
   from {
     opacity: 0;
-    transform: translate3d(0, -12px, 0) scale(0.96);
+    transform: translate3d(0, -14px, 0) scale(0.95);
   }
 
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dtToastIconPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dtToastCheckDraw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -773,20 +697,6 @@
   }
 }
 
-@keyframes dtMiniWavePulse {
-
-  0%,
-  100% {
-    transform: scaleY(0.45);
-    opacity: 0.72;
-  }
-
-  50% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-}
-
 @keyframes dtModalBackdropIn {
   from {
     opacity: 0;
@@ -821,6 +731,18 @@
     animation: dtToastFadeOut 150ms ease forwards;
   }
 
+  .dt-toast-icon-badge {
+    animation: none;
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .dt-toast-check-circle,
+  .dt-toast-check-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
   .dt-toast-progress-bar {
     animation: none;
     transform: scaleX(1);
@@ -829,12 +751,6 @@
 
   .animate-dtModalEnter {
     animation: dtToastFadeIn 150ms ease forwards;
-  }
-
-  .dt-mini-wave-bar {
-    animation: none;
-    transform: scaleY(0.8);
-    opacity: 0.9;
   }
 
   .dt-auth-modal-backdrop {
