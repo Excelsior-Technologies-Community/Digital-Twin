@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ArrowRight, ChevronDown, User, Layers, History, Camera, LogOut } from 'lucide-react';
+import { Menu, X, ArrowRight, UploadCloud, ChevronDown, User, Layers, History, Camera, LogOut } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
 import BrandLogo from './BrandLogo';
@@ -145,6 +145,7 @@ export default function Navbar() {
   ];
 
   const isStudioActive = location.pathname === '/studio' || location.pathname === '/result';
+  const showNewUploadCta = !isInitializing && isAuthenticated && Boolean(effectiveActiveTwinSlug);
   const studioButtonStyle = isStudioActive
     ? 'bg-[#201C47] text-white dark:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-sm ring-2 ring-[#2D295E]/35 dark:ring-[#8DB9F0]/45 ring-offset-2 ring-offset-white dark:ring-offset-[#131724]'
     : 'bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] shadow-xs';
@@ -175,18 +176,26 @@ export default function Navbar() {
     },
   ];
 
-  const renderStudioButtonContent = (isMobile = false) => (
-    <>
-      <span>{isStudioActive ? 'In Studio' : 'Launch Studio'}</span>
-      {!isStudioActive && (
-        <ArrowRight
-          className={isMobile ? 'w-4 h-4' : 'w-3.5 h-3.5'}
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
-      )}
-    </>
-  );
+  const renderStudioButtonContent = (isMobile = false) => {
+    const iconClass = isMobile ? 'w-4 h-4 shrink-0' : 'w-3.5 h-3.5 shrink-0';
+    if (isStudioActive) {
+      return <span>In Studio</span>;
+    }
+    if (showNewUploadCta) {
+      return (
+        <>
+          <UploadCloud className={iconClass} strokeWidth={1.75} aria-hidden="true" />
+          <span>New Upload</span>
+        </>
+      );
+    }
+    return (
+      <>
+        <span>Launch Studio</span>
+        <ArrowRight className={iconClass} strokeWidth={1.75} aria-hidden="true" />
+      </>
+    );
+  };
 
   return (
     <header className="sticky top-0 z-40 px-4 sm:px-6 pt-3 sm:pt-4">

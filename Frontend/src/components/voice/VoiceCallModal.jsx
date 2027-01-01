@@ -43,6 +43,7 @@ export default function VoiceCallModal({
   twinName,
   twinTitle,
   visitorName,
+  embedded = false,
 }) {
   const modalRef = useRef(null);
   const captionsEndRef = useRef(null);
@@ -85,16 +86,16 @@ export default function VoiceCallModal({
     onClose?.();
   }, [endSession, onClose]);
 
-  useFocusTrap(isOpen, modalRef, handleClose);
+  useFocusTrap(Boolean(isOpen && !embedded), modalRef, handleClose);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen || embedded) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen]);
+  }, [isOpen, embedded]);
 
   useEffect(() => {
     if (!showCaptions) return;
@@ -155,6 +156,192 @@ export default function VoiceCallModal({
     if (latestUserText && latestModelText) break;
   }
 
+  const modalContent = (
+    <div
+      ref={modalRef}
+      role={embedded ? 'region' : 'dialog'}
+      aria-modal={embedded ? undefined : 'true'}
+      aria-labelledby="voice-call-modal-title"
+      tabIndex={embedded ? undefined : -1}
+      className={embedded ? 'voice-modal voice-modal--embedded' : 'voice-modal'}
+    >
+      <div className="voice-topbar">
+        <div className="voice-identity">
+          <div className="voice-avatar" aria-hidden="true">
+            {getInitials(displayName)}
+          </div>
+          <div className="voice-identity-text">
+            <h2 id="voice-call-modal-title" className="voice-candidate-name">
+              {displayName}
+            </h2>
+            <p className="voice-candidate-title">{displayTitle}</p>
+          </div>
+        </div>
+
+        <div className="voice-topbar-actions">
+          <span
+            role="status"
+            aria-live="polite"
+            className={`voice-status-pill ${statusPillModifier}`}
+          >
+            {STATUS_LABELS[status] || 'Ready'}
+          </span>
+
+          {isCallActive && (
+            <span
+              aria-label="Remaining call time"
+              className={`voice-timer ${remainingSeconds <= 30 ? 'voice-timer--warn' : ''}`}
+            >
+              {formatCountdown(remainingSeconds)}
+            </span>
+          )}
+
+          {!embedded && (
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close voice call modal"
+              className="voice-close-btn"
+            >
+              <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="voice-body">
+        <div className="voice-stage-wrap">
+          <VoiceTwinStage3D
+            status={status}
+            getAudioMetrics={getAudioMetrics}
+            twinName={displayName}
+            latestUserText={latestUserText}
+            latestModelText={latestModelText}
+          />
+        </div>
+
+        <p className="voice-prompt-line">{dynamicPrompt}</p>
+
+        {warningMessage && isCallActive && (
+          <div role="status" className="voice-banner voice-banner--warn">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+            <span>{warningMessage}</span>
+          </div>
+        )}
+
+        {status === 'error' && errorMessage && (
+          <div role="alert" className="voice-banner voice-banner--error">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {showStarterPrompts && (
+          <div className="voice-starters" aria-label="Quick voice prompts">
+            {STARTER_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => sendTextTurn(prompt)}
+                className="voice-starter-chip"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showCaptions && (
+          <div
+            className="voice-captions"
+            role="log"
+            aria-live="polite"
+            aria-label="Live captions"
+          >
+            {transcripts.length === 0 ? (
+              <p className="voice-captions-empty">
+                Live captions appear here once the conversation begins.
+              </p>
+            ) : (
+              transcripts.map((entry) => (
+                <div key={entry.id} className="voice-caption-row">
+                  <span
+                    className={`voice-caption-speaker ${
+                      entry.role === 'user' ? 'voice-caption-speaker--user' : ''
+                    }`}
+                  >
+                    {entry.role === 'user' ? 'You' : displayName}
+                  </span>
+                  <p className="voice-caption-text">{entry.text}</p>
+                </div>
+              ))
+            )}
+            <div ref={captionsEndRef} />
+          </div>
+        )}
+      </div>
+
+      <div className="voice-footer">
+        {isCallActive ? (
+          <div className="voice-dock">
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-pressed={isMuted}
+              className={`voice-btn ${isMuted ? 'voice-btn--muted' : 'voice-btn--neutral'}`}
+            >
+              {isMuted ? (
+                <>
+                  <MicOff className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Unmute</span>
+                </>
+              ) : (
+                <>
+                  <Mic className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Mute</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowCaptions((prev) => !prev)}
+              aria-pressed={showCaptions}
+              className="voice-btn voice-btn--neutral"
+            >
+              <Subtitles className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{showCaptions ? 'Hide Captions' : 'Show Captions'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={endSession}
+              className="voice-btn voice-btn--danger"
+            >
+              <PhoneOff className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>End Call</span>
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={startSession}
+            className="voice-btn voice-btn--primary"
+          >
+            <Mic className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              {status === 'ended' || status === 'error' ? 'Reconnect Call' : 'Start Voice Call'}
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return modalContent;
+  }
+
   return createPortal(
     <div
       className="voice-backdrop"
@@ -164,183 +351,7 @@ export default function VoiceCallModal({
         }
       }}
     >
-      <div
-        ref={modalRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="voice-call-modal-title"
-        tabIndex={-1}
-        className="voice-modal"
-      >
-        <div className="voice-topbar">
-          <div className="voice-identity">
-            <div className="voice-avatar" aria-hidden="true">
-              {getInitials(displayName)}
-            </div>
-            <div className="voice-identity-text">
-              <h2 id="voice-call-modal-title" className="voice-candidate-name">
-                {displayName}
-              </h2>
-              <p className="voice-candidate-title">{displayTitle}</p>
-            </div>
-          </div>
-
-          <div className="voice-topbar-actions">
-            <span
-              role="status"
-              aria-live="polite"
-              className={`voice-status-pill ${statusPillModifier}`}
-            >
-              {STATUS_LABELS[status] || 'Ready'}
-            </span>
-
-            {isCallActive && (
-              <span
-                aria-label="Remaining call time"
-                className={`voice-timer ${remainingSeconds <= 30 ? 'voice-timer--warn' : ''}`}
-              >
-                {formatCountdown(remainingSeconds)}
-              </span>
-            )}
-
-            <button
-              type="button"
-              onClick={handleClose}
-              aria-label="Close voice call modal"
-              className="voice-close-btn"
-            >
-              <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <div className="voice-body">
-          <div className="voice-stage-wrap">
-            <VoiceTwinStage3D
-              status={status}
-              getAudioMetrics={getAudioMetrics}
-              twinName={displayName}
-              latestUserText={latestUserText}
-              latestModelText={latestModelText}
-            />
-          </div>
-
-          <p className="voice-prompt-line">{dynamicPrompt}</p>
-
-          {warningMessage && isCallActive && (
-            <div role="status" className="voice-banner voice-banner--warn">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-              <span>{warningMessage}</span>
-            </div>
-          )}
-
-          {status === 'error' && errorMessage && (
-            <div role="alert" className="voice-banner voice-banner--error">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {showStarterPrompts && (
-            <div className="voice-starters" aria-label="Quick voice prompts">
-              {STARTER_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => sendTextTurn(prompt)}
-                  className="voice-starter-chip"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {showCaptions && (
-            <div
-              className="voice-captions"
-              role="log"
-              aria-live="polite"
-              aria-label="Live captions"
-            >
-              {transcripts.length === 0 ? (
-                <p className="voice-captions-empty">
-                  Live captions appear here once the conversation begins.
-                </p>
-              ) : (
-                transcripts.map((entry) => (
-                  <div key={entry.id} className="voice-caption-row">
-                    <span
-                      className={`voice-caption-speaker ${
-                        entry.role === 'user' ? 'voice-caption-speaker--user' : ''
-                      }`}
-                    >
-                      {entry.role === 'user' ? 'You' : displayName}
-                    </span>
-                    <p className="voice-caption-text">{entry.text}</p>
-                  </div>
-                ))
-              )}
-              <div ref={captionsEndRef} />
-            </div>
-          )}
-        </div>
-
-        <div className="voice-footer">
-          {isCallActive ? (
-            <div className="voice-dock">
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-pressed={isMuted}
-                className={`voice-btn ${isMuted ? 'voice-btn--muted' : 'voice-btn--neutral'}`}
-              >
-                {isMuted ? (
-                  <>
-                    <MicOff className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Unmute</span>
-                  </>
-                ) : (
-                  <>
-                    <Mic className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Mute</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowCaptions((prev) => !prev)}
-                aria-pressed={showCaptions}
-                className="voice-btn voice-btn--neutral"
-              >
-                <Subtitles className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>{showCaptions ? 'Hide Captions' : 'Show Captions'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={endSession}
-                className="voice-btn voice-btn--danger"
-              >
-                <PhoneOff className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>End Call</span>
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={startSession}
-              className="voice-btn voice-btn--primary"
-            >
-              <Mic className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>
-                {status === 'ended' || status === 'error' ? 'Reconnect Call' : 'Start Voice Call'}
-              </span>
-            </button>
-          )}
-        </div>
-      </div>
+      {modalContent}
     </div>,
     document.body
   );

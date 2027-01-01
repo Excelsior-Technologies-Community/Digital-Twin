@@ -95,6 +95,7 @@ export default function RecruiterAgentSimulatorModal({
   slug,
   twinName,
   onSimulationComplete,
+  embedded = false,
 }) {
   const modalRef = useRef(null);
   const abortRef = useRef(null);
@@ -127,16 +128,16 @@ export default function RecruiterAgentSimulatorModal({
     onClose();
   };
 
-  useFocusTrap(isOpen, modalRef, handleClose);
+  useFocusTrap(Boolean(isOpen && !embedded), modalRef, handleClose);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen || embedded) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen]);
+  }, [isOpen, embedded]);
 
   useEffect(() => {
     return () => {
@@ -397,44 +398,8 @@ export default function RecruiterAgentSimulatorModal({
     credentialsResult || interviewResult.statusText || roleFitResult.statusText || isRunning
   );
 
-  return createPortal(
-    <div
-      className="a2a-backdrop"
-      onClick={handleClose}
-      role="presentation"
-    >
-      <div
-        ref={modalRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="a2a-sim-modal-title"
-        onClick={(e) => e.stopPropagation()}
-        className="a2a-modal a2a-modal--sim"
-      >
-        <div className="a2a-modal-header">
-          <div className="min-w-0 space-y-1">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
-              Autonomous Screening
-            </span>
-            <h2
-              id="a2a-sim-modal-title"
-              className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate"
-            >
-              {twinName ? `Simulate Recruiter Agent — ${twinName}` : 'Simulate Recruiter Agent'}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close Recruiter Agent Simulator"
-            className="a2a-icon-close shrink-0"
-          >
-            <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="a2a-modal-body space-y-5">
+  const simulatorContent = (
+        <div className="space-y-5">
           <div className="a2a-surface p-4 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -808,6 +773,52 @@ export default function RecruiterAgentSimulatorModal({
               </>
             )}
           </div>
+        </div>
+  );
+
+  if (embedded) {
+    return simulatorContent;
+  }
+
+  return createPortal(
+    <div
+      className="a2a-backdrop"
+      onClick={handleClose}
+      role="presentation"
+    >
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="a2a-sim-modal-title"
+        onClick={(e) => e.stopPropagation()}
+        className="a2a-modal a2a-modal--sim"
+      >
+        <div className="a2a-modal-header">
+          <div className="min-w-0 space-y-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C3F24] dark:text-[#F5B69E] block">
+              Autonomous Screening
+            </span>
+            <h2
+              id="a2a-sim-modal-title"
+              className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#111322] dark:text-[#F4F6FB] truncate"
+            >
+              {twinName ? `Simulate Recruiter Agent — ${twinName}` : 'Simulate Recruiter Agent'}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close Recruiter Agent Simulator"
+            className="a2a-icon-close shrink-0"
+          >
+            <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="a2a-modal-body">
+          {simulatorContent}
         </div>
 
         <div className="a2a-modal-footer">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
@@ -16,6 +16,7 @@ import {
 import {
   Send,
   ArrowLeft,
+  ArrowRight,
   FileCheck2,
   AlertCircle,
   Loader2,
@@ -28,10 +29,12 @@ import {
   Play,
   User,
   ShieldCheck,
-  Bot,
+  MessageSquare,
   Mic,
+  MicOff,
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import './publicTwinHub.css';
 
 const AgentCardModal = React.lazy(() => import('../components/a2a/AgentCardModal'));
 const RecruiterAgentSimulatorModal = React.lazy(
@@ -40,6 +43,11 @@ const RecruiterAgentSimulatorModal = React.lazy(
 const VoiceCallModal = React.lazy(() => import('../components/voice/VoiceCallModal'));
 
 const VISITOR_NAME_STORAGE_KEY = 'digitalTwinVisitorName';
+
+const parseModeParam = (value) => {
+  if (value === 'voice' || value === 'chat' || value === 'a2a') return value;
+  return null;
+};
 
 const safeGetLocalStorageItem = (key) => {
   if (typeof window === 'undefined' || !window.localStorage) return null;
@@ -280,8 +288,18 @@ const buildMessageId = (prefix, seq) => `${prefix}-${Date.now()}-${seq}`;
 export default function PublicTwinChat() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const shouldReduceMotion = useReducedMotion();
+  const activeMode = parseModeParam(searchParams.get('mode'));
+
+  const selectMode = (nextMode) => {
+    if (nextMode) {
+      setSearchParams({ mode: nextMode }, { replace: false });
+    } else {
+      setSearchParams({}, { replace: false });
+    }
+  };
 
   const [twinData, setTwinData] = useState(null);
   const [isLoadingTwin, setIsLoadingTwin] = useState(true);
@@ -384,10 +402,9 @@ export default function PublicTwinChat() {
   const [chatCooldownSeconds, setChatCooldownSeconds] = useState(0);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [isCredentialsOpen, setIsCredentialsOpen] = useState(false);
-  const [isA2ACardOpen, setIsA2ACardOpen] = useState(false);
   const [isA2ASimulatorOpen, setIsA2ASimulatorOpen] = useState(false);
-  const [isVoiceCallOpen, setIsVoiceCallOpen] = useState(false);
   const [voiceStatusState, setVoiceStatusState] = useState({ slug: '', enabled: false });
+  const [voiceRetryTick, setVoiceRetryTick] = useState(0);
 
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
@@ -459,9 +476,10 @@ export default function PublicTwinChat() {
   };
 
   useEffect(() => {
+    if (activeMode !== 'chat' || isLoadingTwin || twinError) return undefined;
     handleScroll();
     const el = scrollRef.current;
-    if (!el) return;
+    if (!el) return undefined;
 
     const onWheel = (e) => {
       if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
@@ -477,7 +495,7 @@ export default function PublicTwinChat() {
       el.removeEventListener('wheel', onWheel);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [activeMode, isLoadingTwin, twinError]);
 
   const handleMouseDown = (e) => {
     if (!scrollRef.current) return;
@@ -620,11 +638,10 @@ export default function PublicTwinChat() {
   const isTwinPaused = twinData?.isActive === false || twinData?.isActive === 0;
   const activeVoiceSlug =
     !twinError && twinData && !isTwinPaused ? twinData.publicSlug || slug || '' : '';
-  const voiceEnabled = Boolean(
-    activeVoiceSlug &&
-      voiceStatusState.slug === activeVoiceSlug &&
-      voiceStatusState.enabled
+  const voiceStatusLoaded = Boolean(
+    activeVoiceSlug && voiceStatusState.slug === activeVoiceSlug
   );
+  const voiceEnabled = Boolean(voiceStatusLoaded && voiceStatusState.enabled);
 
   useEffect(() => {
     if (!activeVoiceSlug) return undefined;
@@ -648,7 +665,7 @@ export default function PublicTwinChat() {
       isMounted = false;
       controller.abort();
     };
-  }, [activeVoiceSlug]);
+  }, [activeVoiceSlug, voiceRetryTick]);
 
   const hasOwnerEditAccess = Boolean(
     slug && (safeGetLocalStorageItem(`twinEditToken:${slug}`) || isAuthenticated)
@@ -929,22 +946,38 @@ export default function PublicTwinChat() {
           ? 'linear-gradient(to right, black 0%, black 92%, transparent 100%)'
           : 'none';
 
+  const resolvedPublicSlug = twinData?.publicSlug || slug || '';
+
   return (
-    <div className="min-h-[100dvh] h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] font-sans flex flex-col selection:bg-[#8DB9F0]/30 selection:text-[#111322] dark:selection:bg-[#8DB9F0]/30 dark:selection:text-[#F4F6FB] overflow-hidden transition-colors">
+    <div
+      className={`min-h-[100dvh] h-[100dvh] bg-[#F7F8FC] dark:bg-[#0B0E17] text-[#111322] dark:text-[#F4F6FB] font-sans flex flex-col selection:bg-[#8DB9F0]/30 selection:text-[#111322] dark:selection:bg-[#8DB9F0]/30 dark:selection:text-[#F4F6FB] overflow-hidden transition-colors ${
+        activeMode === 'voice' && !isLoadingTwin && !twinError ? 'hub-voice-viewport' : ''
+      }`}
+    >
       <header className="flex-none border-b border-[#E2E5F0] dark:border-[#23293D] bg-white dark:bg-[#131724] sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-3.5 transition-colors">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
-            {canGoBackInternally && (
+            {activeMode !== null && !isLoadingTwin && !twinError ? (
+              <button
+                type="button"
+                onClick={() => selectMode(null)}
+                aria-label="Back to recruiter access hub"
+                className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] transition-colors border border-[#E2E5F0] dark:border-[#23293D] shadow-xs flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                title="All recruiter access modes"
+              >
+                <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            ) : canGoBackInternally ? (
               <button
                 type="button"
                 onClick={() => navigate(-1)}
                 aria-label="Go back"
-                className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] transition-colors border border-[#E2E5F0] dark:border-[#23293D] shadow-xs flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
+                className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-white dark:bg-[#131724] hover:bg-[#EEF0F8] dark:hover:bg-[#1B2032] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] transition-colors border border-[#E2E5F0] dark:border-[#23293D] shadow-xs flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0]"
                 title="Return to previous screen"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
-            )}
+            ) : null}
 
             {isLoadingTwin ? (
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
@@ -960,9 +993,15 @@ export default function PublicTwinChat() {
                   {getInitials(twinData?.name)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h1 className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight truncate">
-                    {twinData?.name || 'Digital Twin'}
-                  </h1>
+                  {activeMode === null && !twinError ? (
+                    <p className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight truncate">
+                      {twinData?.name || 'Digital Twin'}
+                    </p>
+                  ) : (
+                    <h1 className="font-display font-bold text-base sm:text-lg text-[#111322] dark:text-[#F4F6FB] tracking-tight truncate">
+                      {twinData?.name || 'Digital Twin'}
+                    </h1>
+                  )}
                   <p className="mt-0.5 text-[11px] sm:text-xs font-sans font-medium text-[#4E536B] dark:text-[#A3A9C2] truncate">
                     {twinData?.title || 'Verified Candidate Profile'}
                   </p>
@@ -978,56 +1017,18 @@ export default function PublicTwinChat() {
                 className="min-w-[44px] h-[44px] md:h-[36px] sm:w-44 rounded-full bg-[#EEF0F8] dark:bg-[#1B2032] animate-pulse motion-reduce:animate-none shrink-0"
               />
             ) : !twinError && twinData ? (
-              <>
-                {!isTwinPaused && (
-                  <>
-                    {voiceEnabled && (
-                      <button
-                        type="button"
-                        onClick={() => setIsVoiceCallOpen(true)}
-                        aria-label="Start Voice Call"
-                        title="Voice Call"
-                        className="shrink-0 min-w-[40px] min-h-[40px] md:min-h-[36px] px-2.5 lg:px-3 lg:py-1.5 bg-white hover:bg-[#EEF0F8] hover:border-[#CFD4E6] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#131724] dark:hover:bg-[#1B2032] dark:hover:border-[#323A54] dark:text-[#8DB9F0] dark:border-[#23293D] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
-                      >
-                        <Mic className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                        <span className="hidden lg:inline">Voice Call</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setIsA2ACardOpen(true)}
-                      aria-label="Inspect A2A Agent Card"
-                      title="A2A Agent Card"
-                      className="shrink-0 min-w-[40px] min-h-[40px] md:min-h-[36px] px-2.5 lg:px-3 lg:py-1.5 bg-white hover:bg-[#EEF0F8] hover:border-[#CFD4E6] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#131724] dark:hover:bg-[#1B2032] dark:hover:border-[#323A54] dark:text-[#8DB9F0] dark:border-[#23293D] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
-                    >
-                      <ShieldCheck className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span className="hidden lg:inline">A2A Card</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsA2ASimulatorOpen(true)}
-                      aria-label="Simulate Recruiter Agent"
-                      title="Simulate Recruiter Agent"
-                      className="shrink-0 min-w-[40px] min-h-[40px] md:min-h-[36px] px-2.5 lg:px-3 lg:py-1.5 bg-[#2D295E] hover:bg-[#201C47] text-white dark:bg-[#8DB9F0] dark:hover:bg-[#A3C7F4] dark:text-[#0B0E17] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
-                    >
-                      <Bot className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                      <span className="hidden lg:inline">Simulate Agent</span>
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setIsCredentialsOpen(true)}
-                  aria-label="View Verified Credentials"
-                  aria-expanded={isCredentialsOpen}
-                  aria-controls="verified-credentials-drawer"
-                  className="shrink-0 min-w-[44px] min-h-[44px] md:min-h-[36px] px-2.5 min-[400px]:px-3 sm:px-3.5 sm:py-1.5 bg-[#EEF0F8] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#1B2032] dark:hover:bg-[#232940] dark:hover:border-[#323A54] dark:text-[#8DB9F0] dark:border-[#23293D] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
-                >
-                  <FileCheck2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="hidden min-[400px]:inline sm:hidden">Docs</span>
-                  <span className="hidden sm:inline">View Verified Credentials</span>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => setIsCredentialsOpen(true)}
+                aria-label="View Verified Credentials"
+                aria-expanded={isCredentialsOpen}
+                aria-controls="verified-credentials-drawer"
+                className="shrink-0 min-w-[44px] min-h-[44px] md:min-h-[36px] px-2.5 min-[400px]:px-3 sm:px-3.5 sm:py-1.5 bg-[#EEF0F8] hover:bg-[#E5E8F5] hover:border-[#CFD4E6] text-[#2D295E] border border-[#E2E5F0] dark:bg-[#1B2032] dark:hover:bg-[#232940] dark:hover:border-[#323A54] dark:text-[#8DB9F0] dark:border-[#23293D] rounded-full text-xs font-sans font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+              >
+                <FileCheck2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden min-[400px]:inline sm:hidden">Docs</span>
+                <span className="hidden sm:inline">View Verified Credentials</span>
+              </button>
             ) : null}
             <div className="shrink-0">
               <ThemeToggle />
@@ -1036,7 +1037,11 @@ export default function PublicTwinChat() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto flex flex-col min-h-0 overflow-hidden">
+      <main
+        className={`flex-1 w-full mx-auto flex flex-col min-h-0 overflow-hidden ${
+          activeMode === 'chat' ? 'max-w-4xl' : 'max-w-5xl'
+        }`}
+      >
         {isLoadingTwin ? (
           <div
             role="status"
@@ -1192,6 +1197,287 @@ export default function PublicTwinChat() {
                 )}
               </div>
             )}
+            {activeMode === null ? (
+              <div className="hub-chooser-scroll">
+                <div className="hub-chooser-wrap">
+                  <div className="hub-chooser-hero">
+                    <div className="hub-chooser-avatar font-display" aria-hidden="true">
+                      {getInitials(twinData?.name)}
+                    </div>
+                    <span className="hub-chooser-eyebrow font-mono">
+                      Recruiter Access Hub
+                    </span>
+                    <h1 className="hub-chooser-name font-display">
+                      {twinData?.name || 'Digital Twin'}
+                    </h1>
+                    {twinData?.title && (
+                      <p className="hub-chooser-title font-sans">
+                        {twinData.title}
+                      </p>
+                    )}
+                    <p className="hub-chooser-subtitle font-sans">
+                      Choose how you would like to interview this candidate&apos;s verified, resume-grounded Digital Twin.
+                    </p>
+                  </div>
+
+                  <div className="hub-mode-grid">
+                    <button
+                      type="button"
+                      onClick={() => selectMode('voice')}
+                      className="hub-mode-card hub-mode-card--primary"
+                    >
+                      <div className="hub-mode-card-top">
+                        <span className="hub-mode-card-icon" aria-hidden="true">
+                          <Mic className="w-5 h-5" strokeWidth={1.75} />
+                        </span>
+                        <span
+                          className={`hub-mode-card-meta font-mono ${
+                            isTwinPaused || (voiceStatusLoaded && !voiceEnabled)
+                              ? 'hub-mode-card-meta--muted'
+                              : ''
+                          }`}
+                        >
+                          {isTwinPaused
+                            ? 'Paused'
+                            : voiceStatusLoaded
+                              ? voiceEnabled
+                                ? 'Voice ready'
+                                : 'Offline'
+                              : 'Checking...'}
+                        </span>
+                      </div>
+                      <span className="hub-mode-card-title font-display">
+                        Live 3D Voice Call
+                      </span>
+                      <p className="hub-mode-card-desc font-sans">
+                        Real-time voice interview with the 3D Digital Twin
+                      </p>
+                      <span className="hub-mode-card-cta font-sans">
+                        <span>Start 3D Call</span>
+                        <ArrowRight className="hub-mode-card-arrow" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectMode('chat')}
+                      className="hub-mode-card"
+                    >
+                      <div className="hub-mode-card-top">
+                        <span className="hub-mode-card-icon" aria-hidden="true">
+                          <MessageSquare className="w-5 h-5" strokeWidth={1.75} />
+                        </span>
+                        <span
+                          className={`hub-mode-card-meta font-mono ${
+                            isTwinPaused ? 'hub-mode-card-meta--muted' : ''
+                          }`}
+                        >
+                          {isTwinPaused ? 'Paused' : 'Instant text'}
+                        </span>
+                      </div>
+                      <span className="hub-mode-card-title font-display">
+                        Public Chat
+                      </span>
+                      <p className="hub-mode-card-desc font-sans">
+                        Ask resume-grounded questions via instant text chat
+                      </p>
+                      <span className="hub-mode-card-cta font-sans">
+                        <span>Open Chat</span>
+                        <ArrowRight className="hub-mode-card-arrow" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectMode('a2a')}
+                      className="hub-mode-card"
+                    >
+                      <div className="hub-mode-card-top">
+                        <span className="hub-mode-card-icon" aria-hidden="true">
+                          <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
+                        </span>
+                        <span
+                          className={`hub-mode-card-meta font-mono ${
+                            isTwinPaused ? 'hub-mode-card-meta--muted' : ''
+                          }`}
+                        >
+                          {isTwinPaused ? 'Paused' : 'ES256 signed'}
+                        </span>
+                      </div>
+                      <span className="hub-mode-card-title font-display">
+                        A2A Agent Connect
+                      </span>
+                      <p className="hub-mode-card-desc font-sans">
+                        Connect your recruiting AI agent via verified Agent Card
+                      </p>
+                      <span className="hub-mode-card-cta font-sans">
+                        <span>Inspect Card</span>
+                        <ArrowRight className="hub-mode-card-arrow" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                    </button>
+                  </div>
+
+                  <p className="hub-chooser-footer font-mono">
+                    No sign-in required for recruiters &middot; Grounded in verified resume credentials
+                  </p>
+                </div>
+              </div>
+            ) : activeMode === 'voice' ? (
+              <div className="hub-voice-shell" role="region" aria-label="Live 3D Voice Call">
+                <div className="hub-voice-inner">
+                  {isTwinPaused ? (
+                    <div className="hub-state-card">
+                      <span className="hub-state-icon" aria-hidden="true">
+                        <Pause className="w-5 h-5" strokeWidth={1.75} />
+                      </span>
+                      <h2 className="hub-panel-title font-display">Voice Call Paused</h2>
+                      <p className="hub-panel-desc font-sans">
+                        This Digital Twin link is currently paused and not accepting live voice interviews.
+                      </p>
+                      <div className="hub-state-actions">
+                        <button
+                          type="button"
+                          onClick={() => selectMode('chat')}
+                          className="hub-fallback-btn hub-fallback-btn--outline"
+                        >
+                          <MessageSquare className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Open Public Chat</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : !voiceStatusLoaded ? (
+                    <div className="hub-state-card" role="status" aria-live="polite">
+                      <span className="hub-state-icon" aria-hidden="true">
+                        <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" strokeWidth={1.75} />
+                      </span>
+                      <h2 className="hub-panel-title font-display">Checking Voice Availability</h2>
+                      <p className="hub-panel-desc font-sans">
+                        Verifying the live 3D voice gateway for {twinData?.name || 'this candidate'}...
+                      </p>
+                    </div>
+                  ) : !voiceEnabled ? (
+                    <div className="hub-state-card">
+                      <span className="hub-state-icon" aria-hidden="true">
+                        <MicOff className="w-5 h-5" strokeWidth={1.75} />
+                      </span>
+                      <h2 className="hub-panel-title font-display">Voice Interview Unavailable</h2>
+                      <p className="hub-panel-desc font-sans">
+                        Real-time 3D voice is currently offline or disabled for this Digital Twin. You can retry or continue with instant Public Chat or A2A Agent discovery.
+                      </p>
+                      <div className="hub-state-actions">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVoiceStatusState({ slug: '', enabled: false });
+                            setVoiceRetryTick((prev) => prev + 1);
+                          }}
+                          className="hub-fallback-btn hub-fallback-btn--primary"
+                        >
+                          <RefreshCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Retry Voice Check</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => selectMode('chat')}
+                          className="hub-fallback-btn hub-fallback-btn--outline"
+                        >
+                          <MessageSquare className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                          <span>Open Public Chat</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => selectMode('a2a')}
+                          className="hub-fallback-btn hub-fallback-btn--outline"
+                        >
+                          <ShieldCheck className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                          <span>A2A Agent</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Suspense
+                      fallback={
+                        <div className="hub-state-card" role="status" aria-live="polite">
+                          <span className="hub-state-icon" aria-hidden="true">
+                            <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" strokeWidth={1.75} />
+                          </span>
+                          <p className="hub-panel-desc font-sans">
+                            Loading 3D voice stage...
+                          </p>
+                        </div>
+                      }
+                    >
+                      <VoiceCallModal
+                        embedded
+                        isOpen
+                        slug={resolvedPublicSlug}
+                        twinName={twinData?.name}
+                        twinTitle={twinData?.title}
+                        visitorName={visitorName}
+                      />
+                    </Suspense>
+                  )}
+                </div>
+              </div>
+            ) : activeMode === 'a2a' ? (
+              <div className="hub-panel-scroll" role="region" aria-label="A2A Agent Connect">
+                <div className="hub-panel-inner">
+                  {isTwinPaused ? (
+                    <div className="hub-state-card">
+                      <span className="hub-state-icon" aria-hidden="true">
+                        <Pause className="w-5 h-5" strokeWidth={1.75} />
+                      </span>
+                      <h2 className="hub-panel-title font-display">A2A Discovery Paused</h2>
+                      <p className="hub-panel-desc font-sans">
+                        The public Agent Card and A2A RPC endpoint are temporarily paused while this Digital Twin link is inactive.
+                      </p>
+                      <div className="hub-state-actions">
+                        <button
+                          type="button"
+                          onClick={() => selectMode(null)}
+                          className="hub-fallback-btn hub-fallback-btn--outline"
+                        >
+                          <span>Back to Hub</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="hub-panel-card">
+                      <div className="hub-panel-head">
+                        <span className="hub-panel-eyebrow font-mono">
+                          A2A Agent Connect
+                        </span>
+                        <h2 className="hub-panel-title font-display">
+                          {twinData?.name ? `${twinData.name} — Agent Card` : 'Signed Agent Card'}
+                        </h2>
+                        <p className="hub-panel-desc font-sans">
+                          Copy the verified discovery URL below to connect any A2A-compatible recruiting agent directly, or run a live simulation.
+                        </p>
+                      </div>
+                      <Suspense
+                        fallback={
+                          <div className="py-10 flex flex-col items-center justify-center gap-3 text-center" role="status" aria-live="polite">
+                            <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
+                            <p className="text-sm font-sans text-[#4E536B] dark:text-[#A3A9C2]">
+                              Loading Agent Card inspector...
+                            </p>
+                          </div>
+                        }
+                      >
+                        <AgentCardModal
+                          embedded
+                          isOpen
+                          slug={resolvedPublicSlug}
+                          twinName={twinData?.name}
+                          onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
+                        />
+                      </Suspense>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+            <div className="flex-1 min-h-0 flex flex-col" role="region" aria-label="Public Chat">
             <div className="relative flex-1 min-h-0 flex flex-col">
               <div
                 ref={messagesContainerRef}
@@ -1536,6 +1822,8 @@ export default function PublicTwinChat() {
                 </div>
               </form>
             </div>
+            </div>
+            )}
           </div>
         )}
       </main>
@@ -1727,38 +2015,14 @@ export default function PublicTwinChat() {
         )}
       </AnimatePresence>
 
-      {(isA2ACardOpen || isA2ASimulatorOpen || (isVoiceCallOpen && voiceEnabled)) &&
-        !twinError &&
-        twinData &&
-        !isTwinPaused && (
+      {isA2ASimulatorOpen && !twinError && twinData && !isTwinPaused && (
         <Suspense fallback={null}>
-          {isA2ACardOpen && (
-            <AgentCardModal
-              isOpen={isA2ACardOpen}
-              onClose={() => setIsA2ACardOpen(false)}
-              slug={twinData?.publicSlug || slug}
-              twinName={twinData?.name}
-              onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
-            />
-          )}
-          {isA2ASimulatorOpen && (
-            <RecruiterAgentSimulatorModal
-              isOpen={isA2ASimulatorOpen}
-              onClose={() => setIsA2ASimulatorOpen(false)}
-              slug={twinData?.publicSlug || slug}
-              twinName={twinData?.name}
-            />
-          )}
-          {isVoiceCallOpen && voiceEnabled && (
-            <VoiceCallModal
-              isOpen={isVoiceCallOpen}
-              onClose={() => setIsVoiceCallOpen(false)}
-              slug={twinData?.publicSlug || slug}
-              twinName={twinData?.name}
-              twinTitle={twinData?.title}
-              visitorName={visitorName}
-            />
-          )}
+          <RecruiterAgentSimulatorModal
+            isOpen={isA2ASimulatorOpen}
+            onClose={() => setIsA2ASimulatorOpen(false)}
+            slug={resolvedPublicSlug}
+            twinName={twinData?.name}
+          />
         </Suspense>
       )}
     </div>

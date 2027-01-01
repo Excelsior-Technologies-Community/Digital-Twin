@@ -13,12 +13,10 @@ import { useSEO } from '../hooks/useSEO';
 import { getRateLimitMessage, isRateLimitError } from '../utils/rateLimit';
 
 import A2AActivityPanel from '../components/a2a/A2AActivityPanel';
+import './publicTwinHub.css';
 
 const SkillGraph3D = React.lazy(() => import('../components/SkillGraph3D'));
-const AgentCardModal = React.lazy(() => import('../components/a2a/AgentCardModal'));
-const RecruiterAgentSimulatorModal = React.lazy(
-  () => import('../components/a2a/RecruiterAgentSimulatorModal')
-);
+const A2AAgentModal = React.lazy(() => import('../components/a2a/A2AAgentModal'));
 const VoiceCallModal = React.lazy(() => import('../components/voice/VoiceCallModal'));
 
 import {
@@ -40,7 +38,6 @@ import {
   Search,
   X,
   ShieldCheck,
-  Bot,
   Mic
 } from 'lucide-react';
 
@@ -207,8 +204,7 @@ export default function DigitalTwin() {
   const [copied, setCopied] = useState(false);
   const [isActivityOpen, setIsActivityOpen] = useState(true);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
-  const [isA2ACardOpen, setIsA2ACardOpen] = useState(false);
-  const [isA2ASimulatorOpen, setIsA2ASimulatorOpen] = useState(false);
+  const [a2aModalState, setA2AModalState] = useState({ open: false, tab: 'card' });
   const [isVoiceCallOpen, setIsVoiceCallOpen] = useState(false);
   const [a2aRefreshKey, setA2aRefreshKey] = useState(0);
   const [activitySearch, setActivitySearch] = useState('');
@@ -890,15 +886,6 @@ export default function DigitalTwin() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => navigate('/studio')}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-semibold rounded-xl border border-[#E2E5F0] dark:border-[#23293D] shadow-xs transition-all active:scale-[0.98] min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
-                >
-                  <UploadCloud className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>New Upload</span>
-                </button>
-
                 {resolvedSlug && (
                   <button
                     type="button"
@@ -927,22 +914,11 @@ export default function DigitalTwin() {
                 {resolvedSlug && (
                   <button
                     type="button"
-                    onClick={() => setIsA2ACardOpen(true)}
+                    onClick={() => setA2AModalState({ open: true, tab: 'card' })}
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-[#1B2032] hover:bg-[#EEF0F8] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
                   >
                     <ShieldCheck className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                    <span>A2A Card</span>
-                  </button>
-                )}
-
-                {resolvedSlug && (
-                  <button
-                    type="button"
-                    onClick={() => setIsA2ASimulatorOpen(true)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-[#1B2032] hover:bg-[#EEF0F8] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] text-xs font-semibold rounded-xl transition-all duration-150 ease-out active:scale-[0.98] border border-[#E2E5F0] dark:border-[#23293D] shadow-xs min-h-[40px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
-                  >
-                    <Bot className="w-3.5 h-3.5 text-[#2D295E] dark:text-[#8DB9F0]" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Simulate Agent</span>
+                    <span>A2A Agent</span>
                   </button>
                 )}
 
@@ -1306,7 +1282,7 @@ export default function DigitalTwin() {
                       <span className="block font-mono font-bold text-[10px] sm:text-[11px] uppercase tracking-widest text-[#6E748F] dark:text-[#7A819E] mb-1.5">
                         Speaking Tone
                       </span>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFF1EB] text-[#8C3F24] border border-[#F5B69E] dark:bg-[#F5B69E]/15 dark:text-[#F5B69E] dark:border-[#F5B69E]/30">
+                      <span className="text-sm font-semibold text-[#111322] dark:text-[#F4F6FB] block">
                         {twinProfile?.tone || 'Professional'}
                       </span>
                     </div>
@@ -1485,7 +1461,7 @@ export default function DigitalTwin() {
                   slug={resolvedSlug}
                   editToken={cachedA2AEditToken}
                   refreshKey={a2aRefreshKey}
-                  onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
+                  onOpenSimulator={() => setA2AModalState({ open: true, tab: 'simulate' })}
                 />
               </ScrollReveal>
             )}
@@ -1812,6 +1788,21 @@ export default function DigitalTwin() {
                     </div>
                   </div>
 
+                  <div className="hub-qr-capabilities" aria-label="Included recruiter access modes">
+                    <span className="hub-qr-cap-item">
+                      <Mic className="hub-qr-cap-icon" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Live 3D Call</span>
+                    </span>
+                    <span className="hub-qr-cap-item">
+                      <MessageSquare className="hub-qr-cap-icon" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Public Chat</span>
+                    </span>
+                    <span className="hub-qr-cap-item">
+                      <ShieldCheck className="hub-qr-cap-icon" strokeWidth={1.75} aria-hidden="true" />
+                      <span>A2A Agent</span>
+                    </span>
+                  </div>
+
                   <div className="bg-[#EEF0F8] dark:bg-[#1B2032] border border-[#E2E5F0] dark:border-[#23293D] rounded-xl px-3.5 py-2 text-center font-mono text-xs text-[#4E536B] dark:text-[#A3A9C2] break-all">
                     {publicLink}
                   </div>
@@ -1845,7 +1836,7 @@ export default function DigitalTwin() {
                         className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#EEF0F8] dark:bg-[#1B2032] hover:bg-[#E5E8F5] dark:hover:bg-[#232940] hover:border-[#CFD4E6] dark:hover:border-[#323A54] text-[#111322] dark:text-[#F4F6FB] border border-[#E2E5F0] dark:border-[#23293D] text-sm font-sans font-medium transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#2D295E] dark:focus-visible:ring-[#8DB9F0] dark:focus-visible:ring-offset-[#0B0E17]"
                       >
                         <ExternalLink className="w-4 h-4 text-[#2D295E] dark:text-[#8DB9F0] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                        <span>Open Chat</span>
+                        <span>Open Portal</span>
                       </button>
                     </div>
 
@@ -1865,21 +1856,13 @@ export default function DigitalTwin() {
           document.body
         )}
 
-      {(isA2ACardOpen || isA2ASimulatorOpen || (isVoiceCallOpen && isTwinActive)) && resolvedSlug && (
+      {(a2aModalState.open || (isVoiceCallOpen && isTwinActive)) && resolvedSlug && (
         <Suspense fallback={null}>
-          {isA2ACardOpen && (
-            <AgentCardModal
-              isOpen={isA2ACardOpen}
-              onClose={() => setIsA2ACardOpen(false)}
-              slug={resolvedSlug}
-              twinName={twinProfile?.name}
-              onOpenSimulator={() => setIsA2ASimulatorOpen(true)}
-            />
-          )}
-          {isA2ASimulatorOpen && (
-            <RecruiterAgentSimulatorModal
-              isOpen={isA2ASimulatorOpen}
-              onClose={() => setIsA2ASimulatorOpen(false)}
+          {a2aModalState.open && (
+            <A2AAgentModal
+              isOpen={a2aModalState.open}
+              initialTab={a2aModalState.tab}
+              onClose={() => setA2AModalState({ open: false, tab: 'card' })}
               slug={resolvedSlug}
               twinName={twinProfile?.name}
               onSimulationComplete={() => setA2aRefreshKey((prev) => prev + 1)}
